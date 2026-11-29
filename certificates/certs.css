@@ -2498,3 +2498,6 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .tdins.err{background:#fdf1f1;color:#a33}
 .bkact{white-space:nowrap;text-align:right}.bkact .btn+.btn{margin-left:6px}
 .bkt .bkdel{color:var(--danger,#c0392b)}
+.ctsrc{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding:10px 14px;background:#F6F9FD;border:1px solid #E3E9F2;border-radius:12px}
+.ctsrct{font-size:13px;color:#334;display:flex;flex-direction:column;gap:2px;min-width:0}.ctsrct small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#7A889B}.ctsrct b{word-break:break-word}.ctsrct em{font-style:normal;color:#7A889B;font-size:12px}
+.ctsrcb{display:flex;gap:6px;flex-wrap:wrap}
