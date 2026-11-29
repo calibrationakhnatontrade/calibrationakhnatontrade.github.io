@@ -2504,3 +2504,7 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .oldno{display:block;margin-top:3px;padding:0;border:0;background:none;font:inherit;font-size:11.5px;font-weight:500;color:#1f6feb;cursor:pointer;text-align:left;white-space:nowrap}
 .oldno:hover{text-decoration:underline}
 .twr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.12)}
+.twh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.twb{display:flex;gap:6px;flex-wrap:wrap}
+.twl{margin-top:8px;max-height:260px;overflow:auto;border-top:1px dashed rgba(0,0,0,.12)}
+.twl .twr{justify-content:flex-start;cursor:pointer;margin-top:0;padding:6px 0}
+.twf{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-top:8px;position:sticky;bottom:0;background:inherit}.twf span{margin-right:auto;font-size:12px}
