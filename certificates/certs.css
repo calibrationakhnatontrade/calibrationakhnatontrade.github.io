@@ -2471,3 +2471,9 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .tdn{color:#7a8594;font-size:11.5px}
 .tddt{display:flex;align-items:center;gap:10px;height:38px}
 @media (max-width:640px){.tdg{grid-template-columns:1fr}}
+.bkpg{margin:4px 0 12px;padding:12px 14px;border:1px solid var(--line,#dde3ec);border-radius:10px;background:#f6f9fd}
+.bkpgt{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px;color:#334}
+.bkpgt b{font-size:15px;color:#0f2a4a}
+.bkpgb{height:10px;border-radius:6px;background:#e3e9f2;overflow:hidden}
+.bkpgb i{display:block;height:100%;width:0;background:#1f6feb;border-radius:6px;transition:width .35s ease}
+.bkpg.err{background:#fdf1f1;border-color:#f0c4c4}.bkpg.err .bkpgb i{background:#d64545}
