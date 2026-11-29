@@ -8,6 +8,7 @@ function doGet() { return out({ ok: true, app: 'akhnaton-jobs' }); }
 function doPost(e) {
   var b = {}; try { b = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { return out({ error: 'bad request' }); }
   if (b.key !== KEY) return out({ error: 'key' });
+  if (/^odoo/.test(String(b.op || ''))) { try { return out(odooOp(b)); } catch (x) { return out({ error: String(x && x.message || x) }); } } /* Odoo link – see Odoo.gs */
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try { return out(handle(b)); } catch (x) { return out({ error: String(x && x.message || x) }); } finally { lock.releaseLock(); }
 }

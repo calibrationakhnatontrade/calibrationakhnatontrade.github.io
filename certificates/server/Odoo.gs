@@ -1,0 +1,39 @@
+/* Akhnaton Certificates – Odoo link (same Apps Script project as Jobs.gs)
+   The browser cannot talk to Odoo directly (Odoo does not allow other sites), so the jobs server calls it.
+   The API key is kept here in the Script Properties only – it is never sent back to the program.
+   Only these are allowed: reading products, customers, price lists, payment terms and taxes,
+   and creating a sale.order (always a draft quotation). Nothing in Odoo is edited or deleted. */
+var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1, 'account.payment.term': 1, 'account.tax': 1, 'sale.order': 1, 'account.move': 1 };
+var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
+
+function odooCfg() { var c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('ODOO_CFG') || '{}'); } catch (x) {} return c; }
+function odooRpc(url, service, method, args) {
+  var r = UrlFetchApp.fetch(String(url).replace(/\/+$/, '') + '/jsonrpc', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ jsonrpc: '2.0', method: 'call', id: 1, params: { service: service, method: method, args: args } }) });
+  var t = r.getContentText(), j = null; try { j = JSON.parse(t); } catch (x) { throw new Error('Odoo answered ' + r.getResponseCode() + ': ' + t.slice(0, 200)); }
+  if (j.error) throw new Error((j.error.data && j.error.data.message) || j.error.message || 'Odoo error');
+  return j.result; }
+function odooUid(force) { var P = PropertiesService.getScriptProperties(), c = odooCfg(), k = P.getProperty('ODOO_KEY');
+  if (!k || !c.url || !c.db || !c.login) throw new Error('Odoo link is not set up yet');
+  var u = +P.getProperty('ODOO_UID') || 0; if (u && !force) return u;
+  u = odooRpc(c.url, 'common', 'authenticate', [c.db, c.login, k, {}]);
+  if (!u) throw new Error('Odoo refused the login – check the e-mail, the database name and the API key'); P.setProperty('ODOO_UID', String(u)); return u; }
+function odooKw(model, method, args, kw) { var c = odooCfg(), u = odooUid(); return odooRpc(c.url, 'object', 'execute_kw', [c.db, u, PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), model, method, args || [], kw || {}]); }
+
+function odooOp(b) { var P = PropertiesService.getScriptProperties();
+  if (b.op === 'odooSet') { var c = b.cfg || {}; P.setProperty('ODOO_CFG', JSON.stringify({ url: String(c.url || ''), db: String(c.db || ''), login: String(c.login || '') }));
+    if (b.k) P.setProperty('ODOO_KEY', String(b.k)); P.deleteProperty('ODOO_UID'); return odooTest(); }
+  if (b.op === 'odooTest') return odooTest();
+  if (b.op === 'odooRead') { if (!ODOO_READ[b.model] || !ODOO_RM[b.method]) return { error: 'not allowed' }; return { ok: true, r: odooKw(b.model, b.method, b.args, b.kw) }; }
+  if (b.op === 'odooQuote') { var v = b.vals || {}; if (!v.partner_id || !(v.order_line || []).length) return { error: 'customer and lines are needed' };
+    var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, note: 1, validity_date: 1, date_order: 1, order_line: 1 }, vals = {};
+    Object.keys(v).forEach(function (k) { if (ok[k]) vals[k] = v[k]; });
+    vals.order_line = v.order_line.map(function (l) { var x = l[2] || {}; return [0, 0, { product_id: +x.product_id, name: String(x.name || ''), product_uom_qty: +x.product_uom_qty || 1, price_unit: +x.price_unit || 0, tax_id: [[6, 0, (x.tax_ids || []).map(Number)]] }]; });
+    var id = odooKw('sale.order', 'create', [vals]), rec = odooKw('sale.order', 'read', [[id], ['name', 'amount_untaxed', 'amount_total', 'state']]);
+    return { ok: true, id: id, rec: rec && rec[0] }; }
+  return { error: 'unknown odoo op' }; }
+function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), o = { ok: true, cfg: c, hasKey: has };
+  try { o.version = odooRpc(c.url, 'common', 'version', []).server_version; } catch (x) { o.err = String(x.message || x); return o; }
+  if (!has) { o.err = 'No API key yet'; return o; }
+  try { o.uid = odooUid(true); var me = odooKw('res.users', 'read', [[o.uid], ['name']]); o.name = me && me[0] && me[0].name; } catch (x) { o.err = String(x.message || x); }
+  return o; }

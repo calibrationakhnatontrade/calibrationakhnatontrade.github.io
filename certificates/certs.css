@@ -2521,3 +2521,10 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .cvfnav{display:flex;gap:8px;margin-right:auto}
 .cvfnav{margin-left:72px}@media (min-width:1100px){.cvfnav{margin-left:140px}}
 body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
+/* Odoo link (v733) */
+.odt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.odt th{background:#EEF2F7;color:var(--navy);font-weight:600;padding:6px;text-align:center;font-size:12px}.odt td{border-bottom:1px solid #E3E8EF;padding:6px;text-align:center;vertical-align:top}.odt .l{text-align:left}
+.odt input.osq{width:86px;text-align:right;padding:4px 6px}.odt tr.odsum td{text-align:right;border:0;padding:3px 6px}.odt tr.odsum.gt td{font-weight:700;color:var(--navy);border-top:1px solid #B9C4D3}
+.odok{color:#1E8E3E;font-weight:700}.odw{color:#B26A00}.odx{color:#C62828}.odst{padding:8px 10px;border-radius:8px;margin:8px 0;font-size:13px}.odst.ok{background:#E8F5E9;color:#1B5E20}.odst.bad{background:#FDECEA;color:#B71C1C}
+.odhow{background:#F4F7FB;border-radius:8px;padding:8px 10px;margin:8px 0}.odcu{background:#F7F9FC;border:1px solid #E3E8EF;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.odl{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;margin-top:6px}.odli{text-align:left;background:#fff;border:1px solid #DDE3EA;border-radius:6px;padding:7px 9px;cursor:pointer;font:inherit}.odli:hover{border-color:var(--navy)}
+.odp{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;white-space:nowrap}.odp.ok{background:#E8F5E9;color:#1B5E20}.odp.bad{background:#FDECEA;color:#B71C1C}.odp.w{background:#FFF4E0;color:#8A5300}.odp.x{background:#ECEFF1;color:#455A64}
