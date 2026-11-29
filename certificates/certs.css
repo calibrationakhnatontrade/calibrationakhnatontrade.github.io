@@ -2520,3 +2520,4 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 #mtools .cvnav{width:auto!important;min-width:max-content!important;max-width:none!important}
 .cvfnav{display:flex;gap:8px;margin-right:auto}
 .cvfnav{margin-left:72px}@media (min-width:1100px){.cvfnav{margin-left:140px}}
+body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
