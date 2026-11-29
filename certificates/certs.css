@@ -2508,3 +2508,4 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .twl{margin-top:8px;max-height:260px;overflow:auto;border-top:1px dashed rgba(0,0,0,.12)}
 .twl .twr{justify-content:flex-start;cursor:pointer;margin-top:0;padding:6px 0}
 .twf{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-top:8px;position:sticky;bottom:0;background:inherit}.twf span{margin-right:auto;font-size:12px}
+.oldalt{display:block;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:11px;color:#7A889B;cursor:pointer;text-align:left;white-space:nowrap}.oldalt:hover{color:#1f6feb;text-decoration:underline}
