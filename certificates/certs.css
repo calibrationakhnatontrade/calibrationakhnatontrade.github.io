@@ -2518,3 +2518,5 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 #mtools .cvnav button[data-mt="cov"]{padding:0 14px!important;min-width:64px}
 #mtools .cvnav .cvar{width:30px;min-width:30px;padding:0!important}
 #mtools .cvnav{width:auto!important;min-width:max-content!important;max-width:none!important}
+.cvfnav{display:flex;gap:8px;margin-right:auto}
+.cvfnav{margin-left:72px}@media (min-width:1100px){.cvfnav{margin-left:140px}}
