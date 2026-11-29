@@ -2509,3 +2509,4 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .twl .twr{justify-content:flex-start;cursor:pointer;margin-top:0;padding:6px 0}
 .twf{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-top:8px;position:sticky;bottom:0;background:inherit}.twf span{margin-right:auto;font-size:12px}
 .oldalt{display:block;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:11px;color:#7A889B;cursor:pointer;text-align:left;white-space:nowrap}.oldalt:hover{color:#1f6feb;text-decoration:underline}
+.oldnew{display:block;margin-top:3px;padding:2px 7px;border:1px solid #F0C36D;border-radius:6px;background:#FFF6E0;font:inherit;font-size:11px;font-weight:600;color:#8a5a00;cursor:pointer;text-align:left;white-space:nowrap}.oldnew:hover{background:#FFEBC0}
