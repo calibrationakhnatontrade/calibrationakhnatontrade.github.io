@@ -2477,3 +2477,11 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .bkpgb{height:10px;border-radius:6px;background:#e3e9f2;overflow:hidden}
 .bkpgb i{display:block;height:100%;width:0;background:#1f6feb;border-radius:6px;transition:width .35s ease}
 .bkpg.err{background:#fdf1f1;border-color:#f0c4c4}.bkpg.err .bkpgb i{background:#d64545}
+.bkls{margin:4px 0 12px;padding:10px 14px;border:1px solid var(--line,#dde3ec);border-radius:10px}
+.bklh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bklh .btn.sm{padding:4px 10px;font-size:12px;min-height:0}
+#bkL{max-height:220px;overflow:auto}
+.bkt{width:100%;border-collapse:collapse;font-size:13px}
+.bkt th{text-align:left;font-weight:600;color:#556;background:#f3f6fa;padding:6px 8px;position:sticky;top:0}
+.bkt td{padding:6px 8px;border-top:1px solid #edf1f6}
+.bkt a{color:#1f6feb;text-decoration:none}.bkt a:hover{text-decoration:underline}
