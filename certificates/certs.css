@@ -2541,3 +2541,5 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 .ivcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-bottom:8px}.ivc{background:#F7F9FC;border-radius:8px;padding:7px 10px}.ivc span{display:block;font-size:12px;color:#6B7A8C}.ivc b{font-weight:600}
 /* v736: the Invoice mode switch made the bar too wide on a 1366 px screen – Recycle bin and Activity become icons below 1440 px, so Sign out is not pushed off */
 @media (max-width:1440px){#tbar .tbtools .tbb[data-tb="bin"] span,#tbar .tbtools .tbb[data-tb="act"] span{display:none}#tbar .tbtools .tbb[data-tb="bin"],#tbar .tbtools .tbb[data-tb="act"]{width:36px;padding:0;justify-content:center}.tbsw{padding:6px 10px;margin:0 4px}}
+/* v739: Excel-like filters in the table header */
+.odt tr.odfr th{background:#F7F9FC;padding:4px}.odt .odhf{width:100%;min-width:0;height:30px;padding:3px 6px;font-size:12px}.odtw{overflow-x:auto}.odinv td{white-space:nowrap}.odinv td.l{white-space:normal}
