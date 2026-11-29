@@ -2496,3 +2496,5 @@ body:has(#sheet-root .sheet-bg) #czBar{z-index:9999}
 .rst{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .rsc{background:#fff4e0;color:#8a5a00}.rsg{background:#e7f6ec;color:#1d6b38}.rss{background:#eef1f5;color:#556}
 .tdins.err{background:#fdf1f1;color:#a33}
+.bkact{white-space:nowrap;text-align:right}.bkact .btn+.btn{margin-left:6px}
+.bkt .bkdel{color:var(--danger,#c0392b)}
