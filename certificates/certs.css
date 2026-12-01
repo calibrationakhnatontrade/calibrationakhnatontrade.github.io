@@ -2557,3 +2557,7 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 .odtw{position:relative}.xfpop{position:absolute;z-index:30;width:270px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;box-shadow:0 10px 28px rgba(15,35,65,.18);padding:10px;text-align:left}
 .xft{font-weight:700;color:var(--navy);margin-bottom:6px}.xfq{margin-bottom:6px;height:32px}.xfl{max-height:280px;overflow:auto;border-top:1px solid #EEF2F7;padding-top:4px}.xfi{display:flex;align-items:center;gap:7px;padding:4px 2px;font-size:13px;cursor:pointer}.xfi small{margin-left:auto;color:#8A96A5}.xfa{border-bottom:1px solid #EEF2F7}.xfbtn{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}.xfbtn .btn{padding:6px 12px;min-height:0}
 #app .shell.accmode{max-width:none;width:auto;margin:0 18px}
+.cmed{cursor:pointer}.cmed:hover{background:#F2F6FB}.cmpop .odli{display:block;width:100%;margin:3px 0}
+/* v743: commission by quarter (120-day rule) */
+.cqbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F4F7FB;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}.cqbar select{width:auto}.cqs{color:#4A5A6E}
+.cqc{border:1.5px solid transparent;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;text-align:left}.cqc b{display:block;font-size:14px}.cqc.ok{background:#E3F4E6;color:#1B6B2A}.cqc.x{background:#ECEFF1;color:#455A64}.cqc.on{border-color:var(--navy)}
