@@ -2549,3 +2549,11 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 .pst{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}.pst.paid{background:#E3F4E6;color:#1B6B2A}.pst.unpaid{background:#FDE3E1;color:#B3261E}.pst.part{background:#FFF0D1;color:#8A5300}.pst.x{background:#ECEFF1;color:#455A64}
 .dd{font-weight:600}.dd.ok{color:#1B6B2A;font-weight:400}.dd.w{color:#B26A00}.dd.bad{color:#B3261E}
 .ivscope{font-size:13px;color:#4A5A6E;margin:4px 0}.ivkb{text-align:left;border:1.5px solid transparent;cursor:pointer;font:inherit}.ivkb:hover{border-color:#B9C4D3}.ivkb.on{border-color:var(--navy)}.ivkb em{display:block;font-style:normal;font-size:11px;color:#1F5FA8;margin-top:2px}.oyr{display:flex;gap:4px}.oyr select{min-width:0}
+/* v741: Excel-like ▾ filters, equal cards (count + EGP), wider customer */
+.ivtopbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#4A5A6E;margin:4px 0 6px}.ivtr{display:flex;gap:6px}.ivtr select{width:auto}.ivtr input{width:260px}
+.ivkb b{font-size:18px}.ivkb i{display:block;font-style:normal;font-size:15px;font-weight:600;color:var(--navy)}.ivk.bad i{color:#C62828}
+.odinv th{white-space:nowrap;vertical-align:middle}.odinv td:nth-child(4){min-width:230px}.odinv td:nth-child(5){min-width:150px}
+.xfb{border:1px solid #CBD5E1;background:#fff;border-radius:6px;font-size:11px;line-height:1;padding:3px 5px;cursor:pointer;color:#4A5A6E;vertical-align:middle}.xfb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.odtw{position:relative}.xfpop{position:absolute;z-index:30;width:270px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;box-shadow:0 10px 28px rgba(15,35,65,.18);padding:10px;text-align:left}
+.xft{font-weight:700;color:var(--navy);margin-bottom:6px}.xfq{margin-bottom:6px;height:32px}.xfl{max-height:280px;overflow:auto;border-top:1px solid #EEF2F7;padding-top:4px}.xfi{display:flex;align-items:center;gap:7px;padding:4px 2px;font-size:13px;cursor:pointer}.xfi small{margin-left:auto;color:#8A96A5}.xfa{border-bottom:1px solid #EEF2F7}.xfbtn{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}.xfbtn .btn{padding:6px 12px;min-height:0}
+#app .shell.accmode{max-width:none;width:auto;margin:0 18px}
