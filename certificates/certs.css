@@ -2563,3 +2563,6 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 .cqc{border:1.5px solid transparent;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;text-align:left}.cqc b{display:block;font-size:14px}.cqc.ok{background:#E3F4E6;color:#1B6B2A}.cqc.x{background:#ECEFF1;color:#455A64}.cqc.on{border-color:var(--navy)}
 /* v746: filter menus float on the page, not cut by the table */
 body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;overflow:hidden}body > .xfpop .xfl{overflow:auto;flex:1 1 auto}body > .xfpop .xfi{align-items:flex-start;line-height:1.35}body > .xfpop .xfi input{margin-top:2px;flex:none}
+/* v747: commission calculation */
+.cqcalc{background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:10px 14px;margin:-2px 0 8px;max-width:760px}.cqh{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--navy)}.cqt{width:100%;border-collapse:collapse;font-size:13px}.cqt td{padding:3px 0;border-bottom:1px dashed #EEF2F7}.cqt td:last-child{text-align:right;white-space:nowrap;padding-left:12px}.cqt tr.sub td{border-top:1px solid #CBD5E1}.cqt tr.tot td{color:var(--navy);font-size:14px}.cqt tr.pp td{background:#F4F7FB}
+.ccp{display:flex;gap:6px;align-items:center;margin:4px 0}.ccp input:first-child{flex:1}.ccp input:nth-child(2){width:80px}
