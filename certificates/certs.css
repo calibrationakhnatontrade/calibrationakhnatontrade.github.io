@@ -2561,3 +2561,5 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 /* v743: commission by quarter (120-day rule) */
 .cqbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F4F7FB;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}.cqbar select{width:auto}.cqs{color:#4A5A6E}
 .cqc{border:1.5px solid transparent;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;text-align:left}.cqc b{display:block;font-size:14px}.cqc.ok{background:#E3F4E6;color:#1B6B2A}.cqc.x{background:#ECEFF1;color:#455A64}.cqc.on{border-color:var(--navy)}
+/* v746: filter menus float on the page, not cut by the table */
+body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;overflow:hidden}body > .xfpop .xfl{overflow:auto;flex:1 1 auto}body > .xfpop .xfi{align-items:flex-start;line-height:1.35}body > .xfpop .xfi input{margin-top:2px;flex:none}
