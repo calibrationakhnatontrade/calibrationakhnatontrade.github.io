@@ -900,7 +900,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v752';
+var APP_V = 'v753';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -3355,7 +3355,22 @@ function jcall(op, payload) { var b = Object.assign({ key: CFG.JOBS_KEY, op: op 
   return fetch(CFG.JOBS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.error) throw new Error(j.error); return j; }); }
 function syncClean(p) { var o = {}; Object.keys(p).forEach(function (k) { if (!SYNC_SKIP[k]) o[k] = p[k]; }); return o; }
 function syncHash(x) { var s = typeof x === 'string' ? x : JSON.stringify(x), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
-function syncItemH(p) { var m = {}; (p.items || []).forEach(function (it) { m[it.id] = syncHash(it); }); var top = syncClean(p); delete top.items; m.__top = syncHash(top); return m; }
+function syncItemH(p) { var m = {}; (p.items || []).forEach(function (it) { m[it.id] = syncHash(it); }); var top = syncClean(p); delete top.items; m.__top = syncHash(top); m.__tk = syncTopH(top); return m; }
+/* the job's own data (machines, dates, names, prices …) is merged field by field, like the items: two people editing different things no longer undo each other.
+   Before, the whole top part of the job of the last device to save replaced the other's (Mohamed's machine names were lost – 1 Dec 2026). */
+function sHash(v) { return v === undefined ? 'u' : syncHash(v); }
+function syncTopH(top) { var m = {}; Object.keys(top).forEach(function (k) { var v = top[k]; m[k] = sHash(v); if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) v.forEach(function (e) { if (e && typeof e === 'object' && e.id != null) { var b = k + '#' + e.id; m[b] = sHash(e); Object.keys(e).forEach(function (f) { m[b + '.' + f] = sHash(e[f]); }); } });
+    else Object.keys(v).forEach(function (sk) { m[k + '.' + sk] = sHash(v[sk]); }); }); return m; }
+function syncTopMerge(lt, out, B) { Object.keys(lt).forEach(function (k) { var lv = lt[k], rv = out[k], lch = sHash(lv) !== B[k]; if (!lch) return; if (sHash(rv) === B[k] || B[k] == null) { out[k] = lv; return; }
+    var plain = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+    if (plain(lv) && plain(rv)) { var o = JSON.parse(JSON.stringify(rv)); Object.keys(lv).forEach(function (sk) { if (sHash(lv[sk]) !== B[k + '.' + sk]) o[sk] = lv[sk]; }); Object.keys(rv).forEach(function (sk) { if (!(sk in lv) && B[k + '.' + sk] != null && sHash(rv[sk]) === B[k + '.' + sk]) delete o[sk]; }); out[k] = o; return; }
+    var ided = function (a) { return Array.isArray(a) && a.every(function (e) { return e && typeof e === 'object' && e.id != null; }); };
+    if (ided(lv) && ided(rv)) { var rb = {}; rv.forEach(function (e) { rb[e.id] = e; }); var res = [], seen = {};
+      lv.forEach(function (e) { seen[e.id] = 1; var b = k + '#' + e.id, r = rb[e.id]; if (!r) { if (B[b] == null || sHash(e) !== B[b]) res.push(e); return; } if (sHash(e) === B[b]) { res.push(r); return; } if (sHash(r) === B[b]) { res.push(e); return; }
+        var o = JSON.parse(JSON.stringify(r)); Object.keys(e).forEach(function (f) { if (sHash(e[f]) !== B[b + '.' + f]) o[f] = e[f]; }); res.push(o); });
+      rv.forEach(function (e) { if (seen[e.id]) return; if (B[k + '#' + e.id] == null || sHash(e) !== B[k + '#' + e.id]) res.push(e); }); out[k] = res; return; }
+    out[k] = lv; }); }
 function syncMeta(p) { var L = []; try { L = certList(p); } catch (e) { L = p.items || []; } return { id: p.id, company: p.company ? (p.company.name || '') : 'New job', done: L.filter(function (x) { return x.saved; }).length, total: L.length, finished: !!p.finished, created: p.created }; }
 /* keep what this person changed since the last sync, take everything else from the server copy */
 /* one item changed on both devices: this device's work wins, but an old certificate found on the other device is never lost to "No old cert" here, and an empty field takes the other side's value (Bishoy, 26 Nov 2026 – Mohamed saw "No old cert" while the job had them) */
@@ -3365,7 +3380,7 @@ function syncItemMerge(l, r) { var o = JSON.parse(JSON.stringify(l)); if (oldFou
   if (r.nv && typeof r.nv === 'object') { var nv = JSON.parse(JSON.stringify(r.nv)); Object.keys(l.nv || {}).forEach(function (k) { nv[k] = l.nv[k]; }); o.nv = nv; } return o; }
 function syncOldHeal(loc, rem) { var by = {}, ch = false; (rem.items || []).forEach(function (it) { by[it.id] = it; }); (loc.items || []).forEach(function (it, i) { var r = by[it.id]; if (r && oldFound(r.old) && !oldFound(it.old)) { loc.items[i] = syncItemMerge(it, r); ch = true; } }); return ch; }
 function syncMerge(loc, rem) { var base = loc._base || {}, out = JSON.parse(JSON.stringify(rem)), lt = syncClean(loc); delete lt.items;
-  if (syncHash(lt) !== base.__top) Object.keys(lt).forEach(function (k) { out[k] = lt[k]; });
+  if (syncHash(lt) !== base.__top) { if (base.__tk) syncTopMerge(lt, out, base.__tk); else Object.keys(lt).forEach(function (k) { out[k] = lt[k]; }); }
   var byId = {}; (out.items || []).forEach(function (it, i) { byId[it.id] = i; });
   (loc.items || []).forEach(function (it, i) { var h = syncHash(it), changed = h !== base[it.id]; if (!changed) return; if (byId[it.id] != null) { var ri = out.items[byId[it.id]]; out.items[byId[it.id]] = syncHash(ri) === base[it.id] ? it : syncItemMerge(it, ri); } else { out.items = out.items || []; out.items.splice(Math.min(i, out.items.length), 0, it); } });
   var locIds = {}; (loc.items || []).forEach(function (it) { locIds[it.id] = 1; });
