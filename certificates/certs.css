@@ -2543,3 +2543,9 @@ body:has(#czBar) #sheet-root .sheet-h{padding-right:200px}
 @media (max-width:1440px){#tbar .tbtools .tbb[data-tb="bin"] span,#tbar .tbtools .tbb[data-tb="act"] span{display:none}#tbar .tbtools .tbb[data-tb="bin"],#tbar .tbtools .tbb[data-tb="act"]{width:36px;padding:0;justify-content:center}.tbsw{padding:6px 10px;margin:0 4px}}
 /* v739: Excel-like filters in the table header */
 .odt tr.odfr th{background:#F7F9FC;padding:4px}.odt .odhf{width:100%;min-width:0;height:30px;padding:3px 6px;font-size:12px}.odtw{overflow-x:auto}.odinv td{white-space:nowrap}.odinv td.l{white-space:normal}
+.accpage{margin-top:6px}
+/* v740: sortable headers, days since invoice, three payment colours */
+.odt th.osh{cursor:pointer;user-select:none}.odt th.osh:hover{color:#1F5FA8}.odt th.osh.on{color:#1F5FA8}
+.pst{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}.pst.paid{background:#E3F4E6;color:#1B6B2A}.pst.unpaid{background:#FDE3E1;color:#B3261E}.pst.part{background:#FFF0D1;color:#8A5300}.pst.x{background:#ECEFF1;color:#455A64}
+.dd{font-weight:600}.dd.ok{color:#1B6B2A;font-weight:400}.dd.w{color:#B26A00}.dd.bad{color:#B3261E}
+.ivscope{font-size:13px;color:#4A5A6E;margin:4px 0}.ivkb{text-align:left;border:1.5px solid transparent;cursor:pointer;font:inherit}.ivkb:hover{border-color:#B9C4D3}.ivkb.on{border-color:var(--navy)}.ivkb em{display:block;font-style:normal;font-size:11px;color:#1F5FA8;margin-top:2px}.oyr{display:flex;gap:4px}.oyr select{min-width:0}
