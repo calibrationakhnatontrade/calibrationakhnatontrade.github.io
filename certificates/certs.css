@@ -2599,3 +2599,10 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 .osqk{flex:1;border:1px solid #D7DEE7;background:#fff;border-radius:7px;padding:5px 0;font:inherit;font-size:12px;cursor:pointer}.osqk.on{background:var(--navy);color:#fff;border-color:var(--navy)}.osqk:disabled{opacity:.35;cursor:default}
 .oshint{margin-top:4px;color:#7A8899;line-height:1.35}
 .osqy select.fin{width:74px;padding:5px 4px;font-size:13px;height:32px}
+/* invoice attachments panel (2 Dec 2026) */
+.osinv tr[data-oir]{cursor:pointer}.osinv tr[data-oir]:hover td{background:#F7FAFD}.osinv tr.osel td{background:#EEF4FB}
+.oddr{position:fixed;right:16px;top:150px;bottom:16px;width:360px;max-width:calc(100vw - 32px);overflow:auto;background:#fff;border:1px solid #D7DEE7;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:14px;z-index:60}
+.oddh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}.oddh b{font-size:18px;color:var(--navy);display:block}.oddh small{color:#5B6B7F}
+.oddm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;background:#F7F9FC;border-radius:8px;padding:8px 10px;margin-bottom:10px}.oddm span{display:block;font-size:11px;color:#6B7A8C}.oddm b{font-size:13px}
+.odatt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF2F7}.odatt.no{opacity:.75}.odai{font-size:20px}.odat{flex:1;min-width:0}.odat b{display:block;font-size:13.5px}.odat small{display:block;color:#6B7A8C;font-size:11.5px;overflow-wrap:anywhere}
+.oddf{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}
