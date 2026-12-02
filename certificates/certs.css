@@ -2595,3 +2595,7 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 @media (max-width:900px){.oslay{grid-template-columns:1fr}.osid{position:static;max-height:none}}
 .accmode .osinv th:nth-child(3),.accmode .osinv th:nth-child(4){text-align:right}
 .accmode .osinv th{white-space:nowrap}.accmode .osinv .xfb{font-size:11px;padding:1px 5px}
+.osqy{display:flex;gap:6px;align-items:center;margin-bottom:4px}.osqy select{width:78px;flex:none}.osqb{display:flex;gap:3px;flex:1}
+.osqk{flex:1;border:1px solid #D7DEE7;background:#fff;border-radius:7px;padding:5px 0;font:inherit;font-size:12px;cursor:pointer}.osqk.on{background:var(--navy);color:#fff;border-color:var(--navy)}.osqk:disabled{opacity:.35;cursor:default}
+.oshint{margin-top:4px;color:#7A8899;line-height:1.35}
+.osqy select.fin{width:74px;padding:5px 4px;font-size:13px;height:32px}
