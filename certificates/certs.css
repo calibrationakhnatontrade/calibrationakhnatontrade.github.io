@@ -2567,3 +2567,9 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 .cqcalc{background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:10px 14px;margin:-2px 0 8px;max-width:760px}.cqh{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--navy)}.cqt{width:100%;border-collapse:collapse;font-size:13px}.cqt td{padding:3px 0;border-bottom:1px dashed #EEF2F7}.cqt td:last-child{text-align:right;white-space:nowrap;padding-left:12px}.cqt tr.sub td{border-top:1px solid #CBD5E1}.cqt tr.tot td{color:var(--navy);font-size:14px}.cqt tr.pp td{background:#F4F7FB}
 .ccp{display:flex;gap:6px;align-items:center;margin:4px 0}.ccp input:first-child{flex:1}.ccp input:nth-child(2){width:80px}
 .cqt tr.pph td{padding-top:8px;color:var(--navy);font-weight:600;border-bottom:0}.cqt .ppn{width:200px;height:32px;padding:4px 8px;display:inline-block}.cqt .ppv{width:64px;height:32px;padding:4px 8px;display:inline-block;margin-left:6px;text-align:right}
+/* invoice table fits a 1366 px laptop: smaller text, tighter cells, and its own scroll box – the left/right bar sits at the bottom of the screen, the header stays on top (Bishoy, 2 Dec 2026) */
+.accmode .odtw{max-height:calc(100vh - 170px);overflow:auto;border:1px solid #E3E8EF;border-radius:8px;background:#fff}
+.accmode .odinv{font-size:12px;margin:0}.accmode .odinv td,.accmode .odinv th{padding:5px 4px}.accmode .odinv th{font-size:11.5px}
+.accmode .odinv tr:first-child th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 #D7DEE7}
+.accmode .odinv td:nth-child(4){min-width:150px;max-width:220px}.accmode .odinv td:nth-child(5){min-width:110px;max-width:170px;white-space:normal}
+.accmode .odinv .pst{padding:1px 6px;font-size:11px}
