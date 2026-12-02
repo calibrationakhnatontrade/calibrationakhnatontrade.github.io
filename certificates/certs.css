@@ -2573,3 +2573,24 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 .accmode .odinv tr:first-child th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 #D7DEE7}
 .accmode .odinv td:nth-child(4){min-width:150px;max-width:220px}.accmode .odinv td:nth-child(5){min-width:110px;max-width:170px;white-space:normal}
 .accmode .odinv .pst{padding:1px 6px;font-size:11px}
+/* invoice mode – idea B (Bishoy, 2 Dec 2026): filters on the left, a quiet table, few buttons */
+.accmode .acch2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 10px}.accmode .acct2 h1{margin:0;font-size:22px;color:var(--navy)}.accmode .acct2 small{color:#6B7A8C}
+.accmode .acctools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.accmode .acctools select{width:auto}.accmode .acctools #oiQ{width:240px}
+.acmore{position:relative}.acmore summary{list-style:none;cursor:pointer;min-width:40px;text-align:center}.acmore summary::-webkit-details-marker{display:none}
+.acmm{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid #D7DEE7;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);padding:6px;width:280px}
+.acmm .odli{display:block;width:100%;text-align:left}.acmi{padding:6px 8px;border-top:1px solid #EEF2F7;color:#5B6B7F}
+.oslay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.osid{position:sticky;top:8px;max-height:calc(100vh - 110px);overflow:auto;background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:10px 12px}
+.osh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--navy)}.osh a{font-size:12px}
+.osf{padding:8px 0;border-top:1px solid #EEF2F7}.osl{font-size:11.5px;color:#6B7A8C;margin-bottom:4px;font-weight:600}
+.osdd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #D7DEE7;background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.osdd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.osdd i{font-style:normal;color:#6B7A8C}.osdd.on{border-color:#1F5FA8;background:#EEF4FB;color:#1F5FA8}
+.osc{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;cursor:pointer}.osc span{flex:1}.osc small{color:#8A97A8}.osc.bad span{color:#B71C1C}
+.osq{width:100%;margin-bottom:4px}
+.oscm{margin-top:6px;background:#F7F9FC;border-radius:8px;padding:8px}.osr{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;padding:2px 0}.osr.sub{padding-left:12px;color:#5B6B7F;font-size:12px}.osr.tot{border-top:1px solid #DCE3EC;margin-top:4px;padding-top:4px;color:var(--navy)}.oscm a{display:inline-block;margin-top:4px;font-size:12px}
+.oskps{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}.accmode .osk{flex:1;min-width:150px;padding:8px 12px;text-align:left}.accmode .osk span{font-size:12px}.accmode .osk b{font-size:20px;display:block}.accmode .osk i{font-style:normal;font-size:12px;color:#6B7A8C}
+.osshow{flex:1;min-width:150px;border:1px dashed #B9C4D3;border-radius:10px;padding:8px 12px}.osshow span{display:block;font-size:12px;color:#6B7A8C}.osshow b{display:block;font-size:16px;color:var(--navy)}.osshow i{font-style:normal;font-size:12px;color:#6B7A8C}
+.accmode .osinv td.n{text-align:right;white-space:nowrap}.accmode .osinv td.oscu{min-width:170px;max-width:280px;white-space:normal}.accmode .osinv th .osh2{cursor:pointer}.accmode .osinv th .osh2.on{color:#1F5FA8}
+.accmode .osmain .odtw{max-height:calc(100vh - 215px)}
+@media (max-width:900px){.oslay{grid-template-columns:1fr}.osid{position:static;max-height:none}}
+.accmode .osinv th:nth-child(3),.accmode .osinv th:nth-child(4){text-align:right}
