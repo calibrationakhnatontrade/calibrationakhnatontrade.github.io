@@ -2,7 +2,7 @@
    The browser cannot talk to Odoo directly (Odoo does not allow other sites), so the jobs server calls it.
    The API key is kept here in the Script Properties only – it is never sent back to the program.
    Only these are allowed: reading products, customers, price lists, payment terms and taxes,
-   and creating a sale.order (always a draft quotation). Nothing in Odoo is edited or deleted. */
+   and creating a sale.order (always a draft quotation) or a draft customer invoice (account.move, never posted). Nothing in Odoo is edited or deleted. */
 var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1, 'account.payment.term': 1, 'account.tax': 1, 'sale.order': 1, 'account.move': 1 };
 var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
 
@@ -31,6 +31,13 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     vals.order_line = v.order_line.map(function (l) { var x = l[2] || {}; return [0, 0, { product_id: +x.product_id, name: String(x.name || ''), product_uom_qty: +x.product_uom_qty || 1, price_unit: +x.price_unit || 0, tax_id: [[6, 0, (x.tax_ids || []).map(Number)]] }]; });
     var id = odooKw('sale.order', 'create', [vals]), rec = odooKw('sale.order', 'read', [[id], ['name', 'amount_untaxed', 'amount_total', 'state']]);
     return { ok: true, id: id, rec: rec && rec[0] }; }
+  /* a draft customer invoice (account.move) – made from the app's invoice draft; never posted here, Bishoy posts it inside Odoo (2 Dec 2026) */
+  if (b.op === 'odooInvoice') { var I = b.inv || {}; if (!I.partner_id || !(I.lines || []).length) return { error: 'customer and lines are needed' };
+    var jr = odooKw('account.journal', 'search_read', [[['code', '=', String(I.journal || 'CLINV')], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 });
+    var mv = { move_type: 'out_invoice', partner_id: +I.partner_id, ref: String(I.ref || ''), invoice_line_ids: I.lines.map(function (l) { return [0, 0, { product_id: +l.product_id, name: String(l.name || ''), quantity: +l.quantity || 1, price_unit: +l.price_unit || 0, tax_ids: [[6, 0, (l.tax_ids || []).map(Number)]] }]; }) };
+    if (I.invoice_date) mv.invoice_date = String(I.invoice_date).slice(0, 10); if (jr && jr[0]) mv.journal_id = jr[0].id;
+    var id2 = odooKw('account.move', 'create', [mv]), r2 = odooKw('account.move', 'read', [[id2], ['name', 'amount_untaxed', 'amount_total', 'state']]);
+    return { ok: true, id: id2, rec: r2 && r2[0] }; }
   return { error: 'unknown odoo op' }; }
 function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), o = { ok: true, cfg: c, hasKey: has };
   try { o.version = odooRpc(c.url, 'common', 'version', []).server_version; } catch (x) { o.err = String(x.message || x); return o; }
