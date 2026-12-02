@@ -6,6 +6,8 @@
 var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1, 'account.payment.term': 1, 'account.tax': 1, 'sale.order': 1, 'account.move': 1 };
 var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
 
+/* the Calibration department's Odoo ids (read from Odoo, order S06612, 2 Dec 2026) */
+var CAL_ODOO = { so: { user_id: 30 /* Bishoy Ghobrial */, team_id: 8 /* Calibration */, warehouse_id: 3 /* Calibration */, analytic_account_id: 35 /* Calibration */, pricelist_id: 4 /* Calibration Price List (EGP) */, payment_term_id: 14 /* 120 DAYS */ } };
 function odooCfg() { var c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('ODOO_CFG') || '{}'); } catch (x) {} return c; }
 function odooRpc(url, service, method, args) {
   var r = UrlFetchApp.fetch(String(url).replace(/\/+$/, '') + '/jsonrpc', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
@@ -26,8 +28,10 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
   if (b.op === 'odooTest') return odooTest();
   if (b.op === 'odooRead') { if (!ODOO_READ[b.model] || !ODOO_RM[b.method]) return { error: 'not allowed' }; return { ok: true, r: odooKw(b.model, b.method, b.args, b.kw) }; }
   if (b.op === 'odooQuote') { var v = b.vals || {}; if (!v.partner_id || !(v.order_line || []).length) return { error: 'customer and lines are needed' };
-    var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, note: 1, validity_date: 1, date_order: 1, order_line: 1 }, vals = {};
+    var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, note: 1, validity_date: 1, date_order: 1, order_line: 1, user_id: 1, team_id: 1, warehouse_id: 1, analytic_account_id: 1 }, vals = {};
     Object.keys(v).forEach(function (k) { if (ok[k]) vals[k] = v[k]; });
+    /* our department's choices on every order (Bishoy, 2 Dec 2026): Salesperson Bishoy Ghobrial · Sales Team Calibration · Warehouse Calibration · Analytic Account Calibration · Calibration Price List (EGP) · 120 DAYS unless the customer has its own terms */
+    Object.keys(CAL_ODOO.so).forEach(function (k) { if (vals[k] == null || k === 'pricelist_id') vals[k] = CAL_ODOO.so[k]; });
     vals.order_line = v.order_line.map(function (l) { var x = l[2] || {}; return [0, 0, { product_id: +x.product_id, name: String(x.name || ''), product_uom_qty: +x.product_uom_qty || 1, price_unit: +x.price_unit || 0, tax_id: [[6, 0, (x.tax_ids || []).map(Number)]] }]; });
     var id = odooKw('sale.order', 'create', [vals]), rec = odooKw('sale.order', 'read', [[id], ['name', 'amount_untaxed', 'amount_total', 'state']]);
     return { ok: true, id: id, rec: rec && rec[0] }; }
@@ -36,7 +40,10 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     var jr = odooKw('account.journal', 'search_read', [[['code', '=', String(I.journal || 'CLINV')], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 });
     var mv = { move_type: 'out_invoice', partner_id: +I.partner_id, ref: String(I.ref || ''), invoice_line_ids: I.lines.map(function (l) { return [0, 0, { product_id: +l.product_id, name: String(l.name || ''), quantity: +l.quantity || 1, price_unit: +l.price_unit || 0, tax_ids: [[6, 0, (l.tax_ids || []).map(Number)]] }]; }) };
     if (I.invoice_date) mv.invoice_date = String(I.invoice_date).slice(0, 10); if (jr && jr[0]) mv.journal_id = jr[0].id;
-    var id2 = odooKw('account.move', 'create', [mv]), r2 = odooKw('account.move', 'read', [[id2], ['name', 'amount_untaxed', 'amount_total', 'state']]);
+    mv.invoice_user_id = CAL_ODOO.so.user_id; mv.team_id = CAL_ODOO.so.team_id; mv.invoice_payment_term_id = +I.payment_term_id || CAL_ODOO.so.payment_term_id;
+    var id2; try { mv.invoice_line_ids.forEach(function (l) { l[2].analytic_distribution = {}; l[2].analytic_distribution[String(CAL_ODOO.so.analytic_account_id)] = 100; }); id2 = odooKw('account.move', 'create', [mv]); }
+    catch (e1) { mv.invoice_line_ids.forEach(function (l) { delete l[2].analytic_distribution; l[2].analytic_account_id = CAL_ODOO.so.analytic_account_id; }); id2 = odooKw('account.move', 'create', [mv]); } /* Odoo 16+ analytic_distribution, older analytic_account_id */
+    var r2 = odooKw('account.move', 'read', [[id2], ['name', 'amount_untaxed', 'amount_total', 'state']]);
     return { ok: true, id: id2, rec: r2 && r2[0] }; }
   return { error: 'unknown odoo op' }; }
 function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), o = { ok: true, cfg: c, hasKey: has };
