@@ -35,7 +35,7 @@ function groqModels_(gk) {
 function groqPick_(gk, kind) {
   var ids = groqModels_(gk), pick = function (res) { for (var i = 0; i < res.length; i++) for (var k = 0; k < ids.length; k++) if (res[i].test(ids[k])) return ids[k]; return ''; };
   if (kind === 'search') return pick([/^groq\/compound$/, /compound/]) || ''; /* no compound on this account → gpt-oss with its browser_search tool */
-  if (kind === 'vision') return pick([/llama-4-maverick/, /llama-4-scout/, /vision|-vl/i]) || 'meta-llama/llama-4-scout-17b-16e-instruct';
+  if (kind === 'vision') return pick([/llama-4-maverick/, /llama-4-scout/, /vision|-vl/i, /^qwen\/qwen3\.\d+-\d+b$/]) || 'meta-llama/llama-4-scout-17b-16e-instruct';
   return pick([/gpt-oss-120b/, /llama-3\.3-70b/]) || 'openai/gpt-oss-120b';
 }
 function aiFetch_(url, opts) {
