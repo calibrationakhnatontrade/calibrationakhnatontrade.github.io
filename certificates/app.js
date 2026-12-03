@@ -900,7 +900,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v811';
+var APP_V = 'v812';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -4721,7 +4721,7 @@ function tmDec(it) { return decOf(tmCfg(it).rr); }
 /* typed = a value typed on this certificate (written in the chosen unit); otherwise last year's value (a plain number = the item unit) */
 function tmSecOf(it, s, typed, k) { s = String(s == null ? '' : s).trim().replace(',', '.'); if (!s) return null; var sg = 1, fu = typed ? tmCfg(it)[tmK(k)] : ''; if (/^-/.test(s)) { sg = -1; s = s.slice(1).trim(); }
   var mu = s.match(/^(\d*\.?\d+)\s*(s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)$/i); if (mu) { var f0 = /^s/i.test(mu[2]) ? 1 : /^m/i.test(mu[2]) ? 60 : 3600; return sg * parseFloat(mu[1]) * f0; }
-  if (/:/.test(s)) { var p = s.split(':').map(function (x) { return x.trim(); }); if (p.some(function (x) { return !/^\d+(\.\d+)?$/.test(x); })) return null; var n = p.map(Number); return sg * (n.length === 3 ? n[0] * 3600 + n[1] * 60 + n[2] : fu === 'Hr:Min' ? n[0] * 3600 + n[1] * 60 : n[0] * 60 + n[1]); }
+  if (/:/.test(s)) { var p = s.split(':').map(function (x) { return x.trim(); }); if (p.length > 3 || p.some(function (x) { return x !== '' && !/^\d*\.?\d+$/.test(x); })) return null; var n = p.map(function (x) { return x === '' ? 0 : Number(x); }); /* “00:01:.02” = 1 min 0.02 s (it was not read, so no deviation – Bishoy, 3 Dec 2026) */ return sg * (n.length === 3 ? n[0] * 3600 + n[1] * 60 + n[2] : fu === 'Hr:Min' ? n[0] * 3600 + n[1] * 60 : n[0] * 60 + n[1]); }
   if (!isNum(s)) return null; return sg * numv(s) * (typed ? tmFac(fu) : tmBase(it)); }
 function tmVal(it, s, k) { var x = tmSecOf(it, s, true, k); return x == null ? null : x / tmBase(it); }
 function tmFmt(it, sec, fmt, dec) { if (sec == null || !isFinite(sec)) return ''; dec = dec == null ? 0 : dec; var neg = sec < 0, a = Math.abs(sec), pad = function (n, w) { var t = String(n); while (t.length < w) t = '0' + t; return t; };
@@ -4979,7 +4979,7 @@ function corRes(it) { return String((it.cor && it.cor.res) || '0.01'); }
 /* the point (item unit) → the reference to set (cor unit) */
 function corBack(it, v) { var c = it.cor, B = corB(it), x = numv(c.a0) + (numv(v) - B[0]) / (B[1] - B[0]) * (numv(c.a1) - numv(c.a0)); return isFinite(x) ? x.toFixed(decOf(corRes(it))) : ''; }
 /* the 3rd column: one more reading on the same point (the screen / display, the output in mA…) – printed beside the UUT reading */
-function x3On(it) { return !!(it && it.x3 && it.x3.on && rMode(it) === 'read' && !(it.qs || []).length && !(it.old && it.old.dirs === 2)); }
+function x3On(it) { return !!(it && it.x3 && it.x3.on && !isTimer(it) && rMode(it) === 'read' && !(it.qs || []).length && !(it.old && it.old.dirs === 2)); }
 function x3Head(it) { var x = it.x3 || {}; return (String(x.name || '').trim() || 'Display Reading') + '\n' + (String(x.unit || '').trim() ? '(' + String(x.unit).trim() + ')' : ''); }
 /* the place of each column of the results table (after No. and the point) */
 /* safety valve: the point is the customer's SET pressure; the reference shows where the valve OPENED (and, in the 3rd column, where it closed) – deviation = opening − set */
