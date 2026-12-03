@@ -21,11 +21,43 @@
 var MODEL = 'gemini-3.8-flash';
 /* v13: Google Search grounding is not in the free tier of the Gemini 3 models (429), so the web searches try the older free models first */
 var SEARCH_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', MODEL];
+/* v14 (3 Dec 2026): Groq (console.groq.com) – free, no card – used when the script property GROQ_KEY is set.
+   Gemini lost its free web search; every Gemini call below goes through aiFetch_, which turns it into a Groq call
+   (web search → groq/compound, photos → a Llama 4 vision model, text → gpt-oss) and gives the answer back in Gemini's shape. */
+function aiKey_() { var p = PropertiesService.getScriptProperties(); return p.getProperty('GROQ_KEY') || p.getProperty('GEMINI_KEY') || ''; }
+function fakeRes_(code, text) { return { getResponseCode: function () { return code; }, getContentText: function () { return text; } }; }
+function groqModels_(gk) {
+  var c = CacheService.getScriptCache(), s = c.get('groqModels'); if (s) return JSON.parse(s);
+  var r = UrlFetchApp.fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + gk }, muteHttpExceptions: true });
+  var ids = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).data || []).map(function (m) { return m.id; }) : [];
+  if (ids.length) c.put('groqModels', JSON.stringify(ids), 21600); return ids;
+}
+function groqPick_(gk, kind) {
+  var ids = groqModels_(gk), pick = function (res) { for (var i = 0; i < res.length; i++) for (var k = 0; k < ids.length; k++) if (res[i].test(ids[k])) return ids[k]; return ''; };
+  if (kind === 'search') return pick([/^groq\/compound$/, /compound/]) || 'groq/compound';
+  if (kind === 'vision') return pick([/llama-4-maverick/, /llama-4-scout/, /vision|-vl/i]) || 'meta-llama/llama-4-scout-17b-16e-instruct';
+  return pick([/gpt-oss-120b/, /llama-3\.3-70b/]) || 'openai/gpt-oss-120b';
+}
+function aiFetch_(url, opts) {
+  var gq = PropertiesService.getScriptProperties().getProperty('GROQ_KEY');
+  if (!gq || !opts || opts.method !== 'post') return UrlFetchApp.fetch(url, opts);
+  var p = JSON.parse(opts.payload), parts = ((p.contents || [])[0] || {}).parts || [], search = (p.tools || []).some(function (t) { return t.google_search; });
+  var imgs = parts.filter(function (x) { return x.inline_data; }).slice(0, 5), text = parts.filter(function (x) { return x.text; }).map(function (x) { return x.text; }).join('\n');
+  var kind = search ? 'search' : (imgs.length ? 'vision' : 'text'), gc = p.generationConfig || {};
+  var content = imgs.length ? [{ type: 'text', text: text }].concat(imgs.map(function (x) { return { type: 'image_url', image_url: { url: 'data:' + (x.inline_data.mime_type || 'image/jpeg') + ';base64,' + x.inline_data.data } }; })) : text;
+  var body = { model: groqPick_(gq, kind), messages: [{ role: 'user', content: content }], temperature: 0.2, max_completion_tokens: Math.min(gc.maxOutputTokens || 8000, 8000) };
+  if (gc.responseMimeType === 'application/json' && kind !== 'search') body.response_format = { type: 'json_object' };
+  var r = UrlFetchApp.fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + gq }, payload: JSON.stringify(body) });
+  if (r.getResponseCode() !== 200) return fakeRes_(r.getResponseCode(), 'Groq ' + body.model + ': ' + r.getContentText());
+  var j = JSON.parse(r.getContentText()), msg = ((j.choices || [])[0] || {}).message || {}, src = [];
+  (msg.executed_tools || []).forEach(function (t) { ((t.search_results || {}).results || []).forEach(function (s) { if (s.url) src.push({ web: { uri: s.url } }); }); });
+  return fakeRes_(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: msg.content || '' }] }, groundingMetadata: { groundingChunks: src } }] }));
+}
 function gsearch_(gk, prompt) {
   var res, last;
   for (var i = 0; i < SEARCH_MODELS.length; i++) {
-    res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + SEARCH_MODELS[i] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
-    if (res.getResponseCode() === 200) return res; last = res;
+    res = aiFetch_('https://generativelanguage.googleapis.com/v1beta/models/' + SEARCH_MODELS[i] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
+    if (res.getResponseCode() === 200 || PropertiesService.getScriptProperties().getProperty('GROQ_KEY')) return res; last = res;
   }
   return last;
 }
@@ -68,7 +100,7 @@ function lookup_(maker, model, desc, fresh) {
   if (!model) throw new Error('No model');
   var sh = sheet_(), k = key_(maker, model), v = sh.getDataRange().getValues();
   for (var i = 1; i < v.length; i++) if (v[i][0] === k && !fresh) return rowObj_(v[i]);
-  var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
+  var gk = aiKey_(); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
   var prompt = 'Search the web for the manufacturer datasheet / user manual of this measuring instrument and read its specifications.\n' +
     'Manufacturer: ' + (maker || '?') + '\nModel: ' + model + '\nWhat it is (may be rough): ' + (desc || '?') + '\n' +
     'Answer with ONLY one JSON object, no other text: {"found": true|false, "maker": "manufacturer name as the maker writes it", "model": "model exactly as the maker writes it", "product": "short product name", "description": "short English description of the instrument", ' +
@@ -103,7 +135,7 @@ function company_(id, name, official, fresh) {
   if (!id || !name) throw new Error('No company');
   var sh = coSheet_(), v = sh.getDataRange().getValues();
   for (var i = 1; i < v.length; i++) if (v[i][0] === id && !fresh) return coRow_(v[i]);
-  var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
+  var gk = aiKey_();
   var prompt = 'Find the contact details of this Egyptian company (a customer of a calibration laboratory): "' + name + '"' + (official ? ' (also written: "' + official + '")' : '') + '.\n' +
     'Search Google, Google Maps, the company website, LinkedIn, Egyptian Drug Authority lists, Yellow Pages Egypt, Kompass, Zawya and other business directories. The name may be in Arabic or English.\n' +
     'Answer with ONLY one JSON object: {"found": true|false, "en": "full name in English as the company writes it (S.A.E. etc. if used)", "ar": "name in Arabic if seen", "addr": "address of its factory / plant in Egypt (else its office), written professionally in English", "site": "factory" or "head office" or "listing", "tel": "main phone in international format, e.g. +20 2 1234 5678"}.\n' +
@@ -125,7 +157,7 @@ function company_(id, name, official, fresh) {
 /* a photo / scan of a customer's calibration list (the table they give us) – every row with its codes, read by Gemini (22 Nov 2026) */
 function listPhoto_(req) {
   var imgs = (req.images || []).slice(0, 6); if (!imgs.length) throw new Error('No photos');
-  var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
+  var gk = aiKey_(); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
   var prompt = 'These photo(s) show a list of instruments a customer sends to a calibration laboratory (a table: No., instrument name, instrument code, item code, serial, required points, acceptance criteria…).\n' +
     'Read EVERY row exactly as written. Answer with ONLY one JSON object, no other text:\n' +
     '{"rows": [{"no": "", "name": "instrument name with model", "instCode": "instrument / machine code", "itemCode": "item code (e.g. QC11-015/TS.01) – empty if the table has none", "serial": "", "points": "required points with unit", "criteria": "acceptance criteria"}]}\n' +
@@ -133,7 +165,7 @@ function listPhoto_(req) {
     'Rules: one entry for every item-code line (an instrument with 2 item codes gives 2 entries with the same instCode and name). Copy codes character by character: 1 is a digit, not the letter I; 0 is a digit, not O. Never invent rows.';
   var parts = [{ text: prompt }].concat(imgs.map(function (b) { return { inline_data: { mime_type: 'image/jpeg', data: b } }; }));
   /* v9: reading a list needs no long thinking – thinking set to low (a 4-row photo took 6 minutes and timed out with the default); a model that refuses the setting is asked again without it; no new model is tried after 150 s */
-  var MODELS = [MODEL, 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], mi = 0, think = true, t0 = Date.now(); var lvl = req.fast ? 'minimal' : 'low'; /* v12: a scanned page of a PDF list – minimal thinking, a page in ~15 s instead of ~60 s */ var call = function () { var gc = { responseMimeType: 'application/json', maxOutputTokens: 12000 }; if (think) gc.thinkingConfig = { thinkingLevel: lvl }; return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[mi] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: gc }) }); }; /* no temperature 0 – Gemini 3 can loop with it (a list took 5+ minutes) */
+  var MODELS = [MODEL, 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], mi = 0, think = true, t0 = Date.now(); var lvl = req.fast ? 'minimal' : 'low'; /* v12: a scanned page of a PDF list – minimal thinking, a page in ~15 s instead of ~60 s */ var call = function () { var gc = { responseMimeType: 'application/json', maxOutputTokens: 12000 }; if (think) gc.thinkingConfig = { thinkingLevel: lvl }; return aiFetch_('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[mi] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: gc }) }); }; /* no temperature 0 – Gemini 3 can loop with it (a list took 5+ minutes) */
   var res = call(); if (res.getResponseCode() === 400 && /thinking/i.test(res.getContentText())) { if (lvl !== 'low') { lvl = 'low'; res = call(); } if (res.getResponseCode() === 400 && /thinking/i.test(res.getContentText())) { think = false; res = call(); } }
   while ((res.getResponseCode() === 429 || res.getResponseCode() === 404 || res.getResponseCode() >= 500) && mi < MODELS.length - 1 && Date.now() - t0 < 150000) { mi++; res = call(); if (res.getResponseCode() === 400 && /thinking/i.test(res.getContentText())) { think = false; res = call(); } } /* a busy model (503) → the next one, no waiting */
   if (res.getResponseCode() !== 200) throw new Error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 160));
@@ -142,9 +174,9 @@ function listPhoto_(req) {
   return { rows: o.rows || [] };
 }
 /* v9: one or two pages of our own handwritten CALIBRATION DATA REPORT (the field sheet) → the items with their readings (Bishoy, 23 Nov 2026) */
-function gem_(parts, maxTok, lvl) { var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
+function gem_(parts, maxTok, lvl) { var gk = aiKey_(); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
   var MODELS = [MODEL, 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], mi = 0, think = true, t0 = Date.now(), level = lvl || 'low';
-  var call = function () { var gc = { responseMimeType: 'application/json', maxOutputTokens: maxTok || 8000 }; if (think) gc.thinkingConfig = { thinkingLevel: level }; return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[mi] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: gc }) }); };
+  var call = function () { var gc = { responseMimeType: 'application/json', maxOutputTokens: maxTok || 8000 }; if (think) gc.thinkingConfig = { thinkingLevel: level }; return aiFetch_('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[mi] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }], generationConfig: gc }) }); };
   var fix = function (r) { if (r.getResponseCode() === 400 && /thinking/i.test(r.getContentText())) { if (level !== 'low') { level = 'low'; r = call(); } if (r.getResponseCode() === 400 && /thinking/i.test(r.getContentText())) { think = false; r = call(); } } return r; };
   var res = fix(call());
   while ((res.getResponseCode() === 429 || res.getResponseCode() === 404 || res.getResponseCode() >= 500) && mi < MODELS.length - 1 && Date.now() - t0 < 150000) { mi++; res = fix(call()); }
@@ -163,7 +195,7 @@ function fieldSheet_(req) {
 function photo_(req) {
   var imgs = (req.images || []).slice(0, 8); if (!imgs.length) throw new Error('No photos');
   var ids = []; /* the photos themselves are kept by the jobs server (it already has Drive) */
-  var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
+  var gk = aiKey_(); if (!gk) throw new Error('GEMINI_KEY is missing in Script Properties');
   var prompt = 'These ' + imgs.length + ' photo(s) show ONE measuring instrument at a customer of a calibration laboratory – usually its nameplate / label / asset sticker and its display while it is switched on.\n' +
     'Read ONLY what is really visible. Answer with ONLY one JSON object, no other text:\n' +
     '{"maker": "", "model": "", "serial": "", "code": "customer asset / tag code if a sticker shows one", "description": "short English name, e.g. Temperature & Humidity Indicator, Pressure Gauge, Digital Timer", ' +
@@ -171,7 +203,7 @@ function photo_(req) {
     'Rules: one entry in items for every quantity the display shows (temperature, humidity, pressure, time…). resolution = the smallest step of the digits shown (23.45 → 0.01, 23.4 → 0.1, 23 → 1); for a dial gauge use the smallest scale division if readable. ' +
     'rMin / rMax only when the range is printed on the instrument or the dial. Units exactly: °C, %RH, bar, mbar, Pa, kPa, psi, g, kg, rpm, min, s, m/s, L/min, µS/cm, pH, lux. Never guess or invent – leave a field empty when it is not visible.';
   var parts = [{ text: prompt }].concat(imgs.map(function (b) { return { inline_data: { mime_type: 'image/jpeg', data: b } }; }));
-  var call = function () { return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }] }) }); };
+  var call = function () { return aiFetch_('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: parts }] }) }); };
   var res = call(); for (var t = 0; t < 3 && (res.getResponseCode() === 429 || res.getResponseCode() >= 500); t++) { Utilities.sleep(6000 * (t + 1)); res = call(); }
   if (res.getResponseCode() !== 200) return { ids: ids, error: 'Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 160) };
   var j = JSON.parse(res.getContentText()), c = (j.candidates || [])[0] || {}, txt = ((c.content || {}).parts || []).map(function (q) { return q.text || ''; }).join(''), m = txt.match(/\{[\s\S]*\}/);
@@ -180,4 +212,4 @@ function photo_(req) {
 }
 
 function testListPhoto() { var t0 = Date.now(); var b = UrlFetchApp.fetch('https://calibrationakhnatontrade.github.io/certificates/tmpt/lp.jpg').getBlob(); var r = listPhoto_({ images: [Utilities.base64Encode(b.getBytes())] }); Logger.log(((Date.now() - t0) / 1000) + ' s, rows ' + r.rows.length + ': ' + r.rows.map(function (x) { return x.itemCode || x.instCode; }).join(' ')); }
-function testModels() { var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': gk }, muteHttpExceptions: true }); var j = JSON.parse(r.getContentText()); Logger.log((j.models || []).map(function (m) { return m.name.replace('models/', ''); }).filter(function (n) { return /flash|pro/.test(n); }).join(', ')); }
+function testModels() { var gk = aiKey_(); var r = aiFetch_('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': gk }, muteHttpExceptions: true }); var j = JSON.parse(r.getContentText()); Logger.log((j.models || []).map(function (m) { return m.name.replace('models/', ''); }).filter(function (n) { return /flash|pro/.test(n); }).join(', ')); }
