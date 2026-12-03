@@ -900,7 +900,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v793';
+var APP_V = 'v794';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -10990,8 +10990,11 @@ function odComm(r, cr) { var P = odPays(r), last = P.length ? P[P.length - 1].d 
 var OD_CDAYS = 120;
 /* every amount on the invoices page is before VAT, and cancelled invoices (reversed by a credit note) are left out (Bishoy, 3 Dec 2026);
    the amounts with VAT are kept in _tot / _res */
-function odNetL(R) { return (R || []).filter(function (r) { return r.payment_state !== 'reversed'; }).map(function (r) { var k = r.amount_total ? (r.amount_untaxed || 0) / r.amount_total : 1;
-  return Object.assign({}, r, { _tot: r.amount_total, _res: r.amount_residual, amount_total: r.amount_untaxed == null ? r.amount_total : r.amount_untaxed, amount_residual: Math.round((r.amount_residual || 0) * k * 100) / 100 }); }); }
+function odNetL(R) { return (R || []).filter(function (r) { return r.payment_state !== 'reversed'; }).map(function (r) {
+  /* v794: amounts in EGP – an invoice in USD has its EGP value in the _signed fields (32892 and 33061 were counted as 3,925 and 3,400) */
+  var sg = function (f) { var v = r[f + '_signed']; return v == null || v === false ? null : Math.abs(v); }, tot = sg('amount_total'), unt = sg('amount_untaxed'), res = sg('amount_residual');
+  var T = tot != null ? tot : r.amount_total, U = unt != null ? unt : (r.amount_untaxed == null ? r.amount_total : r.amount_untaxed), Rs = res != null ? res : r.amount_residual, k = T ? U / T : 1;
+  return Object.assign({}, r, { _tot: T, _res: Rs, _cur: r.currency_id ? r.currency_id[1] : '', amount_untaxed: U, amount_total: U, amount_residual: Math.round((Rs || 0) * k * 100) / 100 }); }); }
 var OD_RNG = ['Under 5 K', '5 K – 20 K', '20 K – 50 K', '50 K – 100 K', '100 K – 250 K', 'Over 250 K', 'Nothing left'];
 function odRng(v) { v = +v || 0; return v < 5e3 ? OD_RNG[0] : v < 2e4 ? OD_RNG[1] : v < 5e4 ? OD_RNG[2] : v < 1e5 ? OD_RNG[3] : v < 2.5e5 ? OD_RNG[4] : OD_RNG[5]; }
 var OD_CK = { late: ['Not eligible – collected after 120 days', 'x'], ok: ['✓ Commission taken', 'ok'], diff: ['Taken – another quarter', 'w'], due: ['⚠ Collected – commission not taken', 'bad'], ne: ['Not eligible for commission', 'x'], np: ['Not collected yet', 'x'], ns: ['Not in our sheet', 'x'] };
@@ -11028,7 +11031,7 @@ function odooInvSheet(co, page) { var rr = function () { if (page) { if (accOn()
   var Y0 = String(new Date().getFullYear()), st = { L: null, err: '', q: co || '', busy: false, jr: 'CLINV', F: { yr: [Y0], mon: [], elig: [], cust: [], po: [], pay: [], paidq: [], comm: [], tot: [], left: [], ei: [] }, xo: '', xq: '', unp: false };
   var load = function () { st.busy = true; st.err = ''; rr(); var d = [['move_type', '=', 'out_invoice'], ['state', '=', 'posted']], ys = st.F.yr.slice().sort();
     if (ys.length) d.push(['invoice_date', '>=', ys[0] + '-01-01'], ['invoice_date', '<=', ys[ys.length - 1] + '-12-31']); if (st.q) d.push('|', '|', ['partner_id', 'ilike', st.q], ['name', 'ilike', st.q], ['ref', 'ilike', st.q]); if (st.jr) d.push(['name', '=like', st.jr + '/%']);
-    odRead('account.move', 'search_read', [d], { fields: ['name', 'partner_id', 'invoice_date', 'invoice_date_due', 'amount_untaxed', 'amount_total', 'amount_residual', 'payment_state', 'ref', 'invoice_payments_widget'], limit: 6000, order: 'invoice_date desc, name desc' })
+    odRead('account.move', 'search_read', [d], { fields: ['name', 'partner_id', 'invoice_date', 'invoice_date_due', 'amount_untaxed', 'amount_total', 'amount_residual', 'amount_untaxed_signed', 'amount_total_signed', 'amount_residual_signed', 'currency_id', 'payment_state', 'ref', 'invoice_payments_widget'], limit: 6000, order: 'invoice_date desc, name desc' })
       .then(function (R) { st.L = odNetL(R); }).catch(function (e) { st.err = e.message; }).then(function () { st.busy = false; rr(); }); };
   var PSN = function (r) { return r.payment_state === 'partial' ? 'Partly paid' : r.payment_state === 'paid' || r.payment_state === 'in_payment' ? 'Paid' : r.payment_state === 'reversed' ? 'Cancelled (credit note)' : 'Not paid'; };
   var fn = function () { var today = new Date().toISOString().slice(0, 10), sheetOf = function (r) { if (!INV.B) return undefined; var n = invNo(String(r.name).split('/').pop()); return INV.B.rows.filter(function (x) { return x.no === n; }).map(invRow)[0] || null; };
