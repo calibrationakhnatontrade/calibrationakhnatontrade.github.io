@@ -19,6 +19,16 @@
  * Free tier (Google, Nov 2026): Gemini 2.5 Flash with Google Search – 500 searches a day, free.
  */
 var MODEL = 'gemini-3.8-flash';
+/* v13: Google Search grounding is not in the free tier of the Gemini 3 models (429), so the web searches try the older free models first */
+var SEARCH_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', MODEL];
+function gsearch_(gk, prompt) {
+  var res, last;
+  for (var i = 0; i < SEARCH_MODELS.length; i++) {
+    res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + SEARCH_MODELS[i] + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
+    if (res.getResponseCode() === 200) return res; last = res;
+  }
+  return last;
+}
 
 function setup() {
   var pr = PropertiesService.getScriptProperties();
@@ -64,10 +74,7 @@ function lookup_(maker, model, desc, fresh) {
     'Answer with ONLY one JSON object, no other text: {"found": true|false, "maker": "manufacturer name as the maker writes it", "model": "model exactly as the maker writes it", "product": "short product name", "description": "short English description of the instrument", ' +
     '"rMin": number or "", "rMax": number or "", "unit": "unit of the main measuring range, e.g. °C, %RH, bar, Pa, g, rpm, m/s", "resolution": number or "", "accuracy": "as in the datasheet", "note": "one short line, e.g. other ranges/versions exist"}. ' +
     'If the instrument measures two things (e.g. temperature and humidity), give temperature in rMin/rMax/unit/resolution and the other one in note. If you cannot find the real datasheet, set found=false and leave the numbers empty – never guess.';
-  var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk },
-    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
-  });
+  var res = gsearch_(gk, prompt);
   if (res.getResponseCode() !== 200) throw new Error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
   var j = JSON.parse(res.getContentText()), c = (j.candidates || [])[0] || {}, txt = ((c.content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
   var m = txt.match(/\{[\s\S]*\}/); if (!m) throw new Error('No answer from the search');
@@ -101,7 +108,7 @@ function company_(id, name, official, fresh) {
     'Search Google, Google Maps, the company website, LinkedIn, Egyptian Drug Authority lists, Yellow Pages Egypt, Kompass, Zawya and other business directories. The name may be in Arabic or English.\n' +
     'Answer with ONLY one JSON object: {"found": true|false, "en": "full name in English as the company writes it (S.A.E. etc. if used)", "ar": "name in Arabic if seen", "addr": "address of its factory / plant in Egypt (else its office), written professionally in English", "site": "factory" or "head office" or "listing", "tel": "main phone in international format, e.g. +20 2 1234 5678"}.\n' +
     'found = true when you found a real address or phone for THIS company from any source above (a Google Maps or directory listing is enough). Only when nothing is found for this company: found=false and empty fields. Never invent numbers.';
-  var call = function () { return UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': gk }, payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) }); };
+  var call = function () { return gsearch_(gk, prompt); };
   var res = call(); for (var t = 0; t < 3 && (res.getResponseCode() === 429 || res.getResponseCode() >= 500); t++) { Utilities.sleep(8000 * (t + 1)); res = call(); }
   if (!gk) throw new Error('GEMINI_KEY is missing in the script properties');
   if (res.getResponseCode() !== 200) throw new Error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
