@@ -1498,7 +1498,7 @@
       '<button class="row" data-act="refresh"><span class="t"><b>Refresh now</b><small>Last update ' + (S.lastSync ? when(S.lastSync) : '—') + ' · updates every 20 seconds</small></span></button>' +
       '</div>';
     if (can('admin')) {
-      var site = (location.protocol === 'https:' && !DEMO) ? location.origin + '/' : 'https://bishoyloza-sketch.github.io/';
+      var site = (location.protocol === 'https:' && !DEMO) ? location.origin + '/' : 'https://calibrationakhnatontrade.github.io/';
       h += '<div class="sec"><h2>Website link</h2><small>only the admin sees this</small></div><div class="box linkbox" style="margin-top:0">' +
         '<div class="url">' + esc(site) + '</div><div class="actions" style="grid-template-columns:1fr 1fr 1fr">' +
         '<button class="btn sm" data-link="copy">Copy link</button><button class="btn sm ghost" data-link="share">Share</button><a class="btn sm ghost" href="' + esc(site) + '" target="_blank" rel="noopener" style="text-decoration:none">Open</a></div></div>';

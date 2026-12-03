@@ -172,5 +172,5 @@ function photo_(req) {
   return { ids: ids, read: o };
 }
 
-function testListPhoto() { var t0 = Date.now(); var b = UrlFetchApp.fetch('https://bishoyloza-sketch.github.io/certificates/tmpt/lp.jpg').getBlob(); var r = listPhoto_({ images: [Utilities.base64Encode(b.getBytes())] }); Logger.log(((Date.now() - t0) / 1000) + ' s, rows ' + r.rows.length + ': ' + r.rows.map(function (x) { return x.itemCode || x.instCode; }).join(' ')); }
+function testListPhoto() { var t0 = Date.now(); var b = UrlFetchApp.fetch('https://calibrationakhnatontrade.github.io/certificates/tmpt/lp.jpg').getBlob(); var r = listPhoto_({ images: [Utilities.base64Encode(b.getBytes())] }); Logger.log(((Date.now() - t0) / 1000) + ' s, rows ' + r.rows.length + ': ' + r.rows.map(function (x) { return x.itemCode || x.instCode; }).join(' ')); }
 function testModels() { var gk = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'); var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': gk }, muteHttpExceptions: true }); var j = JSON.parse(r.getContentText()); Logger.log((j.models || []).map(function (m) { return m.name.replace('models/', ''); }).filter(function (n) { return /flash|pro/.test(n); }).join(', ')); }
