@@ -2628,3 +2628,10 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 
 .ospkb{display:flex;gap:8px;margin:4px 0 8px}.ospkb .btn{flex:1}
 .ospk{margin-inline-start:6px;border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:1px 6px;font-size:12px;cursor:pointer;color:#1F3A5F}.ospk:hover{background:#EAF2FB}
+/* invoices page: one scroll only – the page scrolls, the table is not a box with its own scrollbars; the header row stays on top (Bishoy, 3 Dec 2026) */
+.accmode .odtw,.accmode .osmain .odtw{max-height:none;overflow:visible}
+.accmode .odinv{width:100%}
+.accmode .odinv td{white-space:normal}.accmode .odinv td.n,.accmode .odinv td .pst,.accmode .odinv td .small{white-space:nowrap}
+.accmode .odinv th,.accmode .odinv tr:first-child th{position:sticky;top:var(--tbh,52px);z-index:3;background:#F7F9FC;box-shadow:0 1px 0 #E3E8EF}
+.accmode .osid{top:calc(var(--tbh,52px) + 8px);max-height:calc(100vh - var(--tbh,52px) - 16px);scrollbar-width:thin}
+.accmode .oscu{min-width:180px}
