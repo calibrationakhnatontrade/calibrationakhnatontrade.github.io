@@ -34,7 +34,7 @@ function groqModels_(gk) {
 }
 function groqPick_(gk, kind) {
   var ids = groqModels_(gk), pick = function (res) { for (var i = 0; i < res.length; i++) for (var k = 0; k < ids.length; k++) if (res[i].test(ids[k])) return ids[k]; return ''; };
-  if (kind === 'search') return pick([/^groq\/compound$/, /compound/]) || 'groq/compound';
+  if (kind === 'search') return pick([/^groq\/compound$/, /compound/]) || ''; /* no compound on this account → gpt-oss with its browser_search tool */
   if (kind === 'vision') return pick([/llama-4-maverick/, /llama-4-scout/, /vision|-vl/i]) || 'meta-llama/llama-4-scout-17b-16e-instruct';
   return pick([/gpt-oss-120b/, /llama-3\.3-70b/]) || 'openai/gpt-oss-120b';
 }
@@ -45,8 +45,10 @@ function aiFetch_(url, opts) {
   var imgs = parts.filter(function (x) { return x.inline_data; }).slice(0, 5), text = parts.filter(function (x) { return x.text; }).map(function (x) { return x.text; }).join('\n');
   var kind = search ? 'search' : (imgs.length ? 'vision' : 'text'), gc = p.generationConfig || {};
   var content = imgs.length ? [{ type: 'text', text: text }].concat(imgs.map(function (x) { return { type: 'image_url', image_url: { url: 'data:' + (x.inline_data.mime_type || 'image/jpeg') + ';base64,' + x.inline_data.data } }; })) : text;
-  var body = { model: groqPick_(gq, kind), messages: [{ role: 'user', content: content }], temperature: 0.2, max_completion_tokens: Math.min(gc.maxOutputTokens || 8000, 8000) };
+  var mdl = groqPick_(gq, kind), bsrch = kind === 'search' && !mdl; if (bsrch) mdl = groqPick_(gq, 'text');
+  var body = { model: mdl, messages: [{ role: 'user', content: content }], temperature: 0.2, max_completion_tokens: Math.min(gc.maxOutputTokens || 8000, 8000) };
   if (gc.responseMimeType === 'application/json' && kind !== 'search') body.response_format = { type: 'json_object' };
+  if (bsrch) body.tools = [{ type: 'browser_search' }];
   var r = UrlFetchApp.fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + gq }, payload: JSON.stringify(body) });
   if (r.getResponseCode() !== 200) return fakeRes_(r.getResponseCode(), 'Groq ' + body.model + ': ' + r.getContentText());
   var j = JSON.parse(r.getContentText()), msg = ((j.choices || [])[0] || {}).message || {}, src = [];
@@ -83,6 +85,7 @@ function doPost(e) {
     if (req.action === 'company') return json_({ ok: true, data: company_(req.id, req.name, req.official, !!req.fresh) });
     if (req.action === 'companies') return json_({ ok: true, data: companies_() });
     if (req.action === 'save') return json_({ ok: true, data: save_(req.entry || {}, req.by || 'claude') });
+    if (req.action === 'aimodels') { var gq = pr.getProperty('GROQ_KEY'); return json_({ ok: true, data: { groq: !!gq, models: gq ? groqModels_(gq) : [] } }); }
     if (req.action === 'datasheet') return json_({ ok: true, data: lookup_(req.maker, req.model, req.description, !!req.fresh) });
     if (req.action === 'photo') return json_({ ok: true, data: photo_(req) });
     if (req.action === 'listphoto') return json_({ ok: true, data: listPhoto_(req) });
