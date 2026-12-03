@@ -2635,3 +2635,4 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 .accmode .odinv th,.accmode .odinv tr:first-child th{position:sticky;top:var(--tbh,52px);z-index:3;background:#F7F9FC;box-shadow:0 1px 0 #E3E8EF}
 .accmode .osid{top:calc(var(--tbh,52px) + 8px);max-height:calc(100vh - var(--tbh,52px) - 16px);scrollbar-width:thin}
 .accmode .oscu{min-width:180px}
+.accmode .osk.oscol{cursor:default;border-color:#BFE3CF;background:#F3FBF6}.accmode .osk.oscol b{color:#17794A}
