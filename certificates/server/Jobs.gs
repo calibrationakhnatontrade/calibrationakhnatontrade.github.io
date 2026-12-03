@@ -66,4 +66,9 @@ function handle(b) { var s = book(), J = s.getSheetByName('Jobs'), op = b.op;
     var L = v.filter(function (r) { var t = new Date(r[0]); return (!b.jobId || String(r[3]) === String(b.jobId)) && (!d0 || t >= d0) && (!d1 || t < d1); })
       .map(function (r) { return { t: new Date(r[0]).getTime(), user: r[1], name: r[2], jobId: String(r[3]), company: r[4], action: r[5], detail: r[6] }; });
     return { ok: true, items: L.slice(-400), viewers: viewers(s) }; }
+  /* weekly backup (3 Dec 2026): the history of jobs now saved in SharePoint › App backup is taken off the History sheet */
+  if (op === 'histCut') { var HC = s.getSheetByName('History'), hv = HC.getDataRange().getValues(), cutIds = {}, keep = [hv[0]], cut = 0; (b.ids || []).forEach(function (x) { cutIds[String(x)] = 1; });
+    for (var hi = 1; hi < hv.length; hi++) { if (cutIds[String(hv[hi][3])]) cut++; else keep.push(hv[hi]); }
+    if (cut) { HC.clearContents(); HC.getRange(1, 1, keep.length, keep[0].length).setValues(keep); }
+    log(s, b, { action: 'backup', detail: 'Weekly backup: ' + (b.ids || []).length + ' job(s) saved in App backup, ' + cut + ' history line(s) moved there' }); return { ok: true, cut: cut }; }
   return { error: 'unknown op' }; }
