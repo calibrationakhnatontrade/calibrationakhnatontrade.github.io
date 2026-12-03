@@ -2697,3 +2697,4 @@ body > .xfpop{position:fixed;z-index:400;display:flex;flex-direction:column;over
 .tmmenu .tmmh{font-size:10.5px;color:#8A97A8;text-transform:uppercase;letter-spacing:.3px;padding:6px 8px 3px}
 .tmmenu button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:6px;font-size:13px;color:#1b2d52;cursor:pointer}.tmmenu button:hover{background:#F1F4F8}.tmmenu button.on{font-weight:600;background:#EEF3FA}
 .tmmr{display:flex;gap:4px;padding:0 4px 4px}.tmmr button{flex:1;text-align:center;border:1px solid #DCE4EE}
+.tmmenu{min-width:240px}.tmmg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px 4px 6px}.tmmg button{border:1px solid #DCE4EE;text-align:center;padding:7px 6px;font-size:12.5px}.tmmg button.on{background:#1b2d52;color:#fff;border-color:#1b2d52}
