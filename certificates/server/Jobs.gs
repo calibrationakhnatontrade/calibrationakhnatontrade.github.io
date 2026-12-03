@@ -14,13 +14,13 @@ function doPost(e) {
 }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function book() { var P = PropertiesService.getScriptProperties(), id = P.getProperty('SS'); if (id) { try { return SpreadsheetApp.openById(id); } catch (x) {} }
-  var s = SpreadsheetApp.create('Akhnaton Certificates – Jobs'); P.setProperty('SS', s.getId());
+  var s = SpreadsheetApp.create('Calibration Akhnaton – Jobs'); P.setProperty('SS', s.getId());
   var j = s.getSheets()[0]; j.setName('Jobs'); j.appendRow(['id', 'company', 'rev', 'updated', 'byUser', 'byName', 'done', 'total', 'finished', 'deleted', 'fileId', 'created', 'createdBy']);
   s.insertSheet('History').appendRow(['time', 'user', 'name', 'jobId', 'company', 'action', 'detail']);
   s.insertSheet('Settings').appendRow(['Who sees the activity panel (one name per row). Leave empty = everyone.']);
   return s; }
 function dir() { var P = PropertiesService.getScriptProperties(), id = P.getProperty('DIR'); if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
-  var f = DriveApp.createFolder('Akhnaton Certificates – Jobs'); P.setProperty('DIR', f.getId()); return f; }
+  var f = DriveApp.createFolder('Calibration Akhnaton – Jobs'); P.setProperty('DIR', f.getId()); return f; }
 function photoDir() { var P = PropertiesService.getScriptProperties(), id = P.getProperty('PHOTO_DIR'); if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
   var f = dir().createFolder('Device photos'); P.setProperty('PHOTO_DIR', f.getId()); return f; }
 function rows(sh) { var v = sh.getDataRange().getValues(); return v.slice(1); }
