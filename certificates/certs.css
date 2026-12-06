@@ -2870,3 +2870,6 @@ body.devOn{overflow:hidden}
 .setR .setI{font-size:20px;width:28px;text-align:center}.setR div{flex:1;display:flex;flex-direction:column}.setR b{color:#172233}.setR small{color:#5B6879}
 .ihAbr b small{font-weight:500;color:#5B6879;margin-left:4px}.ihAbr{border-top:1px dashed #DCE7F5;padding-top:6px;margin-top:2px}
 .nfYN{display:inline-flex;flex:none!important;flex-direction:row!important;border:1px solid #CFE0F5;border-radius:10px;overflow:hidden}.nfYN button{border:0;background:#fff;padding:7px 16px;font:600 13.5px Barlow,sans-serif;color:#5B6879;cursor:pointer}.nfYN button.on{background:#123F78;color:#fff}.nfYN button.on.no{background:#A32D2D}
+.nfHd{display:grid;grid-template-columns:1fr 130px 130px;gap:10px;padding:0 12px 6px;font-size:13px;color:#123F78}.nfHd b{text-align:center}.nfHd em{font-style:normal;font-size:10.5px;background:#D8F3E4;color:#1E6B45;border-radius:8px;padding:0 6px}
+.setR.nfRow{display:grid;grid-template-columns:1fr 130px 130px;gap:10px}.nfRow .nfYN{justify-self:center}
+@media (max-width:600px){.nfHd,.setR.nfRow{grid-template-columns:1fr 96px 96px}.nfYN button{padding:6px 10px}}
