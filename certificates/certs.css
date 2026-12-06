@@ -3011,3 +3011,5 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 .xft2 .xfy{display:flex;align-items:center;gap:2px}.xfyc{border:0;background:transparent;width:20px;cursor:pointer;color:#44526A;font-size:12px;padding:0}.xfyc:disabled{cursor:default}.xfm{padding-left:26px}.xfh{margin:6px 2px 0;color:#8794A6}
 .ofTb td.ofHi{padding:0 8px!important;white-space:nowrap;font-size:12.5px;color:#33415A}.ofHi span{margin-right:8px}.ofHi small{color:#8794A6;font-size:10.5px;margin-right:2px}.ofHi .ct{color:#17663A;font-weight:600}
 .ofSug{border:1px solid #9CC3EF;background:#EEF6FF;color:#1F5FA8;border-radius:999px;font:600 11.5px Barlow,sans-serif;padding:1px 8px;cursor:pointer}
+.osSum{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;background:#fff;border:1px solid #DCE5F1;border-radius:10px;padding:7px 12px;margin:0 0 6px;font-size:13px}.osSum.on{border-color:#9CC3EF;background:#F3F8FF}.osSum span small{color:#6B7A90;font-size:11.5px;margin-right:5px}.osSum b{color:#13294B}.osSum b.v{color:#1F3F78}
+.osMore{padding:10px;text-align:center}.osMore small{color:#6B7A90;margin-left:8px}
