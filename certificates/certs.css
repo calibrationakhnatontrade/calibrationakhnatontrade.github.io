@@ -2885,3 +2885,10 @@ table.bkH{width:100%;border-collapse:collapse;background:#fff;border:1px solid #
 .lnH{position:relative;z-index:40}.lnMenu{z-index:60}
 .bkCh{font-size:12.5px;margin-top:4px}.bkCh a{color:#17599F;font-weight:600}
 button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}button.setRow:hover{background:#F2F7FD;border-color:#B9D2EE}.setGo{font-size:24px;color:#8AA3C2;line-height:1}
+/* v849 – user permissions by part */
+.upg{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.upgR{display:grid;grid-template-columns:190px 1fr;gap:14px;background:#fff;border:1px solid #DCE7F5;border-radius:14px;padding:12px 14px}
+.upgT{display:flex;flex-direction:column;gap:2px;border-right:1px solid #EEF2F7;padding-right:10px}.upgT b{color:#123F78;font-size:15.5px}.upgT small{color:#5B6879}.upgT span{font-size:12.5px;margin-top:4px}.upgT a{color:#17599F;font-weight:600}
+.upgB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-content:start}
+.upgB .uprow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}.upgB .uprow input{margin-top:2px;width:16px;height:16px;flex:none}
+@media (max-width:700px){.upgR{grid-template-columns:1fr}.upgT{border-right:0;padding-right:0}.upgB{grid-template-columns:1fr}}
