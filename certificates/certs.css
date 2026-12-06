@@ -2983,3 +2983,17 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .ofChip{display:inline-flex;align-items:center;gap:4px;background:#E8F1FB;color:#1F3F78;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.ofChip button{border:0;background:transparent;color:#5B6879;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
 .ofEmI{flex:1;min-width:160px;border:0;outline:none;font:inherit;font-size:14px;padding:4px;background:transparent}
 .ofHg .ctb{border-color:#7FB58F;background:#EEF8F1}.ofCtN{font-weight:500;color:#17663A;font-size:12px;margin-left:8px}.ofCtN.no{color:#8A94A6}
+/* v864 invoices list like Excel – one thin line, a tight toolbar */
+.accmode .acch2{justify-content:flex-start;align-items:center;gap:18px;margin:10px 0 8px}.accmode .acct2 h1{font-size:20px}.accmode .acct2 small{font-size:12px}
+.accmode .acctools{gap:0;background:#fff;border:1px solid #D5DFEC;border-radius:10px;padding:3px;box-shadow:0 1px 2px rgba(19,41,75,.05);flex-wrap:nowrap}
+.accmode .acctools>*{margin:0!important}.accmode .acctools select,.accmode .acctools .fin{height:32px;border:0!important;background:transparent;box-shadow:none!important;border-radius:7px;font-size:13.5px}.accmode .acctools select{border-right:1px solid #E5ECF5!important;border-radius:7px 0 0 7px;padding:0 26px 0 10px}
+.accmode .acctools #oiQ{width:280px;padding:0 10px}.accmode .acctools .btn{height:32px;padding:0 12px;font-size:13.5px;border-radius:7px;margin-left:3px!important}.accmode .acctools details.acmore>summary{height:32px;padding:0 10px;display:flex;align-items:center}
+table.oxl{font-size:13px;border-collapse:separate;border-spacing:0}table.oxl th{position:sticky;top:0;z-index:2;background:#F4F7FB;padding:6px 8px;white-space:nowrap;font:600 12px Barlow,sans-serif;color:#44526A;border-bottom:1px solid #D9E2EE;text-align:left}table.oxl th.n{text-align:right}
+table.oxl td{padding:0 8px;height:31px;white-space:nowrap;border-bottom:1px solid #EEF2F7;vertical-align:middle;line-height:1.2}table.oxl tbody tr:hover td,table.oxl tr:hover td{background:#F5F9FF}
+table.oxl td+td,table.oxl th+th{border-left:1px solid #F1F4F9}
+table.oxl .xc{max-width:230px;overflow:hidden;text-overflow:ellipsis}table.oxl .xp{max-width:240px;overflow:hidden;text-overflow:ellipsis;color:#4A5668}table.oxl .xd{color:#4A5668}table.oxl .xv{color:#1F3F78;font-weight:600}.xz{color:#C2CBD8}
+table.oxl .osh2{cursor:pointer;user-select:none}table.oxl .osh2 i{font-style:normal;font-size:10px;margin-left:3px;color:#9AA7BA}table.oxl .osh2.on{color:#123F78}table.oxl .osh2.on i{color:#123F78}
+table.oxl .xfb{margin-left:4px;padding:0 4px;font-size:11px}table.oxl .ossel{width:52px;white-space:nowrap}table.oxl .ospk{padding:0 4px;margin-left:2px}
+table.oxl .pst{font-size:11.5px;padding:1px 8px}table.oxl .vfb{display:inline-block;margin:0 0 0 6px;font-size:10.5px;padding:0 6px}table.oxl .xpd{white-space:nowrap}
+.accmode .osrev{padding:6px 10px;font-size:13px}.accmode .osrev .btn{height:30px;padding:0 12px;font-size:13px}
+table.oxl th.l{text-align:left}
