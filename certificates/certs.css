@@ -2997,3 +2997,11 @@ table.oxl .xfb{margin-left:4px;padding:0 4px;font-size:11px}table.oxl .ossel{wid
 table.oxl .pst{font-size:11.5px;padding:1px 8px}table.oxl .vfb{display:inline-block;margin:0 0 0 6px;font-size:10.5px;padding:0 6px}table.oxl .xpd{white-space:nowrap}
 .accmode .osrev{padding:6px 10px;font-size:13px}.accmode .osrev .btn{height:30px;padding:0 12px;font-size:13px}
 table.oxl th.l{text-align:left}
+/* v865 – the invoices list stays one line per invoice */
+.accmode table.oxl td,.accmode table.oxl th{white-space:nowrap!important;padding:0 8px!important;height:30px;line-height:30px;min-width:0!important}
+.accmode table.oxl th{padding:4px 8px!important;line-height:1.3}
+.accmode table.oxl td.xc{max-width:230px!important;overflow:hidden;text-overflow:ellipsis}.accmode table.oxl td.xp{max-width:200px!important;overflow:hidden;text-overflow:ellipsis}
+.accmode table.oxl td>div,.accmode table.oxl td .small,.accmode table.oxl td>span{display:inline-block;margin:0 0 0 4px;vertical-align:middle;line-height:1.3}
+.accmode table.oxl td.cmed,.accmode table.oxl td:nth-last-child(2){background:transparent}
+.accmode table.oxl tr:nth-child(even) td{background:#FBFCFE}.accmode table.oxl tr:hover td{background:#EEF5FF}
+.accmode table.oxl td.xc{text-align:left!important;unicode-bidi:plaintext}
