@@ -497,3 +497,7 @@ body.hasTb .selbar{top:36px}
 @media (max-width:600px){.tbhome span,.tbme span,.tbme svg{display:none}.tbtools{margin-left:2px;padding-left:2px;border:0;flex:1;justify-content:space-around}.tbsp{display:none}
  #tbar .tbin{padding:0 4px;gap:0}.tbb.ic{width:32px}.tbtools .tbb{width:38px}#tbar .rfbtn,#tbar [data-tb="out"].ic,#tbar .tbchip{display:none}
  .tbhome{padding:0 4px}.tbhome img{height:18px}#tbMenu{right:6px;left:6px;min-width:0;width:auto}}
+
+/* inside Calibration Akhnaton: the logo is the Home button (Home small under it), then Devices */
+.tbinapp{flex-direction:column!important;gap:2px!important;padding:0 10px!important}.tbinapp img{height:21px!important}.tbinapp small{font:600 10px/1 Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;opacity:.85;color:#fff}
+.tbsecd span{border-left:1px solid rgba(255,255,255,.3);padding-left:12px}

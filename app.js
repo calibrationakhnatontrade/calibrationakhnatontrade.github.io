@@ -1,3 +1,5 @@
+/* opened inside Calibration Akhnaton (one program, 6 Dec 2026): its own bar only, the logo goes Home */
+var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.test(location.search); } catch (e) { return false; } })();
 /* Akhnaton Device Tracker — app */
 (function () {
   'use strict';
@@ -507,7 +509,7 @@
         (n[0] === 'home' && pend ? '<em class="tbpend">' + pend + '</em>' : '') + '</button>';
     }).join('');
     var h = '<div class="tbin">' +
-      '<button class="tbhome" data-tb="go" data-v="home" title="Today"><img src="logo-en-light.png" alt="Akhnaton"><span>Lab Devices</span></button>' +
+      (INAPP ? '<button class="tbhome tbinapp" data-tb="akhhome" title="Home – Calibration Akhnaton"><img src="logo-en-light.png" alt="Akhnaton"><small>Home</small></button><button class="tbhome tbsecd" data-tb="go" data-v="home" title="Today"><span>Devices</span></button>' : '<button class="tbhome" data-tb="go" data-v="home" title="Today"><img src="logo-en-light.png" alt="Akhnaton"><span>Lab Devices</span></button>') +
       '<div class="tbtools">' + nav + '</div><span class="tbsp"></span>' +
       '<span class="tbchip' + (off ? ' off' : '') + '" title="' + (off ? 'Offline – showing the last copy' : 'Live – updates every 20 seconds') + '"><i></i><span>' + (off ? 'Offline' : 'Live') + '</span></span>' +
       '<button class="tbb ic rfbtn" data-tb="ref" title="Refresh now">' + tbIco('ref') + '</button>' +
@@ -522,7 +524,7 @@
   }
   function tbClick(e) {
     var b = e.target.closest('[data-tb]'); if (!b) return; e.stopPropagation();
-    var k = b.dataset.tb;
+    var k = b.dataset.tb; if (k === 'akhhome') { try { parent.postMessage({ akh: 'home' }, location.origin); } catch (er) {} return; }
     if (k === 'me') { TB.menu = !TB.menu; return tbarPaint(); }
     TB.menu = false; tbarPaint();
     if (k === 'go') { var v = b.dataset.v; closeAll(); if (('#' + v) === location.hash || (v === 'home' && !location.hash && S.view === 'home')) { S.view = v; render(); } else location.hash = '#' + v; return; }
