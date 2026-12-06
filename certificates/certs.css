@@ -1162,6 +1162,7 @@ body.np-certs #pvS{display:none!important}
 body.np-print #gW,body.np-print #gpPr,body.np-print #gpPdf,body.np-print #hPrint,body.np-print #pvPr,body.np-print #pvPdf,body.np-print #pvP,body.np-print #pvW,body.np-print #pvPdfP,body.np-print #pdS{display:none!important}
 body.np-letters #btL,body.np-letters #llet,body.np-letters [data-pp]{display:none!important}
 body.np-po #dOrdL,body.np-po #dOrd,body.np-po #oAtt,body.np-po #poRe,body.np-po #oLn{display:none!important}
+body.np-invExp #ihEx,body.np-invExp #ihPr,body.np-invExp #rkEx,body.np-invExp #rkPr,body.np-invExp #oiEx,body.np-invExp #oiPrL,body.np-invExp #oiCp,body.np-invExp #osPack,body.np-invExp #ivCp{display:none!important}
 body.np-company #addCo,body.np-company #coSave{display:none!important}
 body.np-library [data-dle],body.np-library #dlNew,body.np-library #dlAll,body.np-library #lpUp,body.np-library #dlRun,body.np-library #dsRe{display:none!important}
 body.np-deljob [data-pd]{display:none!important}
@@ -2904,3 +2905,8 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .poP{display:flex;align-items:center;gap:8px}.poBar{flex:1;height:7px;background:#EEF3F9;border-radius:5px;overflow:hidden}.poBar i{display:block;height:100%;background:#4F8FD6}.poP small{color:#5B6879;white-space:nowrap}
 .poA{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 @media (max-width:600px){.poL{grid-template-columns:1fr}.poTop .fin{max-width:none;width:100%}}
+/* v852 backup groups */
+.bkGrp{border:1px solid #D6E4F5;border-radius:12px;padding:8px 10px;margin:8px 0;background:#F7FBFF}
+.bkGh{display:flex;align-items:baseline;gap:8px;margin:2px 2px 4px}.bkGh b{color:#13294B}.bkGh small{color:#6B7A90}
+.bkTry{margin:6px 2px 2px;font-size:13px}.bkTry a{font-weight:600}
+.hjArc{opacity:.75}
