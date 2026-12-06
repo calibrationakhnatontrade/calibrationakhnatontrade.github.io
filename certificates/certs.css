@@ -2860,3 +2860,11 @@ body.devOn{overflow:hidden}
 .rkR em{display:inline-flex;align-items:center;gap:6px}.rkC{width:16px;height:16px;cursor:pointer}
 .osvat{font-size:11.5px;color:#123F78;font-weight:600;white-space:nowrap}
 .rkR b{display:flex;flex-direction:column;align-items:flex-end}.rkV{font-size:12px;color:#123F78;font-weight:600}.rkVt{color:#123F78}
+/* v840 – the name menu on the Home page, Settings and Backup */
+.lnMw{position:relative}.lnMe b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#123F78;font-size:11px;margin-right:4px}
+.lnMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:240px;background:#fff;color:#172233;border-radius:12px;box-shadow:0 14px 34px rgba(19,41,75,.25);padding:6px;display:flex;flex-direction:column}
+.lnMenu .lnMh{padding:8px 10px 10px;border-bottom:1px solid #EEF2F7;margin-bottom:4px}.lnMenu .lnMh b{display:block;color:#123F78}.lnMenu .lnMh small{color:#5B6879}
+.lnMenu button{background:none;border:0;text-align:left;padding:9px 10px;border-radius:8px;font:500 14px Barlow,sans-serif;color:#172233;cursor:pointer}.lnMenu button:hover{background:#EEF4FB}.lnMenu .lnOut{color:#A32D2D}
+.setG{margin-bottom:16px}.setG h4{margin:0 0 6px;color:#123F78;font-size:14px}.setA{font-size:11px;background:#FAEEDA;color:#633806;border-radius:8px;padding:1px 7px;margin-left:4px;font-weight:600}
+.setR{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #DCE7F5;border-radius:12px;background:#fff;margin-bottom:8px}
+.setR .setI{font-size:20px;width:28px;text-align:center}.setR div{flex:1;display:flex;flex-direction:column}.setR b{color:#172233}.setR small{color:#5B6879}

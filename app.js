@@ -49,7 +49,7 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
   /* ================= state ================= */
   var S = {
     me: null, session: LS.get('session', null), data: null, lastSync: 0, online: true,
-    view: 'home', filter: 'all', q: '', sort: LS.get('sort2', 'type'), devGrp: null, dv: LS.get('dv', 'tiles'), hv: LS.get('hv', 'list'), jv: LS.get('jv', 'list'), people: LS.get('people', null)
+    view: (INAPP && /[?&]view=more\b/.test(location.search)) ? 'more' : 'home', filter: 'all', q: '', sort: LS.get('sort2', 'type'), devGrp: null, dv: LS.get('dv', 'tiles'), hv: LS.get('hv', 'list'), jv: LS.get('jv', 'list'), people: LS.get('people', null)
   };
   var loadN = 0;
   function loading(on) {
@@ -513,9 +513,9 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
       '<div class="tbtools">' + nav + '</div><span class="tbsp"></span>' +
       '<span class="tbchip' + (off ? ' off' : '') + '" title="' + (off ? 'Offline – showing the last copy' : 'Live – updates every 20 seconds') + '"><i></i><span>' + (off ? 'Offline' : 'Live') + '</span></span>' +
       '<button class="tbb ic rfbtn" data-tb="ref" title="Refresh now">' + tbIco('ref') + '</button>' +
-      '<button class="tbb tbme' + (v === 'more' ? ' cur' : '') + '" data-tb="me" title="' + esc(full) + '"><b>' + esc(first.charAt(0).toUpperCase()) + '</b><span>' + esc(first) + '</span>' + tbIco('down') + '</button>' +
-      '<button class="tbb ic" data-tb="out" title="Sign out">' + tbIco('out') + '</button></div>' +
-      (TB.menu ? '<div id="tbMenu"><div class="tbmh"><b>' + esc(full) + '</b><small>' + esc(ROLE_NAME[S.me.role] || '') + '</small></div>' +
+      (INAPP ? '</div>' : '<button class="tbb tbme' + (v === 'more' ? ' cur' : '') + '" data-tb="me" title="' + esc(full) + '"><b>' + esc(first.charAt(0).toUpperCase()) + '</b><span>' + esc(first) + '</span>' + tbIco('down') + '</button>' +
+      '<button class="tbb ic" data-tb="out" title="Sign out">' + tbIco('out') + '</button></div>') + /* inside Calibration Akhnaton the name menu and Sign out are on its Home page only (Bishoy, 6 Dec 2026) */
+      (TB.menu && !INAPP ? '<div id="tbMenu"><div class="tbmh"><b>' + esc(full) + '</b><small>' + esc(ROLE_NAME[S.me.role] || '') + '</small></div>' +
         '<button data-tb="go" data-v="more">' + tbIco('me') + (can('admin') ? 'My account &amp; admin' : 'My account') + '</button>' +
         '<button data-tb="pin">' + tbIco('key') + 'Change my PIN</button>' +
         '<button data-tb="certs">' + tbIco('cert') + 'Open Certificates</button>' +
