@@ -2807,3 +2807,18 @@ body.lnOn{background:#EAF2FC}
 .lnTb{background:#D8F3E4;color:#1E6B45}
 
 /* v823 – one blue for every bar: the toolbar, the home's top bar and the splash share the same gradient */
+/* v824 – print and export as small icons at the right, above the figures / the table */
+.ivacts{display:inline-flex;gap:6px;margin-left:auto}
+.ivic{display:inline-flex;align-items:center;gap:4px;height:36px;min-width:36px;padding:0 9px;justify-content:center;border-radius:9px;border:1px solid #D3E0F0;background:#fff;color:#123F78;cursor:pointer;box-shadow:0 1px 2px rgba(19,41,75,.05);transition:background .15s,border-color .15s}
+.ivic:hover{background:#EEF4FB;border-color:#B9D2EE}
+.ivic em{font-style:normal;font:600 12px Barlow,sans-serif;color:#5B6879}
+body.hasTb #app [data-ohome]{display:none!important}
+/* v826 – every customer in order (the card's list continued) */
+.rkH{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.rkH b{display:block;font:700 18px 'Barlow Semi Condensed',Barlow,sans-serif;color:#123F78}.rkH small{color:#5B6879}
+.rkT{background:#fff;border:1px solid #DCE7F5;border-radius:14px;overflow:hidden}
+.rkR{display:grid;grid-template-columns:44px minmax(0,1fr) 22% 64px 150px;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid #EEF2F7;color:#172233;text-decoration:none}
+.rkR:first-child{border-top:0}.rkR:hover{background:#F2F7FD}
+.rkR em{font-style:normal;color:#7D8796;font-size:13px}.rkN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkBar{height:8px;background:#EEF3F9;border-radius:5px;overflow:hidden}.rkBar i{display:block;height:100%;background:#4F8FD6;border-radius:5px}
+.rkP{color:#5B6879;font-size:13px;text-align:right}.rkR b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.rkR{grid-template-columns:30px minmax(0,1fr) 110px}.rkBar,.rkP{display:none}}
