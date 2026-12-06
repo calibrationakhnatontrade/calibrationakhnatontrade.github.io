@@ -2851,3 +2851,4 @@ body.devOn{overflow:hidden}
  #tbar .tbsp{flex:0 0 6px}
  .lnH{flex-wrap:wrap;row-gap:6px}.lnIn{order:5}
 }
+.ihLk{cursor:pointer;text-decoration:none;color:inherit}a.ihLk:hover span,b.ihLk:hover{text-decoration:underline}a.ihL.ihLk{display:flex}
