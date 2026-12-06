@@ -932,7 +932,9 @@ var APP_V = 'v875';
 /* ===== "Working…\": whenever something you pressed waits for a server or a file, a small pill says so (background refreshes stay quiet) ===== */
 (function () { var n = 0, act = 0, t = null, pill = function (on) { var e = document.getElementById('busyPill'); if (on) { if (!e) { e = document.createElement('div'); e.id = 'busyPill'; e.innerHTML = '<span class="spin"></span> Working…'; document.body.appendChild(e); } } else if (e) e.remove(); };
   ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { act = Date.now(); }, true); });
-  var of = window.fetch; if (!of) return; window.fetch = function () { var mine = Date.now() - act < 2500 && !(window.UPD && UPD.run); if (!mine) return of.apply(this, arguments); n++; clearTimeout(t); t = setTimeout(function () { if (n > 0) pill(true); }, 350);
+  var si = window.setInterval; window.setInterval = function (f, ms) { var a = [].slice.call(arguments, 2); return si.call(window, function () { window.__bgF = (window.__bgF || 0) + 1; try { return typeof f === 'function' ? f.apply(this, a) : null; } finally { window.__bgF--; } }, ms); }; /* what runs on a timer is background */
+  var of = window.fetch; if (!of) return; window.fetch = function () { var mine = Date.now() - act < 2500 && !(window.UPD && UPD.run) && !window.__bgF; if (!mine) return of.apply(this, arguments); n++; clearTimeout(t); t = setTimeout(function () { if (n > 0) { pill(true); t = setTimeout(function () { pill(false); }, 15000); } }, 350);
+    /* v875: the background reads (jobs from the server every 30 s, the home figures from Odoo) never show the pill, even right after a tap or a swipe – and the pill goes after 15 s at most (Bishoy, 6 Dec 2026: “معلق كل ده” on the phone) */
     var done = function () { n = Math.max(0, n - 1); if (!n) { clearTimeout(t); pill(false); } }; return of.apply(this, arguments).then(function (r) { done(); return r; }, function (e) { done(); throw e; }); }; })();
 /* ===== Certificates has its own people and PINs (kept on the jobs server); Akhnaton Devices keeps its own ===== */
 var CU = { map: LS.get('certUsers', null), rev: LS.get('certUsersRev', null) };
@@ -3399,8 +3401,8 @@ function poExtra(p) { return certList(p).filter(function (it) { return it.letter
 var SYNC = { on: function () { return !!(CFG.JOBS_URL && CFG.JOBS_KEY) && !DEMO; }, t: null, busy: false, pres: {}, viewers: null, err: '', last: 0, queue: [] };
 var SYNC_SKIP = { _rev: 1, _syncH: 1, _base: 1, _byUser: 1, _byName: 1, _at: 1, _edCi: 1, tab: 1, ci: 1, cv: 1, _dirtyAt: 1 };
 function syncMe() { return { user: S.session && S.session.userId || '', name: (S.me && S.me.name) || (S.session && S.session.userId) || '' }; }
-function jcall(op, payload) { var b = Object.assign({ key: CFG.JOBS_KEY, op: op }, syncMe(), payload || {});
-  return fetch(CFG.JOBS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.error) throw new Error(j.error); return j; }); }
+function jcall(op, payload) { var b = Object.assign({ key: CFG.JOBS_KEY, op: op }, syncMe(), payload || {}), bg = op === 'list'; if (bg) window.__bgF = (window.__bgF || 0) + 1;
+  try { return fetch(CFG.JOBS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.error) throw new Error(j.error); return j; }); } finally { if (bg) window.__bgF--; } }
 function syncClean(p) { var o = {}; Object.keys(p).forEach(function (k) { if (!SYNC_SKIP[k]) o[k] = p[k]; }); return o; }
 function syncHash(x) { var s = typeof x === 'string' ? x : JSON.stringify(x), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
 function syncItemH(p) { var m = {}; (p.items || []).forEach(function (it) { m[it.id] = syncHash(it); }); var top = syncClean(p); delete top.items; m.__top = syncHash(top); m.__tk = syncTopH(top); return m; }
@@ -11585,7 +11587,7 @@ function lnLoad(force) { if (LNCH.busy || !invCanS() || DEMO) return; var g = ln
   LNCH.busy = true; var F = ['name', 'partner_id', 'invoice_date', 'amount_untaxed', 'amount_total', 'amount_residual', 'amount_untaxed_signed', 'amount_total_signed', 'amount_residual_signed', 'currency_id', 'payment_state', 'invoice_payments_widget'];
   var base = [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['name', '=like', 'CLINV/%']];
   var dA = base.concat([['invoice_date', '>=', g.ya], ['invoice_date', '<=', g.yb]]), dP = base.concat([['invoice_date', '<', g.ya], '|', ['payment_state', '=', 'partial'], '&', ['payment_state', 'in', ['paid', 'in_payment']], ['invoice_date', '>=', (g.Y - 3) + '-01-01']]);
-  Promise.all([odRead('account.move', 'search_read', [dA], { fields: F, limit: 6000 }), odRead('account.move', 'search_read', [dP], { fields: F, limit: 6000 })]).then(function (R) {
+  window.__bgF = (window.__bgF || 0) + 1; var pr; try { pr = Promise.all([odRead('account.move', 'search_read', [dA], { fields: F, limit: 6000 }), odRead('account.move', 'search_read', [dP], { fields: F, limit: 6000 })]); } finally { window.__bgF--; } pr.then(function (R) {
     var L = odNetL(R[0]), P = odNetL(R[1]), iss = function (a, b) { return L.reduce(function (s, r) { var d = String(r.invoice_date || ''); return s + (d >= a && d <= b ? (r.amount_untaxed || 0) : 0); }, 0); }, col = function (a, b) { return L.concat(P).reduce(function (s, r) { return s + odCollR(r, a, b); }, 0); };
     var d = { Y: g.Y, q: g.q, iq: iss(g.qa, g.qb), iy: iss(g.ya, g.yb), cq: col(g.qa, g.qb), cy: col(g.ya, g.yb) }; LNCH.st = d; LS.set('lnStat', { at: Date.now(), d: d });
   }).catch(function () {}).then(function () { LNCH.busy = false; if (LNCH.mod === 'launch' && !S.cur && $('#app .lnch')) renderLaunch(); }); }
