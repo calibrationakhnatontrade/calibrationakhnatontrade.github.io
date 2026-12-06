@@ -2832,3 +2832,8 @@ body.hasTb #app [data-ohome]{display:none!important}
 #devWin .tblogo:hover{background:rgba(255,255,255,.14)}#devWin .tblogo img{height:21px}#devWin .tblogo small{font:600 10px/1 Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;opacity:.85}
 #devWin iframe{flex:1;width:100%;border:0;background:#fff}
 body.devOn{overflow:hidden}
+.expOpts{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:8px 18px;background:#F2F7FD;border-bottom:1px solid #DCE7F5;font-size:14px}
+.expOpts b{color:#123F78}.expOpts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.expOpts .btn{margin-left:auto}
+.ivwv{display:inline-block;font:600 11px Barlow,sans-serif;letter-spacing:.5px;text-transform:uppercase;background:#E6F0FB;color:#123F78;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
+#ivw .ivwh .btn{height:38px}
+#ivw .ivwh b{display:flex;align-items:center;gap:4px}#ivw .ivwh .ivwv{margin:0 4px 0 0}
