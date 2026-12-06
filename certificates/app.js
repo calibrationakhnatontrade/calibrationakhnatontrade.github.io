@@ -833,7 +833,7 @@ function tbarPaint() { var bar = document.getElementById('tbar');
   var L = tbLib(), sp = spOn() && !FILES.err, nb = binGet().length, me = S.me ? String(S.me.name || '').split(/\s+/)[0] : '', canBack = !!(S.cur || sheetFn);
   var B = function (k, ico, txt, tip, cls) { return '<button class="tbb' + (cls ? ' ' + cls : '') + '" data-tb="' + k + '" title="' + esc(tip || txt) + '">' + tbIco(ico) + (txt ? '<span>' + txt + '</span>' : '') + '</button>'; };
   bar.classList.toggle('incr', !!S.cur); var h = '<div class="tbin">' + (canBack ? B('back', 'back', 'Back', 'Back one step (Esc or Backspace)', 'ic lab') : '') +
-    '<button class="tbhome" data-tb="home" title="Home – all jobs"><img src="logo-en-light.png" alt="Akhnaton"><span>Certificates</span></button>' + tbCrumb() +
+    '<button class="tbb ic lab tblnch" data-tb="lnch" title="Home – Calibration Akhnaton (all the parts)">' + LN_ICO.home + '<span>Home</span></button><button class="tbhome" data-tb="home" title="' + (accOn() ? 'Invoices home' : 'Certificates – all jobs') + '"><img src="logo-en-light.png" alt="Akhnaton"><span>' + (accOn() ? 'Invoices' : 'Certificates') + '</span></button>' + tbCrumb() +
     (accOn() ? '<div class="tbtools"></div>' : '<div class="tbtools">' + (can('newjob') ? B('new', 'plus', 'New job') : '') + B('lib', 'lib', 'Library', L.t, 'lib-' + L.k) +
     B('lbl', 'tag', 'Labels', 'Calibration labels – from an Excel list') + B('bin', 'bin', 'Recycle bin' + (nb ? ' <em>' + nb + '</em>' : ''), 'Recycle bin') + (SYNC.on() && actAllowed() ? B('act', 'act', 'Activity', 'Team activity', S.view === 'act' && !S.cur ? 'cur' : '') : '') + (certAdmin() ? B('users', 'users', 'Users') : '') + '</div>') + (invCanV() ? '<button class="tbsw' + (accOn() ? ' on' : '') + '" data-tb="accsw" title="' + (accOn() ? 'Back to the certificates' : 'Accounts: billing, Odoo, invoices') + '">⇄ ' + (accOn() ? 'Certificates' : 'Invoice mode') + '</button>' : '') +
     (function () { var cp = S.cur && S.projects.filter(function (x) { return x.id === S.cur; })[0]; return cp && cp.orderType === 'contract' && ctGet(cp) ? '<button class="tbb tbct" data-tb="ct" title="The price list of the contract (appendix)">' + tbIco('doc') + '<span>Price list</span></button>' : ''; })() +
@@ -864,7 +864,7 @@ function pinChange() { var me = S.session && S.session.userId; if (!me) return; 
       .catch(function (e) { btn.disabled = false; E(e.message); }); }; }
 function tbClick(e) { var b = e.target.closest('[data-tb]'); if (!b) return; var k = b.dataset.tb; if (b.hasAttribute('data-off')) return; e.stopPropagation();
   var home = function (then) { if (S.cur || sheetFn) goHome(); if (then) setTimeout(then, 60); };
-  if (k === 'home') return goHome(); if (k === 'back') return doBack(); if (k === 'onl') return onlineList(); if (k === 'today') return todayShow(false); if (k === 'crco') { var c = document.querySelector('#app #crCo'); if (c) c.click(); return; }
+  if (k === 'lnch') return lnHome(); if (k === 'home') return goHome(); if (k === 'back') return doBack(); if (k === 'onl') return onlineList(); if (k === 'today') return todayShow(false); if (k === 'crco') { var c = document.querySelector('#app #crCo'); if (c) c.click(); return; }
   if (k === 'new') return home(function () { var n = $('#newP'); if (n) n.click(); else newProject(); });
   if (k === 'lib') { libPop(); var p = document.getElementById('libPop'), r = b.getBoundingClientRect(); if (p) { p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; p.style.maxHeight = Math.max(240, innerHeight - r.bottom - 20) + 'px'; p.style.overflowY = 'auto'; } return; } /* the whole list shows – it scrolls inside when the screen is short (Bishoy, 26 Nov 2026) */
   if (TB.menu && b.closest('#tbMenu')) { TB.menu = false; TB.last = ''; tbarPaint(); } if (k === 'ct') { var cp = S.projects.filter(function (x) { return x.id === S.cur; })[0]; if (cp) ctView(cp); return; } if (k === 'bin') return binSheet(); if (k === 'scrst') return defaultsSheet(); if (k === 'lbl') return lblManual(); if (k === 'act') return actOpen(); if (k === 'users') return usersSheet();
@@ -900,7 +900,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v814';
+var APP_V = 'v815';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -1005,7 +1005,7 @@ var MODELFIX = 0;
 function render() { if (window.__splashDone) { var sd = window.__splashDone; window.__splashDone = null; sd(); } try { var cpA = S.cur && (S.projects || []).filter(function (q) { return q.id === S.cur; })[0]; if (cpA && cpA.orderType === 'po') poAutoRead(cpA); } catch (e) {} if (!RESTORE.done && S.session) { if (RESTORE.cur && !S.cur && (S.projects || []).some(function (x) { return x.id === RESTORE.cur; })) { S.cur = RESTORE.cur; RESTORE.done = true; var y0 = RESTORE.y; setTimeout(function () { window.scrollTo(0, y0 || 0); }, 350); } else if (RESTORE.view === 'act' && !S.cur) { S.view = 'act'; RESTORE.done = true; } else if (!RESTORE.cur) RESTORE.done = true; } if (!MODELFIX) { MODELFIX = 1; try { modelFix(); } catch (e) {} try { sopFix(); } catch (e) {} } var P0 = S.cur && S.projects.filter(function (x) { return x.id === S.cur; })[0]; if (P0 && P0.tab === 'cert' && P0._edCi === P0.ci) window.__keepY = window.scrollY;
   if (!S.session) return renderLogin(); if (noAccessCheck()) return; permPaint();
   var p = S.cur ? S.projects.filter(function (x) { return x.id === S.cur; })[0] : null;
-  if (!p) { S.cur = null; if (S.view === 'act' && SYNC.on() && actAllowed()) return renderActivity(); if (accOn()) return renderAcc(); return renderHome(); }
+  if (!p) { S.cur = null; if (LNCH.mod === 'launch') return renderLaunch(); lnStop(); if (S.view === 'act' && SYNC.on() && actAllowed()) return renderActivity(); if (accOn()) return renderAcc(); return renderHome(); } lnStop();
   if (p.stage !== 'done') return renderWizard(p);
   return renderOverview(p);
 }
@@ -2632,7 +2632,7 @@ var NAVI = {
   det: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'
 };
 function ensureInfo(p) { p.info = p.info || { cal: '', wo: '', iss: '', rec: '', due: '', woPre: (String((p.company || {}).code || '').match(/^\d+/) || [''])[0], tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [], refRes: {} }; var d0 = { cal: '', wo: '', iss: '', rec: '', due: '', tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [] }; Object.keys(d0).forEach(function (k) { if (p.info[k] == null) p.info[k] = d0[k]; }); p.info.refRes = p.info.refRes || {}; if (!p.info.tech && S.me && S.me.name) { p.info.tech = cleanName(S.me.name); p.info.techId = S.me.id || ''; } return p.info; }
-function goHome() { RESTORE.done = true; S.view = null; sheetFn = null; renderSheet(); $('#dlg-root').innerHTML = ''; S.cur = null; render(); window.scrollTo(0, 0); }
+function goHome() { lnSet('app'); RESTORE.done = true; S.view = null; sheetFn = null; renderSheet(); $('#dlg-root').innerHTML = ''; S.cur = null; render(); window.scrollTo(0, 0); }
 document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.top .brand, .top .bname, .top .tclogo, [data-home]'); if (!t || !S.session) return; e.preventDefault(); goHome(); });
 function bindHome() { var h = $('#goHome2'); if (h) h.onclick = goHome; $$('[data-home], .top .brand').forEach(function (b) { b.style.cursor = 'pointer'; b.onclick = goHome; }); }
 
@@ -11383,7 +11383,63 @@ function invCard(no, od) { var st = { ed: false };
         var j = $('#icJob'); if (j) j.onclick = function (ev) { ev.preventDefault(); closeSheet(); openProject(p.id); }; var l = $('#icLet'); if (l) l.onclick = function (ev) { ev.preventDefault(); letPv(p); }; } }; }); }
 /* ---- Accounts mode: a switch at the top (outside the tools). The home shows the jobs from the billing side: what is done, the receipt letter, Odoo quotation, invoice (Bishoy, 29 Nov 2026) ---- */
 function accOn() { return !!S.acc && invCanV(); }
-function accSet(on) { $$('body > .xfpop').forEach(function (x) { x.remove(); }); S.acc = !!on; LS.set('accMode', S.acc ? 1 : 0); S.cur = null; sheetFn = null; renderSheet(); render(); window.scrollTo(0, 0); }
+function accSet(on) { $$('body > .xfpop').forEach(function (x) { x.remove(); }); lnSet('app'); S.acc = !!on; LS.set('accMode', S.acc ? 1 : 0); S.cur = null; sheetFn = null; renderSheet(); render(); window.scrollTo(0, 0); }
+/* v815: Calibration Akhnaton – the launcher home after the blue splash (Bishoy, 6 Dec 2026): a moving blue background, the quarter and year figures turning one after another, today's date, and one tile for every part of the program */
+var LNCH = { mod: (function () { try { return sessionStorage.getItem('akhc.mod') || 'launch'; } catch (e) { return 'launch'; } })(), st: null, busy: false, i: 0, tm: null };
+var LN_ICO = { home: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  certs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><circle cx="12" cy="15" r="3"/><path d="M10.5 17.5 9.5 21l2.5-1.2 2.5 1.2-1-3.5"/>',
+  inv: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  po: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  offer: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/>',
+  dev: '<path d="M4 13a8 8 0 0 1 16 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.4"/><path d="M4 17h16v3H4z"/>',
+  let: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' };
+function lnSet(m) { LNCH.mod = m; try { sessionStorage.setItem('akhc.mod', m); } catch (e) {} }
+function lnStop() { if (LNCH.tm) { clearInterval(LNCH.tm); LNCH.tm = null; } document.body.classList.remove('lnOn'); }
+function lnHome() { $$('body > .xfpop').forEach(function (x) { x.remove(); }); TB.menu = false; lnSet('launch'); S.cur = null; sheetFn = null; renderSheet(); render(); window.scrollTo(0, 0); }
+function lnOpen(k) { if (k === 'certs') { lnSet('app'); if (S.acc) { S.acc = false; LS.set('accMode', 0); } S.cur = null; render(); window.scrollTo(0, 0); return; }
+  if (k === 'inv') { if (!invCanV()) return toast('You do not have permission for invoices', true); lnSet('app'); return accSet(true); }
+  if (k === 'dev') { location.href = '../'; return; }
+  toast('Coming soon – this part is being built now'); }
+function lnPad(n) { return (n < 10 ? '0' : '') + n; }
+/* before-VAT EGP collected between two dates (yyyy-mm-dd) from one invoice – the same rule as odColl, by day instead of by year */
+function odCollR(r, a, b) { var k = r._totC ? (r.amount_untaxed || 0) / r._totC : 0; return odPays(r).reduce(function (s, p) { var d = String(p.d || '').slice(0, 10); return s + (d >= a && d <= b && !/customer invoices|miscellaneous/i.test(p.j || '') ? (+p.v || 0) * k : 0); }, 0); }
+function lnRange() { var n = new Date(), Y = n.getFullYear(), q = Math.floor(n.getMonth() / 3); return { Y: Y, q: q + 1, qa: Y + '-' + lnPad(q * 3 + 1) + '-01', qb: Y + '-' + lnPad(q * 3 + 3) + '-31', ya: Y + '-01-01', yb: Y + '-12-31' }; }
+/* the money figures come from Odoo, like the invoices page (before VAT, EGP, credit-noted invoices left out); kept 10 minutes so the home opens at once */
+function lnLoad(force) { if (LNCH.busy || !invCanV() || DEMO) return; var g = lnRange(), c = LS.get('lnStat', null);
+  if (c && c.d && c.d.Y === g.Y && c.d.q === g.q) { LNCH.st = c.d; if (!force && Date.now() - c.at < 10 * 6e4) return; }
+  LNCH.busy = true; var F = ['name', 'partner_id', 'invoice_date', 'amount_untaxed', 'amount_total', 'amount_residual', 'amount_untaxed_signed', 'amount_total_signed', 'amount_residual_signed', 'currency_id', 'payment_state', 'invoice_payments_widget'];
+  var base = [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['name', '=like', 'CLINV/%']];
+  var dA = base.concat([['invoice_date', '>=', g.ya], ['invoice_date', '<=', g.yb]]), dP = base.concat([['invoice_date', '<', g.ya], '|', ['payment_state', '=', 'partial'], '&', ['payment_state', 'in', ['paid', 'in_payment']], ['invoice_date', '>=', (g.Y - 3) + '-01-01']]);
+  Promise.all([odRead('account.move', 'search_read', [dA], { fields: F, limit: 6000 }), odRead('account.move', 'search_read', [dP], { fields: F, limit: 6000 })]).then(function (R) {
+    var L = odNetL(R[0]), P = odNetL(R[1]), iss = function (a, b) { return L.reduce(function (s, r) { var d = String(r.invoice_date || ''); return s + (d >= a && d <= b ? (r.amount_untaxed || 0) : 0); }, 0); }, col = function (a, b) { return L.concat(P).reduce(function (s, r) { return s + odCollR(r, a, b); }, 0); };
+    var d = { Y: g.Y, q: g.q, iq: iss(g.qa, g.qb), iy: iss(g.ya, g.yb), cq: col(g.qa, g.qb), cy: col(g.ya, g.yb) }; LNCH.st = d; LS.set('lnStat', { at: Date.now(), d: d });
+  }).catch(function () {}).then(function () { LNCH.busy = false; if (LNCH.mod === 'launch' && !S.cur && $('#app .lnch')) renderLaunch(); }); }
+/* certificates saved this quarter and this year – for everyone */
+function lnCerts() { var g = lnRange(), q = 0, y = 0, open = 0; (S.projects || []).forEach(function (p) { var L = []; try { L = certList(p); } catch (e) { L = []; } if (!p.finAt && !p.sentAt && !p.finished) open++;
+    L.forEach(function (x) { if (!x.saved) return; var d = new Date(typeof x.saved === 'number' ? x.saved : Date.parse(x.saved)); if (isNaN(d) || d.getFullYear() !== g.Y) return; y++; if (Math.floor(d.getMonth() / 3) + 1 === g.q) q++; }); }); return { q: q, y: y, open: open }; }
+function lnNum(v, money) { return money ? Math.round(v || 0).toLocaleString('en-US') : Number(v || 0).toLocaleString('en-US'); }
+function renderLaunch() { lnLoad(); var g = lnRange(), now = new Date(), money = invCanV() && !DEMO, d = LNCH.st, C = lnCerts(), me = S.me ? String(S.me.name || '').split(/\s+/)[0] : '';
+  var hr = now.getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening', QT = 'Q' + g.q + ' ' + g.Y;
+  var till = 'till today · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  var SL = []; if (money) SL.push(['Issued this quarter', QT, d && d.iq, 1, 'iss'], ['Collected this quarter', QT, d && d.cq, 1, 'col'], ['Issued this year', String(g.Y), d && d.iy, 1, 'iss'], ['Collected this year', String(g.Y), d && d.cy, 1, 'col']);
+  SL.push(['Certificates this quarter', QT, C.q, 0, 'crt'], ['Certificates this year', String(g.Y), C.y, 0, 'crt']);
+  if (LNCH.i >= SL.length) LNCH.i = 0;
+  var slide = function (x, i) { var has = x[2] != null; return '<div class="lnS ln-' + x[4] + (i === LNCH.i ? ' on' : '') + '" data-v="' + (has ? x[2] : '') + '" data-m="' + x[3] + '"><div class="lnSl">' + esc(x[0]) + ' <em>' + esc(x[1]) + '</em></div><div class="lnSv"><b>' + (has ? lnNum(x[2], x[3]) : '<span class="lnDots"><i></i><i></i><i></i></span>') + '</b>' + (x[3] ? '<small>EGP</small>' : '<small>certificates</small>') + '</div><div class="lnSt">' + (x[3] ? 'before VAT · ' : '') + till + '</div></div>'; };
+  var T = [['certs', 'Certificates', 'Jobs, readings, certificates', C.open ? C.open + ' open' : ''], money || invCanV() ? ['inv', 'Invoices', 'Issued, collected, Odoo', ''] : null, ['po', 'Purchase orders', 'Open and closed orders', 'soon'], ['offer', 'Price offers', 'New offers and price history', 'soon'], ['dev', 'Devices', 'Where every lab device is', ''], ['let', 'Letters', 'Every letter in Word', 'soon']].filter(Boolean);
+  var tile = function (t, i) { var soon = t[3] === 'soon'; return '<button class="lnT' + (soon ? ' soon' : '') + '" data-ln="' + t[0] + '" style="animation-delay:' + (0.08 * i + 0.15).toFixed(2) + 's"><span class="lnTi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + LN_ICO[t[0]] + '</svg></span><span class="lnTt"><b>' + t[1] + '</b><small>' + t[2] + '</small></span>' + (t[3] ? '<em class="lnTb">' + (soon ? 'Soon' : esc(t[3])) + '</em>' : '') + '</button>'; };
+  $('#app').innerHTML = '<div class="lnch"><div class="lnBg"><i class="b1"></i><i class="b2"></i><i class="b3"></i><svg class="lnWave" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 120 C240 60 480 180 720 120 C960 60 1200 180 1440 120 V220 H0 Z"/><path d="M0 150 C260 100 520 200 760 150 C1000 100 1220 190 1440 150 V220 H0 Z"/></svg></div>' +
+    '<header class="lnH"><img src="logo-en-light.png" alt="Akhnaton Trading and Representation"><div class="lnHt"><b>Calibration Akhnaton</b><small>' + now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</small></div><span class="lnSp"></span><button class="lnU" data-ln="rf" title="Refresh – load the newest version">↻</button><button class="lnU lnMe" data-ln="out" title="Sign out">' + esc(me || 'Sign in') + ' · Sign out</button></header>' +
+    '<main class="lnM"><div class="lnHi">' + hi + (me ? ', ' + esc(me) : '') + '</div><div class="lnHs">Everything in one place – choose where to go.</div>' +
+    '<section class="lnStage">' + SL.map(slide).join('') + '<div class="lnDotsN">' + SL.map(function (_, i) { return '<button data-lnd="' + i + '" class="' + (i === LNCH.i ? 'on' : '') + '" aria-label="Figure ' + (i + 1) + '"></button>'; }).join('') + '</div></section>' +
+    '<section class="lnTiles">' + T.map(tile).join('') + '</section></main></div>';
+  lnStop(); document.body.classList.add('lnOn'); permPaint();
+  var go = function (i) { var S2 = $$('.lnS'), D = $$('[data-lnd]'); if (!S2.length) return lnStop(); LNCH.i = (i + S2.length) % S2.length; S2.forEach(function (x, k) { x.classList.toggle('on', k === LNCH.i); }); D.forEach(function (x, k) { x.classList.toggle('on', k === LNCH.i); }); lnCount(S2[LNCH.i]); };
+  LNCH.tm = setInterval(function () { if (!$('#app .lnch')) return lnStop(); go(LNCH.i + 1); }, 3800); lnCount($$('.lnS')[LNCH.i]);
+  $$('[data-lnd]').forEach(function (b) { b.onclick = function () { clearInterval(LNCH.tm); go(+b.dataset.lnd); LNCH.tm = setInterval(function () { if (!$('#app .lnch')) return lnStop(); go(LNCH.i + 1); }, 3800); }; });
+  $$('[data-ln]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var k = b.dataset.ln; if (k === 'out') { lnStop(); return signOut(); } if (k === 'rf') { b.classList.add('spin1'); return setTimeout(function () { location.reload(); }, 150); } lnOpen(k); }; });
+}
+/* the number counts up when its figure comes in */
+function lnCount(el) { if (!el) return; var v = parseFloat(el.dataset.v), b = el.querySelector('.lnSv b'), m = el.dataset.m === '1'; if (isNaN(v) || !b) return; var t0 = performance.now(), D = 900; var step = function (t) { var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = lnNum(v * e, m); if (k < 1 && el.classList.contains('on')) requestAnimationFrame(step); else b.textContent = lnNum(v, m); }; requestAnimationFrame(step); }
 var ACC = { yr: new Date().getFullYear(), f: 'bill', q: '' };
 function accInv(p) { if (!INV.B) return null; var o = String((p.order || {}).number || '').replace(/\s+/g, '').toLowerCase(); if (!o) return null; return INV.B.rows.map(invRow).filter(function (r) { var n = String(r.po || '').replace(/\s+/g, '').toLowerCase(); return n && (n === o || (o.length > 4 && n.indexOf(o) >= 0)); })[0] || null; }
 var ACCP = null;

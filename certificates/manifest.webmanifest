@@ -1,14 +1,19 @@
 {
-  "name": "Akhnaton Certificates",
-  "short_name": "Certificates",
-  "description": "Calibration certificates from last year's data – Akhnaton calibration lab",
+  "name": "Calibration Akhnaton",
+  "short_name": "Akhnaton Cal",
+  "description": "Calibration Akhnaton – certificates, invoices, purchase orders, price offers, devices and letters",
   "id": "/certificates/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "orientation": "any",
-  "background_color": "#13294B",
+  "background_color": "#FFFFFF",
   "theme_color": "#13294B",
   "lang": "en",
   "icons": [
