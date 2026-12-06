@@ -2910,3 +2910,7 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .bkGh{display:flex;align-items:baseline;gap:8px;margin:2px 2px 4px}.bkGh b{color:#13294B}.bkGh small{color:#6B7A90}
 .bkTry{margin:6px 2px 2px;font-size:13px}.bkTry a{font-weight:600}
 .hjArc{opacity:.75}
+/* v852 collection checked with Odoo */
+.vfb{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.vfb.ok{background:#E3F6EA;color:#17803D}.vfb.mine{background:#EEF1F5;color:#5B6676}.vfb.w{background:#FFF1DC;color:#A85B00}
+.osrev .ok{color:#17803D}
