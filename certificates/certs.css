@@ -2892,3 +2892,15 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .upgB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-content:start}
 .upgB .uprow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}.upgB .uprow input{margin-top:2px;width:16px;height:16px;flex:none}
 @media (max-width:700px){.upgR{grid-template-columns:1fr}.upgT{border-right:0;padding-right:0}.upgB{grid-template-columns:1fr}}
+/* v850 – Purchase orders */
+.poW{max-width:1100px;margin:0 auto;padding:14px 18px 60px}
+.poTop{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}.poTop h2{margin:0;color:#123F78;font:700 26px 'Barlow Semi Condensed',Barlow,sans-serif}.poTop small{color:#5B6879}.poTop .fin{margin-left:auto;max-width:320px}
+.poSeg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:#fff;border:1px solid #DCE7F5;border-radius:12px;margin-bottom:12px}.poSeg button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font:600 14px Barlow,sans-serif;color:#5B6879;cursor:pointer}.poSeg button.on{background:#123F78;color:#fff}.poSeg em{font-style:normal;font-size:12px;background:rgba(0,0,0,.08);border-radius:9px;padding:0 7px;margin-left:4px}.poSeg button.on em{background:rgba(255,255,255,.2)}
+.poL{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.poC{background:#fff;border:1px solid #DCE7F5;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(19,41,75,.05)}
+.poH{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.poH b{color:#123F78;font-size:16px;margin-right:auto}
+.poS{font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px}.poS.op{background:#FAEEDA;color:#633806}.poS.cl{background:#D8F3E4;color:#1E6B45}.poS.inv{background:#E6F0FB;color:#123F78}.poS.no{background:#F1F3F6;color:#7D8796}.poS.new{background:#EDE7FB;color:#5A3FA8}
+.poM{color:#3A4A60;font-size:14px}.poM small{color:#7D8796}.poI{color:#5B6879;font-size:13px}
+.poP{display:flex;align-items:center;gap:8px}.poBar{flex:1;height:7px;background:#EEF3F9;border-radius:5px;overflow:hidden}.poBar i{display:block;height:100%;background:#4F8FD6}.poP small{color:#5B6879;white-space:nowrap}
+.poA{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+@media (max-width:600px){.poL{grid-template-columns:1fr}.poTop .fin{max-width:none;width:100%}}
