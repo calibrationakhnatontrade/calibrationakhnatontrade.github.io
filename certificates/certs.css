@@ -2884,3 +2884,4 @@ table.bkH{width:100%;border-collapse:collapse;background:#fff;border:1px solid #
 .sheet-bg.swap .sheet-b{animation:swapIn .14s ease-out}@keyframes swapIn{from{opacity:.4}to{opacity:1}}
 .lnH{position:relative;z-index:40}.lnMenu{z-index:60}
 .bkCh{font-size:12.5px;margin-top:4px}.bkCh a{color:#17599F;font-weight:600}
+button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}button.setRow:hover{background:#F2F7FD;border-color:#B9D2EE}.setGo{font-size:24px;color:#8AA3C2;line-height:1}
