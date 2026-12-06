@@ -3025,3 +3025,6 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 .ofPh{font-size:12.5px;color:#5B6B7F;font-weight:600;margin-right:2px}.ofPn{font-size:12.5px;color:#8A97A8}
 .ofPb{border:1px solid #C9D6E6;background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:#1F2937}.ofPb small{color:#5B6B7F}.ofPb:hover{border-color:#1D4ED8}
 .ofPb.on{background:#E6F0FF;border-color:#1D4ED8;color:#123A8C}
+
+/* v874: journal + default on the invoices summary */
+.ihTop .ihDef{font-size:12.5px;color:#B7791F;font-weight:600}.ihTop .ihDefB{font-size:12.5px}
