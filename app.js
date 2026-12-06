@@ -1632,6 +1632,8 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
     document.body.style.overflow = 'hidden';
     var body = $('.sheet-b', wrap), foot = $('.sheet-f', wrap);
     var x = $('[data-x]', wrap); if (x) x.onclick = closeSheet;
+    /* the same in the whole program: a press outside the window (on the dark backdrop) closes it, like ✕ (Bishoy, 6 Dec 2026) */
+    if (!opts.noClose) { var downOut = false; wrap.addEventListener('mousedown', function (e) { downOut = e.target === wrap; }); wrap.addEventListener('click', function (e) { if (e.target === wrap && downOut && sheetStack[sheetStack.length - 1] === wrap) closeSheet(); downOut = false; }); }
     try { history.pushState({ sheet: sheetStack.length }, ''); wrap._pushed = true; } catch (e) {}
     build(body,
       function (html) { foot.innerHTML = html; foot.style.display = html ? '' : 'none'; },
@@ -1645,6 +1647,7 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
     if (fromPop !== true && w._pushed) { S._ignorePop = (S._ignorePop || 0) + 1; try { history.back(); } catch (e) { S._ignorePop--; } }
   }
   function closeAll() { while (sheetStack.length) closeSheet(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetStack.length) { var t = sheetStack[sheetStack.length - 1]; if (t && $('[data-x]', t)) { e.preventDefault(); closeSheet(); } } });
   window.addEventListener('popstate', function () {
     if (S._ignorePop > 0) { S._ignorePop--; return; }
     if (sheetStack.length) closeSheet(true);
