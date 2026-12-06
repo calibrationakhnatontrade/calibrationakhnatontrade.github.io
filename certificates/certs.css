@@ -2775,3 +2775,13 @@ body.hasTb .tblnch{border-radius:10px}
 #tbar .tbseg button:hover{color:#fff;background:rgba(255,255,255,.1)}
 #tbar .tbseg button.on{background:#fff;color:#123F78;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 @media (max-width:760px){#tbar .tblnch span{display:none}#tbar .tblnch{padding:0 9px;margin-right:4px}#tbar .tbseg button{padding:0 9px;font-size:12.5px}}
+/* v820 – the Akhnaton logo is the Home button (Home small under it), then the part's name; the invoices' main buttons live in the toolbar */
+#tbar .tblogo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:46px;padding:0 10px;margin-right:4px;border-radius:10px;border:0;background:transparent;color:#fff;cursor:pointer;flex:none;transition:background .15s}
+#tbar .tblogo:hover{background:rgba(255,255,255,.14)}
+#tbar .tblogo img{height:21px;display:block}
+#tbar .tblogo small{font:600 10px/1 Barlow,system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;opacity:.85}
+#tbar .tbsec{flex:none;height:36px;padding:0 12px;border:0;border-left:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 15.5px Barlow,system-ui,sans-serif;cursor:pointer;border-radius:0 9px 9px 0}
+#tbar .tbsec:hover{background:rgba(255,255,255,.1)}
+#tbar .tbb em{font-style:normal;background:#F2B544;color:#13294B;border-radius:9px;padding:0 6px;font-size:11px;margin-left:2px}
+body.hasTb #oiNew,body.hasTb #oiPf,body.hasTb #oiDr{display:none!important}
+@media (max-width:760px){#tbar .tblogo img{height:16px}#tbar .tbsec{font-size:14px;padding:0 8px}}
