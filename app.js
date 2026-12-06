@@ -648,6 +648,7 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
       '</div></header><main>';
 
     var ps = pushState();
+    if (INAPP) ps = 'inapp'; /* inside Calibration Akhnaton the notifications are turned on from its Home page (Bishoy, 6 Dec 2026) */
     if (ps === 'default') h += '<div class="pushbar"><div><b>Turn on notifications</b><small>' + (can('keep') ? 'Get an alert when someone requests devices.' : 'Get an alert when your request is approved or devices are handed to you.') + '</small></div><button class="btn sm blue" data-push>Turn on</button></div>';
     else if (ps === 'denied') h += '<div class="pushbar off"><div><b>Notifications are blocked</b><small>Allow them for this app in your phone settings to get alerts.</small></div></div>';
     var hv = S.hv || 'list';
