@@ -3044,3 +3044,6 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
  .lnT:hover{transform:none}
 }
 @media (max-width:760px){a.ihL.ihAbr{flex-wrap:wrap;gap:2px 8px}a.ihL.ihAbr>span{flex:1 1 100%;white-space:normal}a.ihL.ihAbr>b{flex:1 1 100%;text-align:left}}
+
+/* v877: the figures card can be swiped sideways; up and down still scrolls the page */
+.lnStage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
