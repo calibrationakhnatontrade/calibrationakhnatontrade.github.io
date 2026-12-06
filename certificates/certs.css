@@ -2966,3 +2966,19 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .ofTot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:16px;margin-top:10px}.ofTot label{display:flex;align-items:center;gap:6px;font:600 12.5px Barlow,sans-serif;color:#5B6879;margin-right:auto}.ofTot div small{display:block;color:#6B7A90;font-size:11px;text-align:right}.ofTot div b{font-size:16px;color:#13294B}.ofTot .g b{color:#123F78;font-size:19px}
 .ofTm{display:grid;grid-template-columns:200px 1fr auto;gap:8px;align-items:start;margin-bottom:6px}.ofTm textarea{width:100%;resize:vertical;min-height:34px;font:inherit}.ofTm input{font-weight:600}
 @media (max-width:700px){.ofTm{grid-template-columns:1fr}}
+/* v862 offer items – a clean sheet like the certificates' list */
+.ofTb{border:1px solid #DCE5F1;border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0}
+.ofTb th{background:#F4F8FD;padding:7px 8px;border-bottom:1px solid #DCE5F1}.ofTb th.n{text-align:right}
+.ofTb td{padding:0;border-bottom:1px solid #EDF1F7;vertical-align:middle;height:38px}.ofTb tr:last-child td{border-bottom:0}
+.ofTb td+td{border-left:1px solid #F0F3F8}
+.ofC{width:100%;height:38px;border:0;background:transparent;padding:0 10px;font:inherit;font-size:14px;color:#13294B;outline:none;box-sizing:border-box}.ofC.n{text-align:right}
+.ofC:focus{background:#EEF5FF;box-shadow:inset 0 0 0 2px #2F7BE0;border-radius:2px}.ofC::placeholder{color:#A7B2C2}
+.ofNo{text-align:center;font-weight:700;color:#5B6879;font-size:13px}
+.ofTyB{border:0;background:#EEF2F7;color:#33415A;font:600 11.5px Barlow,sans-serif;border-radius:999px;padding:3px 9px;margin:0 6px;cursor:pointer;white-space:nowrap}.ofTyB.inc{background:#E8F1FB;color:#1F5FA8}.ofTyB.sec{background:#13294B;color:#fff}
+.ofR.sec td{background:#F2F5FA}.ofR.sec .ofC{font-weight:700}.ofR.inc .ofD .ofC{font-style:italic;padding-left:24px}
+.ofR.new td{background:#FBFCFE}.ofR.new .ofTyB{opacity:.5}
+.ofDim{background:#FAFBFD}.ofInc{text-align:center;color:#6B7A90;font-size:12.5px}
+.ofTt{padding:0 10px!important;font-weight:600;color:#13294B;white-space:nowrap}.ofTb .ofA{text-align:right;padding-right:6px!important}
+.ofEm{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:40px;padding:4px 6px;border:1px solid #D5DFEC;border-radius:10px;background:#fff}.ofEm:focus-within{border-color:#2F7BE0;box-shadow:0 0 0 3px rgba(47,123,224,.15)}
+.ofChip{display:inline-flex;align-items:center;gap:4px;background:#E8F1FB;color:#1F3F78;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.ofChip button{border:0;background:transparent;color:#5B6879;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.ofEmI{flex:1;min-width:160px;border:0;outline:none;font:inherit;font-size:14px;padding:4px;background:transparent}
