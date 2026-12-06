@@ -2841,7 +2841,7 @@ body.devOn{overflow:hidden}
 /* v832 – phone: the whole toolbar can be reached (it slides sideways), icons only; nothing wider than the screen */
 .lnIn{background:#F2B544!important;border-color:#F2B544!important;color:#123F78!important;font-weight:700!important}
 @media (max-width:760px){
- html,body.hasTb,body.lnOn{overflow-x:hidden}
+ html,body.hasTb,body.lnOn{overflow-x:clip} /* v875: clip, not hidden – hidden on both html and body stopped the finger from scrolling the page on phones (Bishoy, 6 Dec 2026) */
  #tbar .tbin{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start}
  #tbar .tbin::-webkit-scrollbar{display:none}
  #tbar .tbin>*{flex:none}
@@ -3028,3 +3028,19 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 
 /* v874: journal + default on the invoices summary */
 .ihTop .ihDef{font-size:12.5px;color:#B7791F;font-weight:600}.ihTop .ihDefB{font-size:12.5px}
+
+/* v875 – phones (Bishoy, 6 Dec 2026: the program hangs, does not scroll, the screen does not fit): nothing heavy moves or blurs behind the page,
+   the background does not repaint on every scroll, the page ends above the phone's buttons and the version mark sits small in the corner */
+@media (max-width:760px){
+ html body.hasTb{background-attachment:scroll}
+ .lnBg:before,.lnBg i,.lnWave,.lnStage:before,.lnDots i{animation:none!important;will-change:auto!important}
+ .lnT,.lnH,.lnHi,.lnHs,.lnStage{animation:none!important}
+ .dlg:not(.fpv):not(#cdBigX),.dlg:not(.fpv):not(#cdBigX)>div,#toast,#todayCard,.wiz-foot,.sheet-f{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .dlg:not(.fpv):not(#cdBigX)>div{background:#fff!important}
+ .wiz-foot,.sheet-f{background:#F8F9FB!important}
+ .lnM{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))!important}
+ .shell{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ #diagBox{left:auto!important;right:6px!important;bottom:calc(4px + env(safe-area-inset-bottom,0px))!important;font-size:9px!important;line-height:1.3!important;padding:1px 5px!important;opacity:.4!important}
+ .lnT:hover{transform:none}
+}
+@media (max-width:760px){a.ihL.ihAbr{flex-wrap:wrap;gap:2px 8px}a.ihL.ihAbr>span{flex:1 1 100%;white-space:normal}a.ihL.ihAbr>b{flex:1 1 100%;text-align:left}}

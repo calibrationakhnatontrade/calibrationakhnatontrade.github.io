@@ -24,8 +24,8 @@ var LN_ICO = { home: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none
   set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' };
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem(LSP + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem(LSP + k, JSON.stringify(v)); } catch (e) { toast('Phone storage is full', true); } if (typeof SH_KEYS !== 'undefined' && SH_KEYS[k] && !SH.busy) shQueue(k); if (k === 'invDrafts' && typeof INVS !== 'undefined' && !INVS.busy) invQueue(); },
-  del: function (k) { try { localStorage.removeItem(LSP + k); } catch (e) {} }
+  set: function (k, v) { if (k === 'bin' && typeof BINC !== 'undefined') BINC.v = null; try { localStorage.setItem(LSP + k, JSON.stringify(v)); } catch (e) { toast('Phone storage is full', true); } if (typeof SH_KEYS !== 'undefined' && SH_KEYS[k] && !SH.busy) shQueue(k); if (k === 'invDrafts' && typeof INVS !== 'undefined' && !INVS.busy) invQueue(); },
+  del: function (k) { if (k === 'bin' && typeof BINC !== 'undefined') BINC.v = null; try { localStorage.removeItem(LSP + k); } catch (e) {} }
 };
 /* photos go to IndexedDB (too big for localStorage) */
 var MEMIMG = {};
@@ -455,7 +455,8 @@ function refresh() { if (S.session && S.session.noDev) return labLoad().then(fun
 /* ---- undo (any change) + recycle bin (anything deleted is kept 60 days) ---- */
 var UNDO = { st: [], rd: [], last: null, ids: null, t: 0, busy: false }, UNDO_MAX = 100;
 function projIds(pr) { var m = {}; (pr || []).forEach(function (p) { m[p.id] = (p.items || []).map(function (i) { return i.id; }); }); return m; }
-function binGet() { var b = LS.get('bin', []), lim = Date.now() - 60 * 864e5; return b.filter(function (x) { return x.at > lim; }); }
+var BINC = { v: null, at: 0 }; /* v875: the recycle bin is read once every few seconds, not 3 times a second (a full bin made the phone freeze) */
+function binGet() { if (BINC.v && Date.now() - BINC.at < 5000) return BINC.v.slice(); var b = LS.get('bin', []), lim = Date.now() - 60 * 864e5; BINC.v = b.filter(function (x) { return x.at > lim; }); BINC.at = Date.now(); return BINC.v.slice(); }
 function binCatch(prevStr) { var cur = projIds(S.projects), was = UNDO.ids || {}, gone = false;
   Object.keys(was).forEach(function (pid) { if (!cur[pid]) gone = true; else if (was[pid].some(function (iid) { return cur[pid].indexOf(iid) < 0; })) gone = true; }); if (!gone) return;
   var prev; try { prev = JSON.parse(prevStr); } catch (e) { return; } var bin = binGet(), now = Date.now();
@@ -697,7 +698,7 @@ function doBack() { var ov = document.querySelector('.sopov'); if (ov) return ov
 function backFab() { var b = document.getElementById('backFab'); if (!b) { b = document.createElement('button'); b.id = 'backFab'; b.type = 'button'; b.title = 'Back one step (Esc)'; b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Back</span>'; b.onclick = doBack; document.body.appendChild(b);
     document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || e.defaultPrevented) return; var pops = $$('body > .xfpop, .xfpop'); if (pops.length) { e.preventDefault(); pops.forEach(function (x) { x.remove(); }); if (window.__xfClose) window.__xfClose(); return; } var dm = $$('details.acmore[open]'); if (dm.length) { dm.forEach(function (d) { d.open = false; }); return; } if (!/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) { if (accOn() && !S.cur && !sheetFn && window.__accEsc && window.__accEsc()) return; doBack(); } }); /* v866: Esc first closes an open filter list or menu – only the next Esc goes back one page (Bishoy, 6 Dec 2026) */ } /* one Esc = one step: a window already closed by Esc does not also take the page back */
   b.className = (S.cur || sheetFn || (typeof NAV !== 'undefined' && NAV.st.length > 1)) && S.session !== false ? 'on' : ''; }
-setInterval(function () { try { backFab(); } catch (e) {} }, 400);
+setInterval(function () { if (document.hidden || userBusy()) return; try { backFab(); } catch (e) {} }, 400);
 /* phones: Back · Cover · Machine · Undo sit in one fixed row at the bottom (with the main buttons) instead of floating over the certificate */
 /* delete the certificate you are on – it leaves the job; ↶ Undo or the Recycle bin brings it back */
 function certDel() { var p = S.projects.filter(function (x) { return x.id === S.cur; })[0]; if (!p) return; var L = certList(p), it = L[p.ci]; if (!it) return;
@@ -720,7 +721,7 @@ function mobSync() { var f = document.querySelector('.wiz-foot'), mt = document.
   document.body.classList.add('mt'); var has = function (id) { return !!document.getElementById(id); };
   try { var cj = covJumpInfo(), bp = mt.querySelector('[data-mt="cvp"]'), bn = mt.querySelector('[data-mt="cvn"]'); [[bp, cj && cj.prev], [bn, cj && cj.next]].forEach(function (a) { if (!a[0]) return; a[0].style.display = has('cTab') && cj ? '' : 'none'; a[0].disabled = !a[1]; a[0].title = a[1] ? (a[0] === bp ? 'Previous machine – ' : 'Next machine – ') + a[1].label : (a[0] === bp ? 'This is the first machine' : 'This is the last machine'); }); } catch (e) {}
   mt.querySelector('[data-mt="cov"]').style.display = has('cTab') ? '' : 'none'; mt.querySelector('[data-mt="mach"]').style.display = has('mTab') ? '' : 'none'; }
-setInterval(function () { try { mobSync(); } catch (e) {} }, 300); window.addEventListener('resize', function () { try { mobSync(); } catch (e) {} });
+setInterval(function () { if (document.hidden || userBusy()) return; try { mobSync(); } catch (e) {} }, 400); window.addEventListener('resize', function () { try { mobSync(); } catch (e) {} });
 function undoFab() { var b = document.getElementById('undoFab'); if (!b) { b = document.createElement('button'); b.id = 'undoFab'; b.type = 'button'; b.title = 'Undo (Ctrl+Z)'; b.innerHTML = '↶ Undo'; b.onclick = doUndo; document.body.appendChild(b); }
   var r = document.getElementById('redoFab'); if (!r) { r = document.createElement('button'); r.id = 'redoFab'; r.type = 'button'; r.onclick = doRedo; document.body.appendChild(r); } r.className = UNDO.rd.length && S.session ? 'on' : ''; r.innerHTML = '↷ Redo' + (UNDO.rd.length ? ' <small>' + Math.min(UNDO.rd.length, 99) + '</small>' : ''); r.title = UNDO.rd.length ? 'Redo – ' + UNDO.rd.length + ' step' + (UNDO.rd.length > 1 ? 's' : '') + ' (Ctrl+Y)' : 'Nothing to redo';
   b.className = UNDO.st.length && S.session ? 'on' : ''; b.innerHTML = '↶ Undo' + (UNDO.st.length ? ' <small>' + Math.min(UNDO.st.length, 99) + '</small>' : ''); b.title = UNDO.st.length ? 'Undo – ' + UNDO.st.length + ' step' + (UNDO.st.length > 1 ? 's' : '') + ' back available (Ctrl+Z)' : 'Nothing to undo'; undoKeep(); }
@@ -893,7 +894,7 @@ function tbClick(e) { var b = e.target.closest('[data-tb]'); if (!b) return; var
   if (k === 'out') { tbarPaint(); return signOut(); }
   if (k === 'paper') return home(function () { var x = $('#paperB'); if (x) x.click(); });
   if (k === 'inst') return installSheet(); if (k === 'pin') return pinChange(); if (k === 'bkup') return bkHub(); if (k === 'accsw') return accSet(!accOn()); if (k === 'odoo') return odooLinkSheet(); if (k === 'odinv') return odooInvSheet(); }
-setInterval(function () { try { tbarPaint(); } catch (e) {} }, 300);
+setInterval(function () { if (document.hidden || userBusy()) return; try { tbarPaint(); } catch (e) {} }, 500);
 /* ===== long drop-down lists become "type to search": type a few letters, the list narrows, choose (keyboard or mouse) ===== */
 function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.length <= 6 || !sel.offsetParent || sel.closest('.nocb')) return; sel.dataset.cb = '1';
   var w = document.createElement('span'); w.className = 'cbx'; var inp = document.createElement('input'); inp.className = 'cbi ' + sel.className; inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
@@ -914,9 +915,9 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onfocus = function () { inp.select(); hi = 0; draw(); }; inp.oninput = function () { hi = 0; draw(); };
   inp.onblur = function () { setTimeout(function () { close(); inp.value = cur(); }, 120); };
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
-setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
+setInterval(function () { if (document.hidden || userBusy()) return; try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 600);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v874';
+var APP_V = 'v875';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -1567,7 +1568,7 @@ function fillEmpty(it) { var f = (it.old || {}).fields || {}; if (!f) return;
 var OLD_RETRY = {};
 function queueOld(p) { if (!spOn()) return; p.items.forEach(function (it) { try { var oddK = APP_V + '|' + (it.code || ''); if (it.old && !it.saved && !it.prevCert && it._oddV !== oddK) { var why0 = it.old.status === 'found' ? oldOdd(it.old) : (it.old.status === 'manual' && /^(item)?$/i.test(String(it.description || '').trim()) && !(it.old.points || []).some(function (q) { return isNum(q.ref) || isNum(q.point) || isNum(q.reading); }) ? 'nothing read' : ''); if (why0 && !nvReal(it.nv)) { it._oddV = oddK; it._st = 'last year\'s certificate was read wrong (' + why0 + ') – reading it again'; it.old = null; if (/^item$/i.test(String(it.description || '').trim())) it.description = ''; it.nv = {}; ['unit', 'rMin', 'rMax', 'cMin', 'cMax', 'res', 'resUnit'].forEach(function (k) { if (!it.tbl || k !== 'unit') it[k] = it.tbl && k === 'unit' ? it[k] : ''; }); ['resFrom', 'lim', 'limFrom', 'uut', 'uutTried'].forEach(function (k) { delete it[k]; }); if (it.refAuto) it.refs = []; saveProjects(); } } } catch (e) {} try { if (it.old && (it.old.status === 'found' || it.old.status === 'similar') && !it.prevCert && !it.saved && !nvTyped(it.nv) && !oldFits(it, it.old)) { /* a wrong certificate taken before the check existed: drop it and what came with it, then look again */ var o0 = it.old; it.old = { status: 'missing', note: it._st }; if (unitKey(it.unit || '') === unitKey(String((o0.fields || {}).calRange || (o0.fields || {}).resolution || '').replace(/[^°℃a-zA-Z%\/µ]+/g, '')) || it.resFrom || it.limFrom === 'cert') { ['unit', 'rMin', 'rMax', 'cMin', 'cMax', 'res', 'resUnit'].forEach(function (k) { it[k] = ''; }); ['resFrom', 'lim', 'limFrom', 'uut', 'uutTried'].forEach(function (k) { delete it[k]; }); if (it.refAuto) it.refs = []; } saveProjects(); } } catch (e) {} var rsig = APP_V + '|' + (LOC.when || 0) + '|' + (LIX.rv || 0) + '|' + (it.code || '') + '|' + (it.prevCert || ''), rr = OLD_RETRY[it.id] || { t: 0, s: '' }; if (typeof rr === 'number') rr = { t: rr, s: '' }; var again = it.old && (it.old.status === 'missing' || it.old.status === 'error') && !it.old.manual && !(it.old.points || []).length && (it.old.status === 'error' ? Date.now() - rr.t > 180000 : rr.s !== rsig || Date.now() - rr.t > 1800000); if (again) OLD_RETRY[it.id] = { t: Date.now(), s: rsig }; /* a code not found is searched again only when the folder, the letters or the code changed – or after 30 min; it was read again every 3 min for every missing code and made the program slow (Bishoy, 23 Nov 2026) */ /* "No old cert" is never final: it is looked for again every time the job is shown (at most once a minute per item) and as soon as SharePoint / the linked folder is ready (Bishoy, 22 Nov 2026) */ if ((!it.old || it.old.status === 'searching' || again) && (it.code || it.prevCert) && AQ.q.indexOf(it) < 0 && (AQ.run || []).indexOf(it.id) < 0) AQ.q.push(it); }); runQ(p); }
 /* a long list (200+ codes) finds its old certificates one by one: the page is redrawn and saved at most every second or two, not after each one */
-var QPAINT = { r: 0, s: 0 }; function qRender() { if (QPAINT.r) return; QPAINT.r = setTimeout(function () { QPAINT.r = 0; if (!sheetFn) render(); }, 700); }
+var QPAINT = { r: 0, s: 0 }; function qRender() { if (QPAINT.r) return; QPAINT.r = setTimeout(function () { QPAINT.r = 0; if (!sheetFn) render(); }, 1500); }
 function qSave() { if (QPAINT.s) return; QPAINT.s = setTimeout(function () { QPAINT.s = 0; saveProjects(); }, 2500); }
 function runQ(p) { /* two at a time; one slow certificate never blocks the others */
   AQ.n = AQ.n || 0; while (AQ.n < 3 && AQ.q.length) (function (it) { AQ.n++; AQ.run = AQ.run || []; AQ.run.push(it.id); it.old = { status: 'searching', at: Date.now() }; qRender();
@@ -10177,6 +10178,19 @@ function navBack() { navRec(); var L = NAV.st; if (L.length < 2) return false; L
   try { $('#dlg-root').innerHTML = ''; S.view = e.view; S.cur = p ? p.id : null; if (p && e.ps) { p.stage = e.ps.stage; p.tab = e.ps.tab; p.ci = e.ps.ci; p.cv = e.ps.cv; } sheetFn = e.fn || null; renderSheet(); render(); } catch (er) {}
   setTimeout(function () { window.scrollTo(0, e.y || 0); NAV.busy = 0; navRec(); }, 60); return true; }
 (function () { var r0 = render, s0 = renderSheet; render = function () { var x = r0.apply(this, arguments); navSoon(); return x; }; renderSheet = function () { var x = s0.apply(this, arguments); navSoon(); return x; }; })();
+/* v875 – phone (Bishoy, 6 Dec 2026: the program hangs, does not scroll up or down, a tap opens nothing): a redraw that comes from the background
+   (team data, last year's certificates being found, the money figures) never happens while a finger is on the screen or the page is still moving –
+   it waits until the hand is off; a redraw from a tap or a key happens at once as before. A page drawn again under the finger lost the tap and stopped the scroll. */
+var TOUCHG = { down: 0, at: 0, pend: {} };
+(function () { var up = function () { TOUCHG.down = 0; TOUCHG.at = Date.now(); };
+  document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { TOUCHG.down = 1; TOUCHG.at = Date.now(); } }, { passive: true, capture: true });
+  document.addEventListener('touchstart', function () { TOUCHG.down = 1; TOUCHG.at = Date.now(); }, { passive: true, capture: true });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (ev) { document.addEventListener(ev, up, { passive: true, capture: true }); });
+  window.addEventListener('scroll', function () { TOUCHG.at = Date.now(); }, { passive: true, capture: true }); })();
+function userBusy() { if (typeof TOUCHG === 'undefined') return false; if (TOUCHG.down && Date.now() - TOUCHG.at > 8000) TOUCHG.down = 0; return !!TOUCHG.down || Date.now() - TOUCHG.at < 450; }
+function fromUser() { var e = window.event; return !!(e && /^(click|dblclick|change|input|keydown|keyup|submit|contextmenu|popstate|hashchange)$/.test(e.type)); }
+function handOff(k, fn, still) { return function () { if (fromUser() || !userBusy()) return fn.apply(this, arguments); var self = this, a = arguments; TOUCHG.pend[k] = [self, a]; if (!TOUCHG.pend[k + 't']) { TOUCHG.pend[k + 't'] = 1; var w = function () { if (userBusy()) return setTimeout(w, 250); TOUCHG.pend[k + 't'] = 0; var q = TOUCHG.pend[k]; TOUCHG.pend[k] = null; if (q && (!still || still())) fn.apply(q[0], q[1]); }; setTimeout(w, 250); } }; }
+render = handOff('r', render); renderLaunch = handOff('l', renderLaunch, function () { return LNCH.mod === 'launch' && !S.cur && !sheetFn; }); /* a late home redraw never covers a part opened meanwhile */
 window.addEventListener('scroll', function () { var L = NAV.st; if (!NAV.busy && L.length && !sheetFn) L[L.length - 1].y = window.scrollY; }, { passive: true });
 /* trial: a ready project with six codes; their last-year certificates come from the sample files */
 if (DEMO && !S.projects.length) { var dd = new Date(), iso = function (x) { return x.toISOString().slice(0, 10); }, ad = function (n) { var x = new Date(dd); x.setDate(x.getDate() + n); return iso(x); };
@@ -10511,7 +10525,7 @@ function coLibBind(p, redo) { $$('[data-col]').forEach(function (b) { b.onclick 
 /* 📚 the data library as a small round button at the bottom right: a tap shows a short summary with 🔄 Update all and Open */
 function libFabPaint() { var b = document.getElementById('libFab'); if (!b) { b = document.createElement('button'); b.id = 'libFab'; b.type = 'button'; b.title = 'Data library – instruments & customers'; b.innerHTML = '📚'; b.onclick = function (e) { e.stopPropagation(); libPop(); }; document.body.appendChild(b); }
   b.className = S.session && !sheetFn && !document.body.classList.contains('lnOn') ? 'on' : ''; }
-setInterval(function () { try { libFabPaint(); } catch (e) {} }, 500);
+setInterval(function () { if (document.hidden || userBusy()) return; try { libFabPaint(); } catch (e) {} }, 700);
 
 /* ===== Print, one press: the plan is kept (for everybody) – which part goes on which paper ===== */
 function prPlan() { return Object.assign({ cover: 'lh', cert: 'lh', letter: 'plain', withLetter: true, which: 'all' }, LS.get('prPlan', {}) || {}); }
