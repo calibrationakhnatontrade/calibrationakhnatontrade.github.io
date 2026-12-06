@@ -11,6 +11,15 @@ var uid = function () { return Date.now().toString(36) + Math.random().toString(
 var norm = function (s) { return String(s || '').toLowerCase().replace(/[\s\-_.\/()&]/g, ''); };
 /* TRIAL mode (demo.html): sample files instead of SharePoint, its own storage – nothing real is touched */
 var DEMO = window.DEMO_DATA || null, LSP = DEMO ? 'akhd.' : 'akhc.';
+/* v815: the launcher's state is set here at the very top – render() can run before the end of this file is read */
+var LNCH = { mod: (function () { try { return sessionStorage.getItem('akhc.mod') || 'launch'; } catch (e) { return 'launch'; } })(), st: null, busy: false, i: 0, tm: null };
+var LN_ICO = { home: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  certs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><circle cx="12" cy="15" r="3"/><path d="M10.5 17.5 9.5 21l2.5-1.2 2.5 1.2-1-3.5"/>',
+  inv: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  po: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  offer: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/>',
+  dev: '<path d="M4 13a8 8 0 0 1 16 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.4"/><path d="M4 17h16v3H4z"/>',
+  let: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' };
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem(LSP + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem(LSP + k, JSON.stringify(v)); } catch (e) { toast('Phone storage is full', true); } if (typeof SH_KEYS !== 'undefined' && SH_KEYS[k] && !SH.busy) shQueue(k); if (k === 'invDrafts' && typeof INVS !== 'undefined' && !INVS.busy) invQueue(); },
@@ -832,8 +841,8 @@ function tbarPaint() { var bar = document.getElementById('tbar');
   setTimeout(function () { var b2 = document.getElementById('tbar'); if (b2) document.documentElement.style.setProperty('--tbh', b2.offsetHeight + 'px'); }, 0);
   var L = tbLib(), sp = spOn() && !FILES.err, nb = binGet().length, me = S.me ? String(S.me.name || '').split(/\s+/)[0] : '', canBack = !!(S.cur || sheetFn);
   var B = function (k, ico, txt, tip, cls) { return '<button class="tbb' + (cls ? ' ' + cls : '') + '" data-tb="' + k + '" title="' + esc(tip || txt) + '">' + tbIco(ico) + (txt ? '<span>' + txt + '</span>' : '') + '</button>'; };
-  bar.classList.toggle('incr', !!S.cur); var h = '<div class="tbin">' + (canBack ? B('back', 'back', 'Back', 'Back one step (Esc or Backspace)', 'ic lab') : '') +
-    '<button class="tbb ic lab tblnch" data-tb="lnch" title="Home – Calibration Akhnaton (all the parts)">' + LN_ICO.home + '<span>Home</span></button><button class="tbhome" data-tb="home" title="' + (accOn() ? 'Invoices home' : 'Certificates – all jobs') + '"><img src="logo-en-light.png" alt="Akhnaton"><span>' + (accOn() ? 'Invoices' : 'Certificates') + '</span></button>' + tbCrumb() +
+  bar.classList.toggle('incr', !!S.cur); var h = '<div class="tbin"><button class="tbb ic lab tblnch" data-tb="lnch" title="Home – Calibration Akhnaton (all the parts)">' + LN_ICO.home + '<span>Home</span></button>' + (canBack ? B('back', 'back', 'Back', 'Back one step (Esc or Backspace)', 'ic lab') : '') +
+    '<button class="tbhome" data-tb="home" title="' + (accOn() ? 'Invoices home' : 'Certificates – all jobs') + '"><img src="logo-en-light.png" alt="Akhnaton"><span>' + (accOn() ? 'Invoices' : 'Certificates') + '</span></button>' + tbCrumb() +
     (accOn() ? '<div class="tbtools"></div>' : '<div class="tbtools">' + (can('newjob') ? B('new', 'plus', 'New job') : '') + B('lib', 'lib', 'Library', L.t, 'lib-' + L.k) +
     B('lbl', 'tag', 'Labels', 'Calibration labels – from an Excel list') + B('bin', 'bin', 'Recycle bin' + (nb ? ' <em>' + nb + '</em>' : ''), 'Recycle bin') + (SYNC.on() && actAllowed() ? B('act', 'act', 'Activity', 'Team activity', S.view === 'act' && !S.cur ? 'cur' : '') : '') + (certAdmin() ? B('users', 'users', 'Users') : '') + '</div>') + (invCanV() ? '<button class="tbsw' + (accOn() ? ' on' : '') + '" data-tb="accsw" title="' + (accOn() ? 'Back to the certificates' : 'Accounts: billing, Odoo, invoices') + '">⇄ ' + (accOn() ? 'Certificates' : 'Invoice mode') + '</button>' : '') +
     (function () { var cp = S.cur && S.projects.filter(function (x) { return x.id === S.cur; })[0]; return cp && cp.orderType === 'contract' && ctGet(cp) ? '<button class="tbb tbct" data-tb="ct" title="The price list of the contract (appendix)">' + tbIco('doc') + '<span>Price list</span></button>' : ''; })() +
@@ -900,7 +909,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 400);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v815';
+var APP_V = 'v816';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -938,7 +947,7 @@ function renderLogin() {
     var people = cuPeople().sort(function (a, b) { return String(a.name).localeCompare(b.name); });
     var title = stage === 'new1' ? 'Choose your new PIN' : stage === 'new2' ? 'Write the new PIN again' : 'Enter your 4-digit PIN';
     app.innerHTML = '<div class="login"><div class="login-top"><img src="logo-en-light.png" alt="Akhnaton Trading and Representation">' +
-      '<h1><small>Akhnaton</small>Certificates</h1><p>Calibration certificates from last year\'s data.</p></div><div class="login-card"><div>' +
+      '<h1><small>Akhnaton</small>Calibration</h1><p>Certificates, invoices, purchase orders, price offers, devices and letters – in one place.</p></div><div class="login-card"><div>' +
       (!pick ? '<div class="sec" style="margin-top:4px"><h2>Who are you?</h2><small>Tap your name</small></div>' +
         (people.length ? '<div class="people">' + people.map(function (p) { return '<button data-u="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>' + esc(CROLE[certRoleOf(p)] || '') + '</small></button>'; }).join('') + '</div>'
           : '<div class="empty"><b>Loading names…</b>Check the internet connection.</div>')
@@ -3559,7 +3568,7 @@ function syncJobLine(p) { if (!SYNC.on()) return ''; var o = syncOthers(p.id), w
 function syncHomePaint() { if (!SYNC.on()) return; $$('.hjob[data-p]').forEach(function (r) { var p = S.projects.filter(function (q) { return q.id === r.dataset.p; })[0], x = r.querySelector('.hjsync'); if (!p) return; var h = syncJobLine(p); if (x) x.outerHTML = h; else { var t = r.querySelector('.hjt'); if (t) t.insertAdjacentHTML('beforeend', h); } }); actFabPaint(); }
 /* ---- the activity panel: who finished how many certificates on a day, then the latest steps ---- */
 function actAllowed() { if (can('activity')) return true; var v = SYNC.viewers || [], me = String(syncMe().name || '').toLowerCase().trim(); return v.length > 0 && v.some(function (n) { n = String(n).toLowerCase().trim(); return n && (me === n || me.indexOf(n) === 0 || n.indexOf(me) === 0); }); }
-function actFabPaint() { var b = $('#actFab'); var show = SYNC.on() && actAllowed() && !S.cur; if (!show) { if (b) b.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'actFab'; b.title = 'Team activity'; b.innerHTML = '📊'; b.onclick = function (e) { e.stopPropagation(); actPanel(); }; document.body.appendChild(b); } }
+function actFabPaint() { var b = $('#actFab'); var show = SYNC.on() && actAllowed() && !S.cur && !document.body.classList.contains('lnOn'); if (!show) { if (b) b.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'actFab'; b.title = 'Team activity'; b.innerHTML = '📊'; b.onclick = function (e) { e.stopPropagation(); actPanel(); }; document.body.appendChild(b); } }
 function actPanel(day) { var d0 = day ? new Date(day) : new Date(); d0.setHours(0, 0, 0, 0); var d1 = new Date(d0); d1.setDate(d1.getDate() + 1); var isToday = d0.toDateString() === new Date().toDateString();
   var lbl = isToday ? 'Today' : d0.toDateString() === new Date(Date.now() - 864e5).toDateString() ? 'Yesterday' : d0.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d0.getMonth()] + ' ' + d0.getFullYear();
   var box = $('#actPop'); if (box) box.remove(); box = document.createElement('div'); box.id = 'actPop'; box.innerHTML = '<div class="aph"><button class="apn" data-d="-1">‹</button><b>' + lbl + '</b><button class="apn" data-d="1"' + (isToday ? ' disabled' : '') + '>›</button><button class="apx">✕</button></div><div class="apb"><div class="apl"><span class="spin dark"></span></div></div>'; document.body.appendChild(box);
@@ -10479,7 +10488,7 @@ function coLibBind(p, redo) { $$('[data-col]').forEach(function (b) { b.onclick 
 /* home: the data library, always at hand – not tied to a job */
 /* 📚 the data library as a small round button at the bottom right: a tap shows a short summary with 🔄 Update all and Open */
 function libFabPaint() { var b = document.getElementById('libFab'); if (!b) { b = document.createElement('button'); b.id = 'libFab'; b.type = 'button'; b.title = 'Data library – instruments & customers'; b.innerHTML = '📚'; b.onclick = function (e) { e.stopPropagation(); libPop(); }; document.body.appendChild(b); }
-  b.className = S.session && !sheetFn ? 'on' : ''; }
+  b.className = S.session && !sheetFn && !document.body.classList.contains('lnOn') ? 'on' : ''; }
 setInterval(function () { try { libFabPaint(); } catch (e) {} }, 500);
 
 /* ===== Print, one press: the plan is kept (for everybody) – which part goes on which paper ===== */
@@ -11385,21 +11394,17 @@ function invCard(no, od) { var st = { ed: false };
 function accOn() { return !!S.acc && invCanV(); }
 function accSet(on) { $$('body > .xfpop').forEach(function (x) { x.remove(); }); lnSet('app'); S.acc = !!on; LS.set('accMode', S.acc ? 1 : 0); S.cur = null; sheetFn = null; renderSheet(); render(); window.scrollTo(0, 0); }
 /* v815: Calibration Akhnaton – the launcher home after the blue splash (Bishoy, 6 Dec 2026): a moving blue background, the quarter and year figures turning one after another, today's date, and one tile for every part of the program */
-var LNCH = { mod: (function () { try { return sessionStorage.getItem('akhc.mod') || 'launch'; } catch (e) { return 'launch'; } })(), st: null, busy: false, i: 0, tm: null };
-var LN_ICO = { home: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-  certs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><circle cx="12" cy="15" r="3"/><path d="M10.5 17.5 9.5 21l2.5-1.2 2.5 1.2-1-3.5"/>',
-  inv: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  po: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
-  offer: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/>',
-  dev: '<path d="M4 13a8 8 0 0 1 16 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.4"/><path d="M4 17h16v3H4z"/>',
-  let: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' };
 function lnSet(m) { LNCH.mod = m; try { sessionStorage.setItem('akhc.mod', m); } catch (e) {} }
-function lnStop() { if (LNCH.tm) { clearInterval(LNCH.tm); LNCH.tm = null; } document.body.classList.remove('lnOn'); }
+var LN_FABS = ['libFab', 'actFab', 'undoFab', 'redoFab', 'backFab'];
+function lnFabs(hide) { LN_FABS.forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = hide ? 'none' : ''; }); }
+function lnStop() { if (LNCH.tm) { clearInterval(LNCH.tm); LNCH.tm = null; } if (document.body.classList.contains('lnOn')) lnFabs(false); document.body.classList.remove('lnOn'); }
 function lnHome() { $$('body > .xfpop').forEach(function (x) { x.remove(); }); TB.menu = false; lnSet('launch'); S.cur = null; sheetFn = null; renderSheet(); render(); window.scrollTo(0, 0); }
 function lnOpen(k) { if (k === 'certs') { lnSet('app'); if (S.acc) { S.acc = false; LS.set('accMode', 0); } S.cur = null; render(); window.scrollTo(0, 0); return; }
   if (k === 'inv') { if (!invCanV()) return toast('You do not have permission for invoices', true); lnSet('app'); return accSet(true); }
   if (k === 'dev') { location.href = '../'; return; }
   toast('Coming soon – this part is being built now'); }
+/* an error while opening a part is shown on the screen (with where it happened) and the launcher stays usable */
+function lnErr(er, k) { try { console.error('launcher', k, er); } catch (e) {} var w = String((er && er.stack) || '').split('\n').slice(0, 3).join(' | ').slice(0, 300); lnSet('launch'); try { renderLaunch(); } catch (e) {} dialog('Could not open ' + esc(k), '<p>' + esc((er && er.message) || String(er)) + '</p><p class="small" style="word-break:break-all">' + esc(w) + '</p><p class="small">Send this screen to Claude.</p>', 'OK'); }
 function lnPad(n) { return (n < 10 ? '0' : '') + n; }
 /* before-VAT EGP collected between two dates (yyyy-mm-dd) from one invoice – the same rule as odColl, by day instead of by year */
 function odCollR(r, a, b) { var k = r._totC ? (r.amount_untaxed || 0) / r._totC : 0; return odPays(r).reduce(function (s, p) { var d = String(p.d || '').slice(0, 10); return s + (d >= a && d <= b && !/customer invoices|miscellaneous/i.test(p.j || '') ? (+p.v || 0) * k : 0); }, 0); }
@@ -11432,11 +11437,11 @@ function renderLaunch() { lnLoad(); var g = lnRange(), now = new Date(), money =
     '<main class="lnM"><div class="lnHi">' + hi + (me ? ', ' + esc(me) : '') + '</div><div class="lnHs">Everything in one place – choose where to go.</div>' +
     '<section class="lnStage">' + SL.map(slide).join('') + '<div class="lnDotsN">' + SL.map(function (_, i) { return '<button data-lnd="' + i + '" class="' + (i === LNCH.i ? 'on' : '') + '" aria-label="Figure ' + (i + 1) + '"></button>'; }).join('') + '</div></section>' +
     '<section class="lnTiles">' + T.map(tile).join('') + '</section></main></div>';
-  lnStop(); document.body.classList.add('lnOn'); permPaint();
+  lnStop(); document.body.classList.add('lnOn'); permPaint(); lnFabs(true); setTimeout(function () { if (document.body.classList.contains('lnOn')) lnFabs(true); }, 600); /* the round buttons of the certificates (library, activity) belong to the certificates pages, not to this home (Bishoy, 6 Dec 2026) */
   var go = function (i) { var S2 = $$('.lnS'), D = $$('[data-lnd]'); if (!S2.length) return lnStop(); LNCH.i = (i + S2.length) % S2.length; S2.forEach(function (x, k) { x.classList.toggle('on', k === LNCH.i); }); D.forEach(function (x, k) { x.classList.toggle('on', k === LNCH.i); }); lnCount(S2[LNCH.i]); };
-  LNCH.tm = setInterval(function () { if (!$('#app .lnch')) return lnStop(); go(LNCH.i + 1); }, 3800); lnCount($$('.lnS')[LNCH.i]);
+  LNCH.tm = setInterval(function () { if (!$('#app .lnch')) return lnStop(); document.body.classList.add('lnOn'); lnFabs(true); go(LNCH.i + 1); }, 3800); lnCount($$('.lnS')[LNCH.i]);
   $$('[data-lnd]').forEach(function (b) { b.onclick = function () { clearInterval(LNCH.tm); go(+b.dataset.lnd); LNCH.tm = setInterval(function () { if (!$('#app .lnch')) return lnStop(); go(LNCH.i + 1); }, 3800); }; });
-  $$('[data-ln]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var k = b.dataset.ln; if (k === 'out') { lnStop(); return signOut(); } if (k === 'rf') { b.classList.add('spin1'); return setTimeout(function () { location.reload(); }, 150); } lnOpen(k); }; });
+  $$('[data-ln]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); var k = b.dataset.ln; if (k === 'out') { lnStop(); return signOut(); } if (k === 'rf') { b.classList.add('spin1'); return setTimeout(function () { location.reload(); }, 150); } try { lnOpen(k); } catch (er) { lnErr(er, k); } }; });
 }
 /* the number counts up when its figure comes in */
 function lnCount(el) { if (!el) return; var v = parseFloat(el.dataset.v), b = el.querySelector('.lnSv b'), m = el.dataset.m === '1'; if (isNaN(v) || !b) return; var t0 = performance.now(), D = 900; var step = function (t) { var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = lnNum(v * e, m); if (k < 1 && el.classList.contains('on')) requestAnimationFrame(step); else b.textContent = lnNum(v, m); }; requestAnimationFrame(step); }
