@@ -2785,3 +2785,4 @@ body.hasTb .tblnch{border-radius:10px}
 #tbar .tbb em{font-style:normal;background:#F2B544;color:#13294B;border-radius:9px;padding:0 6px;font-size:11px;margin-left:2px}
 body.hasTb #oiNew,body.hasTb #oiPf,body.hasTb #oiDr{display:none!important}
 @media (max-width:760px){#tbar .tblogo img{height:16px}#tbar .tbsec{font-size:14px;padding:0 8px}}
+#tbar .tbview{font:600 12px Barlow,sans-serif;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:3px 10px;margin-left:6px;white-space:nowrap}
