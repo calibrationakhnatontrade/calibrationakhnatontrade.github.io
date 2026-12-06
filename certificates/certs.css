@@ -2982,3 +2982,4 @@ button.setRow{width:100%;text-align:left;font:inherit;cursor:pointer;transition:
 .ofEm{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:40px;padding:4px 6px;border:1px solid #D5DFEC;border-radius:10px;background:#fff}.ofEm:focus-within{border-color:#2F7BE0;box-shadow:0 0 0 3px rgba(47,123,224,.15)}
 .ofChip{display:inline-flex;align-items:center;gap:4px;background:#E8F1FB;color:#1F3F78;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.ofChip button{border:0;background:transparent;color:#5B6879;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
 .ofEmI{flex:1;min-width:160px;border:0;outline:none;font:inherit;font-size:14px;padding:4px;background:transparent}
+.ofHg .ctb{border-color:#7FB58F;background:#EEF8F1}.ofCtN{font-weight:500;color:#17663A;font-size:12px;margin-left:8px}.ofCtN.no{color:#8A94A6}
