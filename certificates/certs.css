@@ -2822,3 +2822,13 @@ body.hasTb #app [data-ohome]{display:none!important}
 .rkBar{height:8px;background:#EEF3F9;border-radius:5px;overflow:hidden}.rkBar i{display:block;height:100%;background:#4F8FD6;border-radius:5px}
 .rkP{color:#5B6879;font-size:13px;text-align:right}.rkR b{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.rkR{grid-template-columns:30px minmax(0,1fr) 110px}.rkBar,.rkP{display:none}}
+.rkY{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#123F78}
+.rkY{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#123F78}
+/* v827 – Devices inside the program */
+#devWin{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#EAF2FC}
+#devWin .dvH{display:flex;align-items:center;gap:10px;height:52px;padding:0 12px;background:linear-gradient(110deg,#0B2A55 0%,#123F78 45%,#17599F 100%);color:#fff;box-shadow:0 2px 10px rgba(19,41,75,.18);flex:none}
+#devWin .dvH b{font:700 15.5px Barlow,system-ui,sans-serif;padding-left:12px;border-left:1px solid rgba(255,255,255,.3)}
+#devWin .tblogo{display:inline-flex;flex-direction:column;align-items:center;gap:2px;height:46px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+#devWin .tblogo:hover{background:rgba(255,255,255,.14)}#devWin .tblogo img{height:21px}#devWin .tblogo small{font:600 10px/1 Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;opacity:.85}
+#devWin iframe{flex:1;width:100%;border:0;background:#fff}
+body.devOn{overflow:hidden}
