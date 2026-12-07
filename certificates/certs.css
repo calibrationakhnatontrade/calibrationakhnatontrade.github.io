@@ -3050,3 +3050,19 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 
 /* v879: the site of a contact from the library */
 .ofPb .ofPs{font-style:normal;font-size:11px;color:#8A6A00;background:#FFF6D6;border-radius:6px;padding:0 5px;margin-left:2px}
+/* v883 people: Outlook-style suggestions + ▾ list grouped by site */
+.ofEmF{position:relative}.ofF{position:relative}
+.ofPdd{margin-left:auto;border:1px solid #C9D6E6;background:#F3F7FC;color:#1F3F78;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}.ofPdd:hover,.ofPdd.on{border-color:#2F7BE0;background:#E8F1FB}
+.ofSug,.ofPop{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:60;background:#fff;border:1px solid #D5DFEC;border-radius:12px;box-shadow:0 12px 30px rgba(13,47,107,.18);overflow:hidden}
+.ofPq{display:flex;align-items:center;border-bottom:1px solid #E6ECF5}.ofPq input{flex:1;border:0;outline:0;padding:10px 12px;font-size:14px;background:transparent}.ofPq button{border:0;background:transparent;font-size:20px;color:#6A7894;cursor:pointer;padding:0 12px}
+.ofPl{max-height:340px;overflow:auto}
+.ofGh{position:sticky;top:0;background:#F5F8FC;color:#4A5878;font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:5px 12px;border-bottom:1px solid #EEF2F8;z-index:1}.ofGh small{font-weight:500;color:#8A96AD}
+.ofPr{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid #F2F5F9;cursor:pointer;font-size:13.5px}.ofPr:hover,.ofPr.hl{background:#EAF1FD}.ofPr.on{background:#F2F7FF}
+.ofAv{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#2F6FD6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.ofPt{display:flex;flex-direction:column;min-width:0}.ofPt b{font-weight:600;color:#14213D}.ofPt b.dim{font-weight:500;color:#4A5878}.ofPt small{color:#6A7894;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ofPr .ofPs{margin-left:auto;font-style:normal;font-size:11px;color:#7A5A00;background:#FFF4CC;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.ofCb{flex:0 0 18px;width:18px;height:18px;border:1.5px solid #9AA8C0;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}.ofPr.on .ofCb{background:#2F6FD6;border-color:#2F6FD6}
+.ofPe{padding:14px;color:#8A96AD;font-size:13px;text-align:center}
+.ofGh.ch{background:#EAF1FD;color:#1F3F78}
+.ofPt{flex:1}.ofPt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.ofEmF,.ofF:has(>[data-ofo=att]){flex:1 1 100%!important;min-width:100%}.ofPr .ofPs{display:none}.ofPl{max-height:55vh}}
