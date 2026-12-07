@@ -917,7 +917,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { if (document.hidden || userBusy()) return; try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 600);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v879';
+var APP_V = 'v880';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -12175,8 +12175,12 @@ var OFF_CT0 = { servier: { full: 'SERVIER Egypt Industries LTD', p: [{ n: 'Ms. M
 function offCtKey(co) { return letNorm(String(co || '').replace(/\b(egypt|industries|ltd|co|company|s\.?a\.?e|for|pharmaceuticals?|pharma)\b/gi, ' ')).replace(/\s+/g, ' ').trim(); }
 var OFF_SITE = {};
 /* v879: the contacts library (offers on the share + Outlook) – exact company first, then its sites (Hikma Benisuef, EVA Pharma El-Haram…) with the site shown on the chip (Bishoy, 7 Dec 2026: “هات لي ايميلات العملاء كلهم”) */
-function offLibFor(k) { var L = window.OFF_LIB || {}, out = []; if (!k) return out; var t0 = k.split(' ')[0], gen = /^(al|el|the|new|global|egyptian|international|national|united|arab|medical|first|future|delta|eva|mup|october)$/; if (L[k]) out.push([k, L[k], 0]);
-  Object.keys(L).forEach(function (kk) { if (kk === k) return; var hit = kk.indexOf(k + ' ') === 0 || k.indexOf(kk + ' ') === 0 || (t0.length >= 4 && !gen.test(t0) && kk.split(' ')[0] === t0); if (hit) out.push([kk, L[kk], 1]); }); return out; }
+function offLibFor(k) { var L = window.OFF_LIB || {}, out = [], GEN = /@(gmail|yahoo|hotmail|outlook|live|icloud)\./i; if (!k) return out;
+  /* v880: only this company – its own entry, then the people with the same email domain (its sites), never a parent or a sister company (EVA Pharma people showed under EVA Cosmetics, Bishoy 7 Dec 2026) */
+  var D = {}, own = L[k]; (own ? own.p : []).concat(((OFF_CT0[k] || {}).p) || []).forEach(function (p) { if (p.e && !GEN.test(p.e)) D[p.e.split('@')[1].toLowerCase()] = 1; });
+  if (own) out.push([k, own, 0]);
+  Object.keys(L).forEach(function (kk) { if (kk === k) return; var e = L[kk], hasD = Object.keys(D).length, P = e.p.filter(function (p) { return p.e && D[p.e.split('@')[1].toLowerCase()]; });
+    if (P.length) out.push([kk, { name: e.name, full: '', p: P }, 1]); else if (!hasD && kk.indexOf(k + ' ') === 0) out.push([kk, e, 1]); }); return out; }
 function offCt(co) { var k = offCtKey(co), M = LS.get('offContacts', {}) || {}, out = { full: '', p: [] }, seen = {}; [M[k], OFF_CT0[k], OFOD.m[k]].concat(offLibFor(k).map(function (x) { return { full: x[2] ? '' : x[1].full, p: x[1].p.map(function (p) { if (x[2] && p.e) OFF_SITE[p.e.toLowerCase()] = x[1].name; return p; }) }; })).forEach(function (x) { if (!x) return; if (!out.full && x.full) out.full = x.full; (x.p || []).forEach(function (p) { var kk = String(p.e || p.n).toLowerCase(); if (!seen[kk]) { seen[kk] = 1; out.p.push(p); } }); }); return out; }
 /* v867 – every company's people come from Odoo (its contacts with an email), kept on this computer for a day (Bishoy, 6 Dec 2026) */
 var OFOD = { busy: {}, m: LS.get('offOdCt', {}) || {} };
