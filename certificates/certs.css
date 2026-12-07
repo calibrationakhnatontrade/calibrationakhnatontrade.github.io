@@ -3047,3 +3047,6 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 
 /* v877: the figures card can be swiped sideways; up and down still scrolls the page */
 .lnStage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+
+/* v879: the site of a contact from the library */
+.ofPb .ofPs{font-style:normal;font-size:11px;color:#8A6A00;background:#FFF6D6;border-radius:6px;padding:0 5px;margin-left:2px}
