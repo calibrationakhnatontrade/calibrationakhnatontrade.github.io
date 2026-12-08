@@ -3102,3 +3102,10 @@ body.azOn:not(.czOn) #app #cside,body.azOn:not(.czOn) #app .osid{zoom:var(--azi,
 #tbar #azBar b,#tbar #czBar b{color:#fff;min-width:42px;text-align:center;font-size:13px}#tbar #azBar .azr,#tbar #czBar .czr{color:#CFE3FF;width:auto;padding:0 9px;font-size:12px}
 body:has(#tbar #czBar) #sheet-root .sheet-h{padding-right:0}
 #tbar #azBar.at1 .azr{opacity:.55}
+/* v890: with the zoom only the middle grows – the left panels (filters, jobs, cover rail) and the right drawer keep their size and their width */
+body.azOn:not(.czOn) #app .oslay{grid-template-columns:calc(230px * var(--azi,1)) minmax(0,1fr)}
+body.azOn:not(.czOn) #app .hjsd{grid-template-columns:calc(230px * var(--azi,1)) minmax(0,1fr)}
+body.azOn:not(.czOn) #app .hjsd>.hjsl,body.azOn:not(.czOn) #app .oddr,body.azOn:not(.czOn) #app #pm>.prail{zoom:var(--azi,1)}
+@media (min-width:1100px){body.azOn:not(.czOn) #app #pm:has(>.prail){grid-template-columns:calc(282px * var(--azi,1)) minmax(0,1fr)}}
+@media (max-width:1420px){body.azOn:not(.czOn).csideOn #pm{padding-left:calc(232px * var(--azi,1))!important}}
+body.azOn:not(.czOn) #app{overflow-x:clip}
