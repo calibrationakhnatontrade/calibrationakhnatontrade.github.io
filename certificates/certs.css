@@ -3129,3 +3129,8 @@ body:not(.osEdOpen) .oddr .osEdT,body:not(.osEdOpen) .oddr .oded{display:none!im
 .oddr .osEdB{width:100%;justify-content:center;margin:10px 0 4px;border:1.5px solid #2F6FD6;color:#1F3F78;font-weight:600;position:relative}
 body.osEdOpen .oddr .osEdB{background:#EAF1FD}
 .osEdDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2E9E5B;margin-left:6px;vertical-align:middle}
+/* v907: phone – the toolbar buttons carry their name under the icon (All invoices, New invoice, Proforma, My new invoices…), like Today and More (Bishoy, 8 Dec 2026) */
+@media (max-width:760px){
+ #tbar .tbtools .tbb{flex-direction:column;width:auto!important;min-width:46px;padding:0 6px!important;gap:1px;height:auto;align-self:stretch;justify-content:center}
+ #tbar .tbtools .tbb span{display:block!important;font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap}
+}
