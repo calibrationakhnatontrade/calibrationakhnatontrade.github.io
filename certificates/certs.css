@@ -3179,3 +3179,7 @@ body:not(.osFOpen) .oslay>.osid{display:none!important}
 table.oxl.osinv tr.osGrpH td{background:#F2F6FC;height:auto;padding:8px 10px;border-top:2px solid #D5E2F3}
 tr.osGrpH div,div.osGrpH{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}tr.osGrpH div>b,div.osGrpH>b{color:#123F78;font-size:14px}tr.osGrpH span,div.osGrpH span{color:#4A5878;font-size:12.5px}
 div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
+/* v912: By companies / In details */
+.rkMode{display:flex;gap:6px;margin:0 0 10px}
+.rkMode .osQc,.osQB [data-oqrk]+.osQc{border:1px solid #CFD8E6;background:#fff;border-radius:18px;padding:6px 13px;font:600 13px inherit;font-family:inherit;color:#1F3F78;cursor:pointer}
+.rkMode .osQc.on{background:#123F78;border-color:#123F78;color:#fff}
