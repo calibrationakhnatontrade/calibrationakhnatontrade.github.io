@@ -3134,3 +3134,29 @@ body.osEdOpen .oddr .osEdB{background:#EAF1FD}
  #tbar .tbtools .tbb{flex-direction:column;width:auto!important;min-width:46px;padding:0 6px!important;gap:1px;height:auto;align-self:stretch;justify-content:center}
  #tbar .tbtools .tbb span{display:block!important;font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap}
 }
+/* v908 – laptop layout 1: a clean table (white card, round corners, soft lines, the age as a coloured chip) */
+.odtw:has(table.osinv){background:#fff;border:1px solid #DCE4F0;border-radius:12px;overflow:auto;box-shadow:0 1px 3px rgba(19,41,75,.05)}
+table.oxl.osinv{width:100%;font-size:13px}
+table.oxl.osinv th{background:#F5F8FC;color:#4A5878;padding:9px 10px;border-bottom:1px solid #E3E9F2}
+table.oxl.osinv td{height:40px;padding:0 10px;border-bottom:1px solid #EEF2F8}
+table.oxl.osinv td+td,table.oxl.osinv th+th{border-left:0}
+table.oxl.osinv td>a b{color:#123F78}
+table.oxl.osinv tr[data-oir]:hover td{background:#F7FAFE}
+.osDc{display:inline-block;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:700;background:#E8F5EE;color:#2E7D4F}
+td.dd.w .osDc{background:#FFF4CC;color:#8A6100}td.dd.bad .osDc{background:#FDE8E6;color:#B03A2E}
+/* v908 – phone layout A */
+.osQf,.osRows{display:none}
+@media (max-width:760px){
+ .osCards{display:block!important}
+ .osQf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px}.osQf::-webkit-scrollbar{display:none}
+ .osQc{flex:none;border:1px solid #D5DFEC;background:#fff;border-radius:16px;padding:6px 12px;font:600 13px inherit;font-family:inherit;color:#1F3F78}
+ .osQc.on{background:#123F78;border-color:#123F78;color:#fff}
+ .osRows{display:block;background:#fff;border:1px solid #DCE4F0;border-radius:12px;overflow:hidden}
+ .osRow{padding:10px 12px;border-bottom:1px solid #EEF2F8;cursor:pointer}.osRow:last-child{border-bottom:0}.osRow:active{background:#F2F7FF}
+ .osR1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.osR1 b{font-size:15.5px}.osR1 span b{color:#123F78}.osR1 small{color:#6A7894;font-size:12px}
+ .osR1>b.bad{color:#C0392B}.osR1>b.ok{color:#2E9E5B}
+ .osR2{font-size:13.5px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .osR3{display:flex;justify-content:space-between;align-items:center;gap:8px}.osR3 small{color:#6A7894;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .osAge{flex:none;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:700}.osAge.a1{background:#E8F5EE;color:#2E7D4F}.osAge.a2{background:#FFF4CC;color:#8A6100}.osAge.a3{background:#FDE8E6;color:#B03A2E}
+ .osSoB.hint{display:none}
+}
