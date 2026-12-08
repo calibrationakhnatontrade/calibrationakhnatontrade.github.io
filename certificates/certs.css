@@ -3110,3 +3110,4 @@ body.azOn:not(.czOn) #app .hjsd>.hjsl,body.azOn:not(.czOn) #app .oddr,body.azOn:
 @media (max-width:1420px){body.azOn:not(.czOn).csideOn #pm{padding-left:calc(232px * var(--azi,1))!important}}
 body.azOn:not(.czOn) #app{overflow-x:clip}
 button.tbchip{border:0;font:inherit;color:inherit;cursor:pointer}button.tbchip.off{background:rgba(240,180,41,.22)}
+body.azOn #app:has(.lnch){zoom:1!important}
