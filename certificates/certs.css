@@ -3120,6 +3120,12 @@ body.azOn:not(.czOn) #app :is(.ihWrap,.hjsr,#pm) :is(.odtw,.osCards,.poCos,.hjsr
 }
 /* v904: on the phone a tapped invoice shows only what is needed to look at it – the figures and the files; no editing, no Odoo / job links (Bishoy, 8 Dec 2026) */
 @media (max-width:900px){
- .oddr .osEdT,.oddr .oded,.oddr .oddf,.oddr .odatt{display:none!important}
+ .oddr .oddf,.oddr .odatt{display:none!important}
  .oddr{top:auto;bottom:0;left:0;right:0;max-height:80vh;border-radius:16px 16px 0 0}
 }
+
+/* v906: Collection & commission button */
+body:not(.osEdOpen) .oddr .osEdT,body:not(.osEdOpen) .oddr .oded{display:none!important}
+.oddr .osEdB{width:100%;justify-content:center;margin:10px 0 4px;border:1.5px solid #2F6FD6;color:#1F3F78;font-weight:600;position:relative}
+body.osEdOpen .oddr .osEdB{background:#EAF1FD}
+.osEdDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2E9E5B;margin-left:6px;vertical-align:middle}
