@@ -2734,3 +2734,15 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
   if (S.session) boot(); else renderLogin();
   window.__app = { S: S, refresh: refresh };
 })();
+
+/* v885: the browser's zoom (Ctrl + / −, Ctrl + wheel, the window's magnifier) makes the page bigger, up to the edge of the screen – the toolbar at the top and the panels on the left keep their size, the same principle as the certificate zoom (Bishoy, 8 Dec 2026: "the toolbar stays fixed") */
+(function () { var K = 'akhBzBase', cur = 1;
+  function calc() { try { var bd = document.body; if (!bd) return; var d = window.devicePixelRatio || 1, ow = window.outerWidth, iw = window.innerWidth, est = ow && iw ? ow / iw : 1, base = parseFloat(localStorage.getItem(K)) || 0;
+    if (est > 0.97 && est < 1.04) { base = d; try { localStorage.setItem(K, String(d)); } catch (e) {} } /* the window at 100%: this screen's own scale */
+    if (!base) base = d / (est > 0.25 && est < 6 ? est : 1);
+    var z = d / base, L = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5], b = 1; L.forEach(function (x) { if (Math.abs(x - z) < Math.abs(b - z)) b = x; }); if (Math.abs(b - z) > 0.05) b = Math.round(z * 100) / 100;
+    if (window.matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) b = 1; /* phones and tablets: the layout of the phone, nothing to correct */
+    var wide = b !== 1 && iw * b > 900; if (b === cur && bd.classList.contains('bzW') === wide && bd.classList.contains('bzOn') === (b !== 1)) return; cur = b;
+    var r = document.documentElement.style; r.setProperty('--bz', String(b)); r.setProperty('--bzi', String(1 / b)); bd.classList.toggle('bzOn', b !== 1); bd.classList.toggle('bzW', wide);
+    setTimeout(function () { var t = document.getElementById('tbar'); if (t) document.documentElement.style.setProperty('--tbh', t.getBoundingClientRect().height + 'px'); try { if (typeof csFit === 'function') csFit(); } catch (e) {} }, 0); } catch (e) {} }
+  window.__bz = function () { return cur; }; window.addEventListener('resize', calc); setInterval(function () { calc(); if (cur !== 1) { var t = document.getElementById('tbar'); if (t) document.documentElement.style.setProperty('--tbh', t.getBoundingClientRect().height + 'px'); } }, 1000); if (document.body) calc(); else document.addEventListener('DOMContentLoaded', calc); })();

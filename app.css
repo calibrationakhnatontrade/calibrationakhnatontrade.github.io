@@ -501,3 +501,6 @@ body.hasTb .selbar{top:36px}
 /* inside Calibration Akhnaton: the logo is the Home button (Home small under it), then Devices */
 .tbinapp{flex-direction:column!important;gap:2px!important;padding:0 10px!important}.tbinapp img{height:21px!important}.tbinapp small{font:600 10px/1 Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;opacity:.85;color:#fff}
 .tbsecd span{border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
+/* v885: the browser's zoom makes the page bigger – the toolbar keeps its size (Bishoy, 8 Dec 2026) */
+body.bzOn #tbar{zoom:var(--bzi,1)}
+body.bzOn.hasTb{padding-top:var(--tbh,52px)}
