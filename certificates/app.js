@@ -922,7 +922,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { if (document.hidden || userBusy()) return; try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 600);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v926';
+var APP_V = 'v927';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -2978,6 +2978,8 @@ function devAdd(u, done) { if (!devAdmin()) return toast('Sign in to Lab Devices
         .then(function () { return Api.call({ action: 'people' }).then(function (p) { S.people = p; LS.set('people', p); }).catch(function () {}); })
         .then(function () { closeSheet(); showPin(u.name, np, true); syncLog(null, 'user', 'Added ' + u.name + ' to Lab Devices'); done && done(); }); })
       .catch(function (e) { toast(e.message, true); }); }); }
+/* v927: the super admin's PIN – Lab Devices lets only a super admin change it there, so for anyone else the Certificates PIN is set alone instead of failing (Bishoy, 8 Dec 2026: “Only the super admin can reset this PIN”) */
+function devPinOk(u) { var meS = !!(S.me && (S.me.role === 'superadmin' || certRoleOf(S.me) === 'superadmin')); return !(u && (u.role === 'superadmin' || (((CU.map || {})[u.id] || {}).dev === 'superadmin')) && !meS); }
 function usersSheet() { if (!certAdmin()) return toast('Only an admin can open Users', true); var busy = false;
   var load = function () { return cuFetch().then(function () { return devAutoSync(); }).catch(function (e) { toast(e.message, true); }); };
   var body = function () { var us = cuAll();
@@ -3013,12 +3015,12 @@ function userEdit(u, done) { var devId0 = u ? (((CU.map || {})[u.id] || {}).devI
     $$('[data-ud]').forEach(function (b) { b.onchange = function () { if (b.checked) f.drole = b.dataset.ud; }; });
     var sp = $('#ueSp'), spb = $('#ueSpB'); if (sp) { sp.oninput = function () { sp.value = sp.value.replace(/\D/g, '').slice(0, 4); }; sp.onkeydown = function (e) { if (e.key === 'Enter') spb.click(); }; }
     if (spb) spb.onclick = function () { var np = sp.value; if (!/^\d{4}$/.test(np)) { sp.focus(); return toast('Write 4 digits', true); } spb.disabled = true;
-      var devId = ((CU.map || {})[u.id] || {}).devId || (u.inDev ? u.id : ''), both = !!devId && devAdmin();
+      var devId = ((CU.map || {})[u.id] || {}).devId || (u.inDev ? u.id : ''), both = !!devId && devAdmin() && devPinOk(u);
       (both ? req('resetPin', { userId: devId }).then(function (r) { return Api.call({ action: 'changePin', userId: devId, pin: r.pin, payload: { newPin: np } }); }) : Promise.resolve())
         .then(function () { return pinHash(u.id, np); }).then(function (h) { return cuPut(function (m) { var x = m[u.id] = m[u.id] || { name: u.name, active: true }; x.h = h; x.must = false; delete x.dtmp; }); })
         .then(function () { sp.value = ''; spb.disabled = false; toast(u.name + ': PIN set' + (both ? ' – the same in Certificates and Lab Devices' : ' in Certificates (sign in to Lab Devices as admin to set it there too)'), !both); syncLog(null, 'user', 'Set the PIN of ' + u.name); })
         .catch(function (e) { spb.disabled = false; toast(e.message, true); }); };
-    var rp = $('#ueP'); if (rp) rp.onclick = function () { var both = u.inDev && devAdmin(); dialog('Give ' + esc(u.name) + ' a new PIN?', both ? 'The old PIN stops working in Certificates and Lab Devices.' : 'The old Certificates PIN stops working.', 'Reset PIN').then(function (y) { if (!y) return; toast('Working…');
+    var rp = $('#ueP'); if (rp) rp.onclick = function () { var both = u.inDev && devAdmin() && devPinOk(u); dialog('Give ' + esc(u.name) + ' a new PIN?', both ? 'The old PIN stops working in Certificates and Lab Devices.' : 'The old Certificates PIN stops working.', 'Reset PIN').then(function (y) { if (!y) return; toast('Working…');
       (both ? req('resetPin', { userId: ((CU.map || {})[u.id] || {}).devId || u.id }).then(function (r) { return r.pin; }) : Promise.resolve(newPin())).then(function (np) { return pinHash(u.id, np).then(function (h) { return cuPut(function (m) { var x = m[u.id] = m[u.id] || { name: u.name, active: true }; x.h = h; x.must = true; if (both && x.devId) x.dtmp = np; }); }).then(function () { showPin(u.name, np, both); syncLog(null, 'user', 'Reset the PIN of ' + u.name); }); }).catch(function (e) { toast(e.message, true); }); }); };
     $('#ueS').onclick = function () { var nm = String(f.name || '').trim(); if (!nm) return toast('Write the name', true); var b = $('#ueS'); b.disabled = true;
       var both = !u && devAdmin(), nid = u ? u.id : 'C' + Date.now().toString(36).toUpperCase(), np = u ? '' : newPin(), chg = !u || nm !== u.name || f.active !== (u.active !== false);
