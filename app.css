@@ -506,8 +506,6 @@ body.bzOn #tbar{zoom:var(--bzi,1)}
 body.bzOn.hasTb{padding-top:var(--tbh,52px)}
 
 /* v886: one zoom for the whole program – the page grows, the toolbar and the left panels keep their size */
-body.azOn:not(.czOn) #app{zoom:var(--az,1)}
-body.azOn:not(.czOn) #app #cside,body.azOn:not(.czOn) #app .osid{zoom:var(--azi,1)}
 #azBar{position:fixed;right:16px;bottom:16px;z-index:9500;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #D5DFEC;border-radius:22px;box-shadow:0 6px 20px rgba(13,47,107,.18);padding:3px;font:600 13px/1 system-ui,sans-serif;color:#1F3F78}
 #azBar button{border:0;background:transparent;width:30px;height:30px;border-radius:50%;font-size:18px;color:#1F3F78;cursor:pointer}#azBar button:hover{background:#EAF1FD}#azBar .azr{width:auto;padding:0 10px;font-size:12px;border-radius:15px}#azBar b{min-width:44px;text-align:center}
 @media (pointer:coarse) and (hover:none){#azBar{display:none}}
@@ -518,3 +516,6 @@ body.azOn:not(.czOn) #app #cside,body.azOn:not(.czOn) #app .osid{zoom:var(--azi,
 #tbar #azBar b,#tbar #czBar b{color:#fff;min-width:42px;text-align:center;font-size:13px}#tbar #azBar .azr,#tbar #czBar .czr{color:#CFE3FF;width:auto;padding:0 9px;font-size:12px}
 body:has(#tbar #czBar) #sheet-root .sheet-h{padding-right:0}
 #tbar #azBar.at1 .azr{opacity:.55}
+
+/* v895: the zoom grows only the lists of devices – the toolbar, the filters and the search stay as they are */
+body.azOn #app .list,body.azOn #app .dgrid{zoom:var(--az,1)}
