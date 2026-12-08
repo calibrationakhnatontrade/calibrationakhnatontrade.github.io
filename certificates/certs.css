@@ -3217,3 +3217,7 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .people.lgA b{font-size:13.5px;font-weight:500;color:#1B2A41;line-height:1.25}
 .people.lgA small{display:none}
 @media (max-width:520px){.people.lgA{grid-template-columns:repeat(3,minmax(0,1fr))}.people.lgA .lgI{width:52px;height:52px;font-size:17px}}
+/* v926: Users – names only */
+.usNm .row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+.usNm .row b{font-weight:500;font-size:15px}
+.usNm .usGo{color:#9AA6B6;font-size:20px;line-height:1}
