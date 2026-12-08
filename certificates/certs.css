@@ -3186,3 +3186,9 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 /* v917: entered here but not in Odoo – alarm */
 .vfb.al{background:#FDECEC;color:#B3261E;border:1px solid #F3B8B4;font-weight:700;animation:vfAl 1.6s ease-in-out infinite}
 @keyframes vfAl{50%{background:#F9D2CF}}
+/* v919: commission rank – quarters and each customer's commission */
+.rkQB{margin:0 0 10px}.rkQB .osQc small{opacity:.75;font-weight:500;margin-left:3px}
+.rkCm{color:#7A5A00}.rkCt{color:#7A5A00}
+/* v919: commission rank – quarters and each customer's commission */
+.rkQB{margin:0 0 10px}.rkQB .osQc small{opacity:.75;font-weight:500;margin-left:3px}
+.rkCm{color:#7A5A00}.rkCt{color:#7A5A00}
