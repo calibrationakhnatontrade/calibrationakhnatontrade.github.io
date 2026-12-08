@@ -23,6 +23,13 @@ function odooUid(force) { var P = PropertiesService.getScriptProperties(), c = o
 function odooKw(model, method, args, kw) { var c = odooCfg(), u = odooUid(); return odooRpc(c.url, 'object', 'execute_kw', [c.db, u, PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), model, method, args || [], kw || {}]); }
 
 function odooOp(b) { var P = PropertiesService.getScriptProperties();
+  /* the files of the unpaid invoices (e-invoice, our Excel invoice as PDF, PO, letter) – kept in Drive so every phone and laptop can open them; the laptop linked to SharePoint puts them here and takes away the ones that are paid (Bishoy, 8 Dec 2026) */
+  if (b.op === 'odooUnpList') { var it = unpDir().getFiles(), L = []; while (it.hasNext()) { var f = it.next(); L.push({ n: f.getName(), id: f.getId(), s: f.getSize(), t: f.getLastUpdated().getTime() }); } return { ok: true, files: L }; }
+  if (b.op === 'odooUnpPut') { var nm = String(b.name || '').replace(/[\\\/:*?"<>|]+/g, ' ').slice(0, 140); if (!nm || !b.b64) return { error: 'name and file are needed' }; var ex = unpDir().getFilesByName(nm); while (ex.hasNext()) ex.next().setTrashed(true);
+    var nf = unpDir().createFile(Utilities.newBlob(Utilities.base64Decode(String(b.b64)), String(b.mime || 'application/pdf'), nm)); return { ok: true, id: nf.getId() }; }
+  if (b.op === 'odooUnpGet') { var g = DriveApp.getFileById(String(b.id)), inD = false, pi = g.getParents(), dId = unpDir().getId(); while (pi.hasNext()) if (pi.next().getId() === dId) inD = true; if (!inD) return { error: 'not an unpaid invoice file' };
+    return { ok: true, b64: Utilities.base64Encode(g.getBlob().getBytes()), mime: g.getMimeType(), name: g.getName() }; }
+  if (b.op === 'odooUnpDel') { var keys = {}; (b.keys || []).forEach(function (k) { keys[String(k)] = 1; }); var it2 = unpDir().getFiles(), n = 0; while (it2.hasNext()) { var f2 = it2.next(); if (keys[f2.getName().split(' __ ')[0]]) { f2.setTrashed(true); n++; } } return { ok: true, n: n }; }
   if (b.op === 'odooSet') { var c = b.cfg || {}; P.setProperty('ODOO_CFG', JSON.stringify({ url: String(c.url || ''), db: String(c.db || ''), login: String(c.login || '') }));
     if (b.k) P.setProperty('ODOO_KEY', String(b.k)); P.deleteProperty('ODOO_UID'); return odooTest(); }
   if (b.op === 'odooTest') return odooTest();
@@ -51,3 +58,5 @@ function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProp
   if (!has) { o.err = 'No API key yet'; return o; }
   try { o.uid = odooUid(true); var me = odooKw('res.users', 'read', [[o.uid], ['name']]); o.name = me && me[0] && me[0].name; } catch (x) { o.err = String(x.message || x); }
   return o; }
+function unpDir() { var P = PropertiesService.getScriptProperties(), id = P.getProperty('UNP_DIR'); if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
+  var f = dir().createFolder('Unpaid invoices'); P.setProperty('UNP_DIR', f.getId()); return f; }
