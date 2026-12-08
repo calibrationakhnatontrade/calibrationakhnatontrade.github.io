@@ -3175,3 +3175,7 @@ body:not(.osFOpen) .oslay>.osid{display:none!important}
 @media (max-width:760px){.osQB{gap:6px;padding:8px}.osQe{margin-left:0;width:100%}.osQe .btn{flex:1}.osQn{display:none}.osQl{display:none}}
 /* v909: phone – the name menu opens inside the screen (it went off the left edge) */
 @media (max-width:760px){.lnMenu{left:0;right:auto;max-width:calc(100vw - 24px)}}
+/* v910: by company – a header line over each company's invoices */
+table.oxl.osinv tr.osGrpH td{background:#F2F6FC;height:auto;padding:8px 10px;border-top:2px solid #D5E2F3}
+tr.osGrpH div,div.osGrpH{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}tr.osGrpH div>b,div.osGrpH>b{color:#123F78;font-size:14px}tr.osGrpH span,div.osGrpH span{color:#4A5878;font-size:12.5px}
+div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
