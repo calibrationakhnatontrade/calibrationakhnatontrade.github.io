@@ -3194,3 +3194,16 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .rkCm{color:#7A5A00}.rkCt{color:#7A5A00}
 /* v920: no commission outside the calibration invoices */
 .noCm .cmCol{display:none}
+/* v923: the View / Export window on a phone */
+@media (max-width:700px){
+.ivw{padding:0}
+.ivwh{flex-direction:column;align-items:stretch;border-radius:0;padding:8px 10px;gap:6px}
+.ivwh>b{font-size:14px!important;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivwh>span{overflow-x:auto;flex-wrap:nowrap;gap:6px;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.ivwh .btn{height:34px!important;padding:0 11px;font-size:13px;flex:0 0 auto;white-space:nowrap}
+.ivwh #ivX{order:-1;background:#123F78;color:#fff}
+.expOpts{gap:4px 12px;padding:6px 10px;font-size:12.5px}
+.expOpts>b{width:100%}
+.expOpts .btn{width:100%;margin:4px 0 0;height:38px;font-size:13.5px}
+.ivw iframe{border-radius:0}
+}
