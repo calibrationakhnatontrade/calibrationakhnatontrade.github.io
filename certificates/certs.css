@@ -3192,3 +3192,5 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 /* v919: commission rank – quarters and each customer's commission */
 .rkQB{margin:0 0 10px}.rkQB .osQc small{opacity:.75;font-weight:500;margin-left:3px}
 .rkCm{color:#7A5A00}.rkCt{color:#7A5A00}
+/* v920: no commission outside the calibration invoices */
+.noCm .cmCol{display:none}
