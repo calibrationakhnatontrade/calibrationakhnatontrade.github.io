@@ -1100,7 +1100,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 var INST = { ev: null }; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INST.ev = e; if (sheetFn && $('#inX')) renderSheet(); });
 try { if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { INST.inst = (a || []).some(function (x) { return x.platform === 'webapp'; }); if (INST.inst && sheetFn && $('#inX')) renderSheet(); }).catch(function () {}); } catch (e) {}
 window.addEventListener('appinstalled', function () { INST.ev = null; INST.done = 1; toast('Installed ✓ – open it from its icon'); if (sheetFn) renderSheet(); });
-function installSheet() { var base = location.origin + location.pathname.replace(/[^\/]*$/, ''), links = [['The app', base], ['Trial version (sample data)', base + 'demo.html']];
+function installSheet() { var base = location.origin + location.pathname.replace(/[^\/]*$/, ''), links = [['The app', base]]; /* v909: the trial version link is taken away (Bishoy, 8 Dec 2026) */
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(navigator.userAgent),
     standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   openSheet(function () { var here = DEMO ? 'the trial version' : 'the app';
