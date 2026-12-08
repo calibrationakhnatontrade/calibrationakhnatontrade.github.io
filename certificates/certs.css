@@ -3088,3 +3088,10 @@ body.bzOn #cside{zoom:var(--bzi,1)}
 body.bzOn .osid{zoom:var(--bzi,1)}
 body.bzW .oslay,body.bzW .accmode .oslay{grid-template-columns:calc(230px * var(--bzi,1)) minmax(0,1fr)}
 body.bzW .osid,body.bzW .accmode .osid{position:sticky;top:calc((var(--tbh,52px) + 8px) * var(--bz,1));max-height:calc((100vh - var(--tbh,52px) - 16px) * var(--bz,1))}
+
+/* v886: one zoom for the whole program – the page grows, the toolbar and the left panels keep their size */
+body.azOn:not(.czOn) #app{zoom:var(--az,1)}
+body.azOn:not(.czOn) #app #cside,body.azOn:not(.czOn) #app .osid{zoom:var(--azi,1)}
+#azBar{position:fixed;right:16px;bottom:16px;z-index:9500;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #D5DFEC;border-radius:22px;box-shadow:0 6px 20px rgba(13,47,107,.18);padding:3px;font:600 13px/1 system-ui,sans-serif;color:#1F3F78}
+#azBar button{border:0;background:transparent;width:30px;height:30px;border-radius:50%;font-size:18px;color:#1F3F78;cursor:pointer}#azBar button:hover{background:#EAF1FD}#azBar .azr{width:auto;padding:0 10px;font-size:12px;border-radius:15px}#azBar b{min-width:44px;text-align:center}
+@media (pointer:coarse) and (hover:none){#azBar{display:none}}
