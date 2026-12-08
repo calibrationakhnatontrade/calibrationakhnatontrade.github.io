@@ -3183,3 +3183,6 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .rkMode{display:flex;gap:6px;margin:0 0 10px}
 .rkMode .osQc,.osQB [data-oqrk]+.osQc{border:1px solid #CFD8E6;background:#fff;border-radius:18px;padding:6px 13px;font:600 13px inherit;font-family:inherit;color:#1F3F78;cursor:pointer}
 .rkMode .osQc.on{background:#123F78;border-color:#123F78;color:#fff}
+/* v917: entered here but not in Odoo – alarm */
+.vfb.al{background:#FDECEC;color:#B3261E;border:1px solid #F3B8B4;font-weight:700;animation:vfAl 1.6s ease-in-out infinite}
+@keyframes vfAl{50%{background:#F9D2CF}}
