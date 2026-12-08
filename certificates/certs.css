@@ -3109,3 +3109,12 @@ body.azOn:not(.czOn) #app :is(.ihWrap,.hjsr,#pm) :is(.odtw,.osCards,.poCos,.hjsr
 .unpL{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 /* v897: the Home page header stays at the top while the page scrolls, like the toolbar of the other pages (Bishoy, 8 Dec 2026) */
 .lnch{overflow:clip}.lnH{position:sticky;top:0;z-index:40}
+/* v903: on the phone the invoice filters are folded – one line "Filters ▾" above the invoices, tap to open (Bishoy, 8 Dec 2026) */
+@media (max-width:900px){
+ body:not(.osFOpen) .osid>*:not(.osh){display:none!important}
+ .osid .osh{cursor:pointer;user-select:none}
+ .osid .osh>b::after{content:' ▾';font-size:.8em;color:#6A7894}
+ body.osFOpen .osid .osh>b::after{content:' ▴'}
+ body:not(.osFOpen) .osid{padding-top:8px;padding-bottom:8px}
+ body:not(.osFOpen) .osid .osh{border-bottom:0;margin:0;padding:0}
+}
