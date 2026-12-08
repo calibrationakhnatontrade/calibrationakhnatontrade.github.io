@@ -3173,3 +3173,5 @@ td.dd.w .osDc{background:#FFF4CC;color:#8A6100}td.dd.bad .osDc{background:#FDE8E
 body:not(.osFOpen) .oslay{grid-template-columns:minmax(0,1fr)!important}
 body:not(.osFOpen) .oslay>.osid{display:none!important}
 @media (max-width:760px){.osQB{gap:6px;padding:8px}.osQe{margin-left:0;width:100%}.osQe .btn{flex:1}.osQn{display:none}.osQl{display:none}}
+/* v909: phone – the name menu opens inside the screen (it went off the left edge) */
+@media (max-width:760px){.lnMenu{left:0;right:auto;max-width:calc(100vw - 24px)}}
