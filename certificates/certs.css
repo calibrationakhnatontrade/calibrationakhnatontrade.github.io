@@ -3066,3 +3066,16 @@ table.oxl .osh2 sup{font-size:9px;margin-right:1px}
 .ofGh.ch{background:#EAF1FD;color:#1F3F78}
 .ofPt{flex:1}.ofPt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){.ofEmF,.ofF:has(>[data-ofo=att]){flex:1 1 100%!important;min-width:100%}.ofPr .ofPs{display:none}.ofPl{max-height:55vh}}
+/* v884 invoices on the phone: cards + send / export bar */
+.osCards,.osMbar{display:none}
+@media(max-width:700px){
+ .odtw>table.osinv{display:none}.odtw{overflow:visible}
+ .osMbar{display:flex;gap:8px;margin:8px 0}.osMbar .btn{flex:1;justify-content:center}
+ .osCards{display:flex;flex-direction:column;gap:8px}
+ .osCard{background:#fff;border:1px solid #DCE4F0;border-left:4px solid #9AA8C0;border-radius:12px;padding:10px 12px}
+ .osCard.pr-unpaid{border-left-color:#D9534F}.osCard.pr-part{border-left-color:#E0A800}.osCard.pr-paid{border-left-color:#2E9E5B}
+ .osCt{display:flex;align-items:center;gap:8px}.osCt b{font-size:16px;color:#1F3F78}.osCd{color:#6A7894;font-size:12.5px}.osCt .pst{margin-left:auto}
+ .osCc{margin:4px 0 6px;font-size:13.5px;color:#14213D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .osCa{display:flex;flex-wrap:wrap;gap:4px 16px}.osCa span{display:flex;flex-direction:column}.osCa small{font-size:11px;color:#6A7894}.osCa b{font-size:14.5px}.osCa b.bad{color:#C0392B}.osCp{flex-basis:100%;font-size:12.5px;color:#4A5878}
+ .osSum{flex-wrap:wrap}
+}
