@@ -3160,3 +3160,16 @@ td.dd.w .osDc{background:#FFF4CC;color:#8A6100}td.dd.bad .osDc{background:#FDE8E
  .osAge{flex:none;border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:700}.osAge.a1{background:#E8F5EE;color:#2E7D4F}.osAge.a2{background:#FFF4CC;color:#8A6100}.osAge.a3{background:#FDE8E6;color:#B03A2E}
  .osSoB.hint{display:none}
 }
+/* v909: quick buttons over the invoices; the filters panel only when “More filters” is pressed */
+.osQB{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;background:#fff;border:1px solid #DCE4F0;border-radius:12px;padding:9px 12px;margin:0 0 10px}
+.osQB2{background:#FFFBEF;border-color:#EBD9A8}
+.osQg{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.osQl{font-size:11px;font-weight:700;color:#6A7894;text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.osQB .osQc{flex:none;border:1px solid #CFD8E6;background:#fff;border-radius:18px;padding:6px 13px;font:600 13px inherit;font-family:inherit;color:#1F3F78;cursor:pointer}
+.osQB .osQc i{font-style:normal;font-weight:500;opacity:.75;font-size:12px}
+.osQB .osQc.on{background:#123F78;border-color:#123F78;color:#fff}
+.osQB .osQc[data-oqm]:not(.on){border-color:#C9A227;color:#7A5A00}
+.osQe{margin-left:auto;display:inline-flex;gap:6px;align-items:center}.osQn{margin-left:auto;font-size:12px;color:#6A7894}
+.osCmS b{white-space:nowrap}
+body:not(.osFOpen) .oslay{grid-template-columns:minmax(0,1fr)!important}
+body:not(.osFOpen) .oslay>.osid{display:none!important}
+@media (max-width:760px){.osQB{gap:6px;padding:8px}.osQe{margin-left:0;width:100%}.osQe .btn{flex:1}.osQn{display:none}.osQl{display:none}}
