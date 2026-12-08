@@ -3207,3 +3207,13 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .expOpts .btn{width:100%;margin:4px 0 0;height:38px;font-size:13.5px}
 .ivw iframe{border-radius:0}
 }
+/* v925: sign-in – initials circles, the name only (Bishoy, 8 Dec 2026) */
+.people.lgA{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;margin-top:10px}
+.people.lgA button{background:none!important;border:0!important;box-shadow:none!important;padding:6px 4px!important;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;border-radius:12px;min-height:0;text-align:center}
+.people.lgA button:hover{background:#EEF3FA!important}
+.people.lgA .lgI{width:58px;height:58px;border-radius:50%;background:#DCE8F7;color:#123F78;display:flex;align-items:center;justify-content:center;font:600 19px Barlow,inherit;letter-spacing:.5px;transition:transform .15s}
+.people.lgA .lgI.me{background:#123F78;color:#fff}
+.people.lgA button:hover .lgI{transform:scale(1.06)}
+.people.lgA b{font-size:13.5px;font-weight:500;color:#1B2A41;line-height:1.25}
+.people.lgA small{display:none}
+@media (max-width:520px){.people.lgA{grid-template-columns:repeat(3,minmax(0,1fr))}.people.lgA .lgI{width:52px;height:52px;font-size:17px}}
