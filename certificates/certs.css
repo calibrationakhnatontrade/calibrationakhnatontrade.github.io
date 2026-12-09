@@ -3254,3 +3254,7 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v967 up and down grouped like the certificate */
 .rgtbl th.ggr,.rgtbl td.ggr{background:#FFFBEA}.rgtbl tr.gsub th{font-size:11px;padding:3px}.rgi.auto:placeholder-shown{background:#f6f7f9}
+
+/* v968 unit picker */
+.unitpop{position:fixed;z-index:9999;width:320px;overflow:auto;background:#fff;border:1px solid #C9D6E8;border-radius:12px;box-shadow:0 10px 30px rgba(19,41,75,.18);padding:8px}.unitpop .upq{width:100%;box-sizing:border-box;border:1px solid #C9D6E8;border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;margin-bottom:6px}.unitpop .upk{font-size:11px;color:#6B7280;margin:8px 2px 4px;text-transform:uppercase;letter-spacing:.04em}.unitpop .upg{display:flex;flex-wrap:wrap;gap:4px}.unitpop .upg button,.unitpop .upnew{width:auto!important;flex:none!important;min-height:0!important;border:1px solid #D5DEEA;background:#F7F9FC;border-radius:7px;padding:4px 9px;font:inherit;font-size:12.5px;cursor:pointer;color:#13294B}.unitpop .upg button.on{background:#13294B;color:#fff;border-color:#13294B}.unitpop .upnew{margin-top:8px;width:100%}
+.cbx{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
