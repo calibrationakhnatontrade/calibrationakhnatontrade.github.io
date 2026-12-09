@@ -925,7 +925,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { if (document.hidden || userBusy()) return; try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 600);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v992';
+var APP_V = 'v993';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -2941,7 +2941,8 @@ function certInfo(u) { if (!u) return { r: 'writer', p: permDefaults('writer') }
 function certRoleOf(u) { var i = certInfo(u); return i.rm ? 'none' : i.r; }
 function can(k) { return !!S.me && !!certInfo(S.me).p[k]; }
 function libSee() { return !!S.me && (isBoss(S.me) || can('libSee')); }
-function libEd() { return !!S.me && (isBoss(S.me) || can('libEdit')); }
+var LIB_OPEN_ALL = true; /* v993: for now everybody signed in may change the library – Bishoy is away (9 Dec 2026); set false to give it back to Bishoy only (and whoever is ticked) */
+function libEd() { return !!S.me && (LIB_OPEN_ALL || isBoss(S.me) || can('libEdit')); }
 /* v965: the library opened by someone who may only see it – every box and every changing button is locked, the lists, tabs, search and links stay */
 function libRoApply(root) { if (!root || libEd()) return; var ED = /(save|delete|remove|\badd\b|edit|✎|update|apply|replace|clear|\bok\b|approve|accept|upload|photo|import|merge|change|new\b|\+|✓|✕\s*$|fill|put|keep|reset|restore|rename|move)/i, KEEP = /^(close|cancel|back|‹|›|cards|table|all\b|show|view|open|search|filter|print|pdf|excel|word|download)/i;
   Array.prototype.forEach.call(root.querySelectorAll('input,textarea,select,[contenteditable="true"]'), function (e) { if (e.type === 'search' || /search|find/i.test(e.placeholder || '') || /^(dlQ|libQ|q)$/i.test(e.id || '') || e.closest('.seg,.dltab,.chips,.fchips')) return; if (e.isContentEditable) e.contentEditable = 'false'; else e.disabled = true; });
