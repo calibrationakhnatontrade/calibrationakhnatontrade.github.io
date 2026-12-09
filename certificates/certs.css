@@ -3238,3 +3238,7 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .tmpad button{border:1px solid #D6DFEB;background:#F7F9FC;border-radius:7px;padding:6px 9px;font:500 12.5px inherit;font-family:inherit;color:#1B2A41;cursor:pointer;white-space:nowrap}
 .tmpad button[data-tmd="="]{background:#123F78;border-color:#123F78;color:#fff}
 .tmpad button:hover{background:#E8F0FB}
+
+/* v961 duplicate codes: amber note with three answers, and a quiet line after Later */
+.sgnote.dupw{background:#FFF7E6;border-color:#F2D28B;color:#6B4A07}.dupw .dupb{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
+.duplt{font-size:12.5px;color:#5b6577;border:1px dashed #c9d1de;border-radius:8px;padding:6px 10px;margin:6px 0}.duplt .lk{margin-left:8px}
