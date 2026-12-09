@@ -3290,3 +3290,6 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v978 library page – one order, the update line across, the match chip in the equipment card */
 .libcards>:not(.lprow){grid-column:1/-1}.libmatch{margin-top:8px;border:1px solid #F2D28B;background:#FFF7E6;color:#6B4A07;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+
+/* v980 job descriptions table */
+.pplAdd{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:0 0 12px}.ppltb{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E9F2;border-radius:12px;overflow:hidden}.ppltb th{background:#F4F7FB;color:#5b6577;font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 12px}.ppltb td{padding:8px 12px;border-top:1px solid #EEF2F7}.ppltb td.n{color:#8A94A6;width:36px}.ppltb .pplj{max-width:300px}.ppltb td.ra{text-align:right;white-space:nowrap}.ppltb td.ra .btn{margin-left:6px}
