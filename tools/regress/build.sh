@@ -3,6 +3,6 @@
 rm -rf /tmp/srv/c && cp -r /home/claude/calibrationakhnatontrade.github.io/certificates /tmp/srv/c
 python3 - <<'P'
 s=open('/tmp/srv/c/app.js').read()
-s=s.replace("var CFG = window.APP_CONFIG || {};","var CFG = window.APP_CONFIG || {}; setTimeout(function(){ window.__T = { findOldCert: findOldCert, LOC: LOC, S: S, CIX: typeof CIX!=='undefined'?CIX:null, cixRun: typeof cixRun!=='undefined'?cixRun:null, cixHits: typeof cixHits!=='undefined'?cixHits:null, oldFileItems: oldFileItems }; }, 0);",1)
+s=s.replace("var CFG = window.APP_CONFIG || {};","var CFG = window.APP_CONFIG || {}; setTimeout(function(){ window.__T = { findOldCert: findOldCert, LOC: LOC, S: S, CIX: typeof CIX!=='undefined'?CIX:null, cixRun: typeof cixRun!=='undefined'?cixRun:null, cixHits: typeof cixHits!=='undefined'?cixHits:null, oldFileItems: oldFileItems, readingsSheet: readingsSheet, newItem: newItem, saveProjects: saveProjects, isTimer: isTimer, tCertEd: typeof tCertEd!=='undefined'?tCertEd:null, render: render, normItem: typeof normItem!=='undefined'?normItem:null }; }, 0);",1)
 open('/tmp/srv/c/app.js','w').write(s)
 P
