@@ -3299,3 +3299,9 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .ppltb tr.dlr:hover>td{background:#F7F9FC!important}
 .ppltb th:nth-child(1),.ppltb td.n{width:40px}.ppltb th:nth-child(2){width:32%}.ppltb .pplj{width:100%;max-width:360px;height:34px;padding:4px 10px}
 .ppltb td.ra .btn{padding:4px 10px;font-size:12px;height:auto;min-height:0}
+
+/* v986 reference equipment – one calm filter line */
+.eqfb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 14px}.eqfb .sp{flex:1}
+.eqdd{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D5DEEA;border-radius:10px;padding:3px 4px 3px 10px}.eqdd small{color:#6B7280;font-size:12px}.eqdd select{border:0;background:transparent;font:inherit;font-size:13px;color:#13294B;padding:5px 4px;cursor:pointer;outline:none}
+.eqclr{border:0;background:none;color:#2F5FA7;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.eqn{color:#6B7280;font-size:12.5px}
+.eqfb .eqvw{margin-left:4px}.ermg{display:grid;grid-template-columns:1fr 1fr;gap:8px}td.exp{color:#C2362B;font-weight:600}td.soon{color:#B26A00;font-weight:600}
