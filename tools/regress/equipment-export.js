@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+console.log(await p.evaluate(()=>{const T=window.__T;T.S.me={id:'u0',name:'Bishoy Ghobrial',role:'superadmin'};T.S.data={devices:[{id:'D1',manufacturer:'Fluke',model:'1521',description:'Thermometer',serial:'A1',calDue:'2026-01-01',active:true}],companies:[],users:[]};T.EQ.map={D1:{calDue:'2027-01-01',certNo:'NIS-55'}};let got='';window.tblXl=function(h,t){got=t+' rows='+(h.match(/<tr>/g)||[]).length+' '+(h.includes('calDue: Devices 2026-01-01')?'diffcol':'')};T.eqExport();const d=T.devFill(T.S.data.devices[0]);return got+' | shown due='+d.calDue+' cert='+d.certNo;}));
+console.log(errs.slice(0,3));await b.close()})()

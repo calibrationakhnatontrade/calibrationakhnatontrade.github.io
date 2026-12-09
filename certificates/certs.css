@@ -3286,3 +3286,4 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v975: no "Finished typing? Done" bar on the certificate page (Bishoy, 9 Dec 2026) */
 #dnBar,.donebar{display:none!important}
+.libhd{display:flex;align-items:center;gap:10px}
