@@ -3287,3 +3287,6 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 /* v975: no "Finished typing? Done" bar on the certificate page (Bishoy, 9 Dec 2026) */
 #dnBar,.donebar{display:none!important}
 .libhd{display:flex;align-items:center;gap:10px}
+
+/* v978 library page – one order, the update line across, the match chip in the equipment card */
+.libcards>:not(.lprow){grid-column:1/-1}.libmatch{margin-top:8px;border:1px solid #F2D28B;background:#FFF7E6;color:#6B4A07;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
