@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:640}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+console.log(await p.evaluate(()=>{const T=window.__T;T.S.me={id:'u0',name:'Bishoy Ghobrial',role:'superadmin'};T.S.data={devices:[{id:'D1',manufacturer:'Fluke',model:'1521',description:'Thermometer',serial:'A1',calDue:'2026-01-01',active:true}],companies:[],users:[]};T.EQ.map={D1:{calDue:'2027-01-01',certNo:'NIS-55'}};const L=T.eqDiffs();T.S.lib=true;T.renderLib();T.eqDiffSheet();return JSON.stringify(L.map(x=>[x.k,x.dev,x.lib]));}));
+await p.waitForTimeout(600);await p.screenshot({path:'/tmp/srv/eqd.png'});console.log(errs.slice(0,3));await b.close()})()
