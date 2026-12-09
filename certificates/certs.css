@@ -3283,3 +3283,6 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .resask .rsopt b,.resask .rsopt small{display:block}
 .resask .rsseg{display:grid!important;grid-template-columns:repeat(4,1fr)}.resask .rsseg button{white-space:normal;line-height:1.25;padding:9px 6px;font-size:12.5px}
 @media (max-width:520px){.resask .rsseg{grid-template-columns:1fr 1fr}}
+
+/* v975: no "Finished typing? Done" bar on the certificate page (Bishoy, 9 Dec 2026) */
+#dnBar,.donebar{display:none!important}
