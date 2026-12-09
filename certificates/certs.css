@@ -3248,3 +3248,6 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v965 library view only */
 .libro{background:#EEF3FA;border:1px solid #C9D6E8;color:#1b2d52;border-radius:8px;padding:7px 12px;font-size:12.5px;margin:0 0 10px}
+
+/* v966 resolution question */
+.resask .rsrow{display:flex;gap:6px;flex-wrap:wrap}.resask .chip.on{background:#13294B;color:#fff;border-color:#13294B}
