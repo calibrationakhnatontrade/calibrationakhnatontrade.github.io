@@ -3293,3 +3293,9 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v980 job descriptions table */
 .pplAdd{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:0 0 12px}.ppltb{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E9F2;border-radius:12px;overflow:hidden}.ppltb th{background:#F4F7FB;color:#5b6577;font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 12px}.ppltb td{padding:8px 12px;border-top:1px solid #EEF2F7}.ppltb td.n{color:#8A94A6;width:36px}.ppltb .pplj{max-width:300px}.ppltb td.ra{text-align:right;white-space:nowrap}.ppltb td.ra .btn{margin-left:6px}
+/* v984: Job descriptions – one compact line per person (name · job title · buttons) */
+.ppltb tr.dlr{display:table-row!important;border:0!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.ppltb tr.dlr>td{display:table-cell!important;padding:6px 12px!important;border:0!important;border-top:1px solid #EEF2F7!important;vertical-align:middle!important;background:none!important}
+.ppltb tr.dlr:hover>td{background:#F7F9FC!important}
+.ppltb th:nth-child(1),.ppltb td.n{width:40px}.ppltb th:nth-child(2){width:32%}.ppltb .pplj{width:100%;max-width:360px;height:34px;padding:4px 10px}
+.ppltb td.ra .btn{padding:4px 10px;font-size:12px;height:auto;min-height:0}
