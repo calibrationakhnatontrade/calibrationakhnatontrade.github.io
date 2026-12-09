@@ -3232,3 +3232,9 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .msdA{font-weight:600;border-bottom:1px solid #EEF2F7;border-radius:6px 6px 0 0;margin-bottom:2px}
 .msdF{display:flex;justify-content:flex-end;padding:6px 4px 2px;position:sticky;bottom:0;background:#fff}
 .osinvT .msd,.ivtools .msd{flex:0 0 auto}.msdP{z-index:400}
+/* v955: timer readings – converted value and the ± pad */
+.tmpv{font-size:11px;color:#2F7A3B;margin-top:2px;min-height:13px;text-align:center}
+.tmpad{position:fixed;z-index:9999;display:flex;gap:4px;background:#fff;border:1px solid #D6DFEB;border-radius:10px;box-shadow:0 6px 18px rgba(16,40,80,.16);padding:5px}
+.tmpad button{border:1px solid #D6DFEB;background:#F7F9FC;border-radius:7px;padding:6px 9px;font:500 12.5px inherit;font-family:inherit;color:#1B2A41;cursor:pointer;white-space:nowrap}
+.tmpad button[data-tmd="="]{background:#123F78;border-color:#123F78;color:#fff}
+.tmpad button:hover{background:#E8F0FB}
