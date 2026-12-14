@@ -925,7 +925,7 @@ function comboize(sel) { if (sel.dataset.cb || sel.multiple || sel.options.lengt
   inp.onkeydown = function (e) { if (!box && /Arrow|Enter/.test(e.key)) draw(); if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { if (items[hi]) pick(items[hi]); e.preventDefault(); } else if (e.key === 'Escape') { close(); inp.value = cur(); inp.blur(); } }; }
 setInterval(function () { if (document.hidden || userBusy()) return; try { Array.prototype.forEach.call(document.querySelectorAll('select:not([data-cb])'), comboize); } catch (e) {} }, 600);
 /* ===== a new version is put up: the app takes it by itself when you are not typing (you stay on the same page), or you tap the note ===== */
-var APP_V = 'v993';
+var APP_V = 'v994';
 /* a new version never reloads the page by itself (no flashing while you work): a note appears, you tap it when you are ready */
 (function () { var shown = false, check = function () { if (DEMO || !navigator.onLine || shown) return; fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { var m = String(t).match(/akh-certs-v(\d+)/); if (!m || +m[1] <= +String(APP_V).replace(/\D/g, '')) return;
       var go = function () { try { LS.set('lastCur', S.cur || null); LS.set('lastView', S.view || null); LS.set('lastY', window.scrollY || 0); } catch (e) {} n.innerHTML = '<span class="nvi">↻</span><span class="nvt">Updating…</span>'; Promise.all(['app.js', 'certs.css', 'app.css', 'index.html', './'].map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : null; }).then(function () { setTimeout(function () { location.reload(); }, 300); }); };
@@ -2663,7 +2663,7 @@ var NAVI = {
   gen: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>',
   det: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'
 };
-function ensureInfo(p) { p.info = p.info || { cal: '', wo: '', iss: '', rec: '', due: '', woPre: (String((p.company || {}).code || '').match(/^\d+/) || [''])[0], tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [], refRes: {} }; var d0 = { cal: '', wo: '', iss: '', rec: '', due: '', tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [] }; Object.keys(d0).forEach(function (k) { if (p.info[k] == null) p.info[k] = d0[k]; }); p.info.refRes = p.info.refRes || {}; if (!p.info.tech && S.me && S.me.name) { p.info.tech = cleanName(S.me.name); p.info.techId = S.me.id || ''; } return p.info; }
+function ensureInfo(p) { p.info = p.info || { cal: '', wo: '', iss: '', rec: '', due: '', woPre: (String((p.company || {}).code || '').match(/^\d+/) || [''])[0], tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [], refRes: {} }; var d0 = { cal: '', wo: '', iss: '', rec: '', due: '', tech: '', techId: '', eT: '21', eH: '55', eLoc: 'On Site', refs: [] }; Object.keys(d0).forEach(function (k) { if (p.info[k] == null) p.info[k] = d0[k]; }); try { if (recHeal(p.info)) { p.recHealed = 1; setTimeout(function () { try { saveProjects(); } catch (e) {} }, 0); } } catch (e) {} p.info.refRes = p.info.refRes || {}; if (!p.info.tech && S.me && S.me.name) { p.info.tech = cleanName(S.me.name); p.info.techId = S.me.id || ''; } return p.info; }
 function goHome() { lnSet('app'); RESTORE.done = true; S.view = null; sheetFn = null; renderSheet(); $('#dlg-root').innerHTML = ''; S.cur = null; render(); window.scrollTo(0, 0); }
 document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.top .brand, .top .bname, .top .tclogo, [data-home]'); if (!t || !S.session) return; e.preventDefault(); goHome(); });
 function bindHome() { var h = $('#goHome2'); if (h) h.onclick = goHome; $$('[data-home], .top .brand').forEach(function (b) { b.style.cursor = 'pointer'; b.onclick = goHome; }); }
@@ -2686,6 +2686,11 @@ function dmy(s) { var d = s2d(s); if (!d) return '—'; var z = function (n) { r
 function calcDates(inf) { var c = s2d(inf.cal); if (!c) return; inf.wo = d2s(prevWork(addDays(c, -7)));
   var iss = addWork(c, 1); /* the certificates are issued the next working day (or the same day) – not held to the end of the month */
   inf.iss = d2s(iss); inf.rec = d2s(c); /* received on the calibration day (or after it) – never before (Bishoy, 29 Nov 2026) */ var du = new Date(c); du.setFullYear(du.getFullYear() + 1); inf.due = d2s(du); }
+/* v994: the date received is the calibration day or the day right after it – nothing else (Bishoy, 14 Dec 2026: 27 Dec 2026 – not yet come – was printed for a calibration of 25 Aug, trouble with the customer) */
+function recDays(inf) { var c = s2d(inf.cal); if (!c) return []; var a = [d2s(c), d2s(addDays(c, 1))]; try { var w = d2s(addWork(c, 1)); if (a.indexOf(w) < 0) a.push(w); } catch (e) {} return a; }
+function recOk(inf, v) { var A = recDays(inf); return !A.length || !v || A.indexOf(String(v).slice(0, 10)) >= 0; }
+function recMsg(inf) { var A = recDays(inf); return 'Date received must be the calibration day or the day after: ' + A.map(fmtD).join(' or '); }
+function recHeal(inf) { if (inf && inf.cal && inf.rec && !recOk(inf, inf.rec)) { inf.recWas = inf.rec; inf.rec = d2s(s2d(inf.cal)); return true; } return false; }
 function woNo(inf) { if (inf.woText) return inf.woText; return inf.wo ? (inf.woPre ? inf.woPre + '/' : '') + dmy(inf.wo) : ''; }
 function dateTips(inf) { var c = s2d(inf.cal), i = s2d(inf.iss); return c && i && (i - c) / 864e5 > 14 ? ['Note: the date of issue is ' + Math.round((i - c) / 864e5) + ' days after the calibration – fine if that is when the certificates are handed over.'] : []; }
 function dateWarns(inf) { var w = [], yr = new Date().getFullYear(), nm = { wo: 'Work order', iss: 'Date of issue', rec: 'Date received', cal: 'Calibration date' };
@@ -9058,6 +9063,7 @@ function setField(p, it, k, v, done) { var o = it.old || (it.old = { fields: {},
   var inf = ensureInfo(p);
   if (k === 'calDate') { if (!v) return done(); if (!certList(p).some(function (x) { return x !== it; })) { inf.cal = v; calcDates(inf); saveProjects(); return done(); }
     it.calDate = v; return scAsk(p, it, 'calDate', function () { done(); }, { text: fmtD(v), after: function (sc) { if (sc === 'job') { inf.cal = v; calcDates(inf); certList(p).forEach(function (x) { delete x.calDate; }); } } }); }
+  if (k === 'rec' && v && !recOk(inf, v)) { toast(recMsg(inf), true); return done(); }
   if (k === 'iss' || k === 'rec') { if (!v) return done(); inf[k] = v; toast((k === 'iss' ? 'Date of issue' : 'Date received') + ' changed for all certificates'); saveProjects(); return done(); }
   if (k === 'wo') { inf.woText = v; toast('Work order No. changed for all certificates'); saveProjects(); return done(); }
   if (k === 'customer') { p.company.official = v; coNameSet(p, v); toast('Customer name changed for all certificates'); saveProjects(); return done(); }
@@ -9136,7 +9142,7 @@ function tDet(p) { var inf = ensureInfo(p), g = genDefaults(p), names = peopleNa
     numCard(p) +
     '<div class="dcard"><div class="dh"><b>Dates</b><small>Changing the calibration date updates the others</small></div><div class="dgrid">' +
       fld('Calibration date', inp('cal', inf.cal, 'date')) + fld('Date of issue', inp('iss', inf.iss, 'date'), 'the next working day – or the same day') +
-      fld('Date received', inp('rec', inf.rec, 'date')) + fld('Work order date', inp('wo', inf.wo, 'date'), 'about a week before') + '</div>' +
+      fld('Date received', inp('rec', inf.rec, 'date'), 'the calibration day or the day after') + fld('Work order date', inp('wo', inf.wo, 'date'), 'about a week before') + '</div>' +
       '<div class="dgrid one">' + fld('Work order No.', inp('woText', woNo(inf))) + '</div></div>' +
     '<div class="dcard"><div class="dh"><b>Signatures</b><small>Shown at the end of every certificate</small></div><div class="dgrid">' +
       fld('Calibrated by', sel('tech', inf.tech)) + fld('Position', pickWrap(inp('techPos', g.techPos), g.techPos, 'pos')) + fld('Approved by', sel('approver', g.approver)) + fld('Position', pickWrap(inp('approverPos', g.approverPos), g.approverPos, 'pos')) + '</div></div>' +
@@ -9156,6 +9162,7 @@ function tDet(p) { var inf = ensureInfo(p), g = genDefaults(p), names = peopleNa
   coLibBind(p, function () { tDet(p); }); $$('[data-d]').forEach(function (e) { e.onchange = function () { var k = e.dataset.d, v = e.value.trim();
     if (k.indexOf('co.') === 0) { k = k.slice(3); if (k === 'official') { p.company.official = v; p.company.officialSet = 1; p.company.nameHand = 1; coNameSet(p, v); } else if (k === 'code') { p.company.code = v; var nn = coCodeSet(p, v); if (nn) { coKeep(p); saveProjects(); return toast('Customer ID saved – ' + nn + ' certificate numbers now start with ' + genDefaults(p).prefix); } } else g[k] = v; coKeep(p); saveProjects(); return toast('Customer details saved'); }
     if (k === 'cal') { if (!v) return; inf.cal = v; calcDates(inf); saveProjects(); toast('Issue, received and work order dates updated'); return tDet(p); }
+    if (k === 'rec' && v && !recOk(inf, v)) { toast(recMsg(inf), true); return tDet(p); }
     if (k === 'iss' || k === 'rec' || k === 'wo') { if (v) inf[k] = v; if (k === 'wo') inf.woText = ''; saveProjects(); return tDet(p); }
     if (k === 'woText') { inf.woText = v === woNo(Object.assign({}, inf, { woText: '' })) ? '' : v; }
     else if (k === 'tech') { inf.tech = v; var u = (S.people || []).filter(function (x) { return cleanName(x.name) === v; })[0]; inf.techId = u ? u.id : ''; if (POS()[v]) g.techPos = POS()[v]; saveProjects(); return tDet(p); }
