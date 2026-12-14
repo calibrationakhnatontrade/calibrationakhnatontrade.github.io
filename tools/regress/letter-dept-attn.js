@@ -1,0 +1,6 @@
+// receipt letter: the department and "to the attention of" under the company (Bishoy, 14 Dec 2026)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+const r=await p.evaluate(()=>{const T=window.__T;const pr={id:'l',company:{id:'C008',name:'EVA Pharma – Horus October (Insulin)'},orderType:'contract',depts:['INSULIN'],info:{cal:'2026-11-26',iss:'2026-11-30',rec:'2026-11-26',wo:'2026-11-01'},items:[],machines:[],gen:{prefix:'75-',start:'1',attn:'Dr. Ahmed Ali'}};const it=T.newItem({code:'PR2-174/TS.01',description:'Temperature Sensor'});it.certNo='75-001-2026';pr.items.push(it);T.S.projects=[pr];
+ const h=T.letterHtml(pr,'');let w='';try{w=String(T.letterDoc(pr,T.genDefaults?null:null,''))}catch(e){w='ERR '+e.message}return JSON.stringify({dept:/قسم\/ INSULIN/.test(h),attn:/عناية\/ Dr\. Ahmed Ali/.test(h),word:/INSULIN/.test(w)&&/Ahmed Ali/.test(w),wlen:w.length});});
+console.log(r);const o=JSON.parse(r);console.log(o.dept&&o.attn?'PASS letter-dept-attn':'FAIL letter-dept-attn');console.log(errs.slice(0,3));await b.close()})()
