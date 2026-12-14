@@ -1,0 +1,9 @@
+// GLATT machine list (PDF, machine row then PR2-xxx/yy items): every instrument read, points split over two lines joined,
+// "Full Range (0, 100 … 500 Pa)" read as points, a code written twice for two instruments kept twice and marked (Bishoy, 14 Dec 2026)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+const r=await p.evaluate(async()=>{const m=await import('/pdfjs/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.min.mjs';window.pdfjsLib=m;const T=window.__T;const bl=await (await fetch('/glatt.pdf')).blob();const f=new File([bl],'Calibration_List_For_GLATT_SYSTEM.pdf',{type:'application/pdf'});
+ const R=T.impBuild(await T.impRead(f));const all=[].concat(...R.machines.map(m=>m.items));const M=c=>R.machines.find(m=>m.code===c);
+ const pr={id:'g',company:{id:'1',name:'Test'},info:{cal:'2026-11-26'},items:[],machines:[],depts:[]};const n=T.impAdd(pr,R,{},{});
+ return JSON.stringify({mach:R.machines.length,items:all.length,units:R.units.length,lc187:M('PR2-187').items.find(i=>/LC/.test(i.code)).pts.join(','),dp:(M('PR2-214').items.find(i=>/DP/.test(i.code)).pts||[]).join(','),dup:all.filter(i=>i.dupCode).length,in197:M('PR2-197').items.some(i=>i.code==='PR2-194/PG.01'),pr202:M('PR2-202').items.filter(i=>i.code==='PR2-202/PR.01').length,added:n,noteDup:pr.items.filter(i=>/written twice/.test(i.note||'')).length});});
+console.log(r);const o=JSON.parse(r);const ok=o.mach===33&&o.items===294&&o.units===1&&o.lc187==='20,40,60,80,100,300,400'&&o.dp==='0,100,200,300,400,500'&&o.in197&&o.pr202===3&&o.added===295&&o.dup===o.noteDup;console.log(ok?'PASS glatt-list':'FAIL glatt-list');console.log(errs.slice(0,3));await b.close()})()
