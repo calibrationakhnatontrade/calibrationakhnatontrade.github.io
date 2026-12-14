@@ -1,0 +1,7 @@
+// a list item with no certificate last year opens ready on the customer's points – Fill readings fills it too (Bishoy, 14 Dec 2026)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+const r=await p.evaluate(async()=>{const m=await import('/pdfjs/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.min.mjs';window.pdfjsLib=m;const T=window.__T;const bl=await (await fetch('/glatt.pdf')).blob();const f=new File([bl],'g.pdf',{type:'application/pdf'});
+ const R=T.impBuild(await T.impRead(f));const pr={id:'g',company:{id:'C008',name:'EVA'},info:{cal:'2026-11-26'},items:[],machines:[],depts:[]};T.impAdd(pr,R,{},{});
+ const pick=c=>pr.items.find(i=>i.code===c);const out={};['PR2-184/TS.02','PR2-187/LC.01','PR2-183/PG.01','PR2-174/TS.01','PR2-184/DO.01'].forEach(c=>{const it=pick(c);it.old={status:'missing'};out[c]={ok:T.autoManOk(it)};if(out[c].ok){T.autoMan(pr,it);out[c].pts=(it.old.points||[]).map(q=>q.point).join(',');out[c].st=it.old.status;}});return JSON.stringify(out);});
+console.log(r);const o=JSON.parse(r);const ok=o['PR2-184/TS.02'].pts==='2,121,140'&&o['PR2-187/LC.01'].pts==='20,40,60,80,100,300,400'&&o['PR2-183/PG.01'].pts==='-1,0,1,2,3,4,5'&&!o['PR2-184/DO.01'].ok;console.log(ok?'PASS glatt-no-old-ready':'FAIL glatt-no-old-ready');console.log(errs.slice(0,3));await b.close()})()
