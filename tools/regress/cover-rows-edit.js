@@ -8,5 +8,9 @@ const r=await p.evaluate(async()=>{const T=window.__T,S=T.S;S.me={id:'U01',name:
  const G=T.coverGroups(pr);const gi=G.findIndex(g=>g.items.length===3);T.coverTable(pr,gi);await new Promise(r=>setTimeout(r,600));
  const ins=[...document.querySelectorAll('input[data-ct$="|itLoc"]')];const before=ins.map(e=>e.value);
  ins[1].value='Production';ins[1].dispatchEvent(new Event('input',{bubbles:true}));
- const g=T.genDefaults(pr);return JSON.stringify({gi,n:ins.length,before,locs:its.map(i=>T.itLoc(i,g))});});
-console.log(r);const o=JSON.parse(r);console.log(o.n===3&&o.locs[0]==='N/A'&&o.locs[1]==='Production'&&o.locs[2]==='N/A'&&o.before[2]===''?'PASS cover-rows-edit':'FAIL cover-rows-edit');console.log(errs.slice(0,3));await b.close()})()
+ const g=T.genDefaults(pr);const locs=its.map(i=>T.itLoc(i,g));
+ document.getElementById('sheet-root').innerHTML='';T.coverSheet(pr,gi);await new Promise(r=>setTimeout(r,600));
+ const all=document.querySelector('input[data-cv="all.loc"]');const rows=document.querySelectorAll('input[data-cvl]').length;all.value='Production';all.dispatchEvent(new Event('input',{bubbles:true}));
+ const one=document.querySelector('input[data-cvl]');one.value='QC';one.dispatchEvent(new Event('input',{bubbles:true}));
+ return JSON.stringify({gi,n:ins.length,before,locs,rows,after:its.map(i=>T.itLoc(i,g))});});
+console.log(r);const o=JSON.parse(r);console.log(o.n===3&&o.locs[0]==='N/A'&&o.locs[1]==='Production'&&o.locs[2]==='N/A'&&o.before[2]===''&&o.rows===3&&o.after.join()==='QC,Production,Production'?'PASS cover-rows-edit':'FAIL cover-rows-edit');console.log(errs.slice(0,3));await b.close()})()
