@@ -3357,3 +3357,7 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .idArr{align-self:center;color:#9AA8B8;font-size:18px}
 .idNx{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}.idNx.me{background:#FFF4D6;color:#8A5A00}.idNx.ac{background:#EEF1F5;color:#5B6676}
 .sheet-b:has(.idsteps){max-width:1000px;margin-left:auto;margin-right:auto}
+
+.ivbt{white-space:nowrap}
+.rkMy{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 2px;background:#F3FAF5;border:1px solid #CFE8D7;border-radius:10px;padding:6px 12px;font-size:13px;color:#2F4A3A}
+.rkMy b{color:#17803D}.rkMyS{display:flex;align-items:center;gap:6px}.rkMyS input{width:64px;height:30px;padding:2px 8px}.rkMyS small{color:#8A97A8;font-size:11px}
