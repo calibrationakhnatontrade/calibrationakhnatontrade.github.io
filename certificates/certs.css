@@ -3344,3 +3344,5 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .cqc{border:1px solid #CFD9E6;background:#fff;color:#33475E;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:500}.cqc:hover{background:#F2F6FB}
 .cqc.rec{border-color:#2F6FD6;color:#1F4FA0}.cqc.on{background:#1F4FA0;border-color:#1F4FA0;color:#fff}
 .edCq .cqo{width:auto;min-width:140px;height:32px;border-radius:999px;padding:0 12px;font-size:13px;color:#5B6B7F}.edCq .cqo.on{border-color:#1F4FA0;color:#1F4FA0;font-weight:600}
+
+.idBulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F4F7FB;border:1px solid #E3E8EF;border-radius:10px;padding:8px 12px;margin-bottom:10px}.idBulk b{color:var(--navy);font-size:13px;min-width:70px}.idBulk small{color:#8A97A8;margin-left:auto}
