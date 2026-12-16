@@ -3329,3 +3329,5 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .lnHid{letter-spacing:6px;opacity:.85}
 
 .lnStMin{display:flex;justify-content:flex-end;margin:4px 0 10px}.lnEyeS{background:#fff;color:#123F78;border:1px solid #C9D8EC;border-radius:999px;padding:5px 14px;font-size:12.5px;cursor:pointer}.lnEyeS:hover{background:#EEF4FB}
+
+.lnch.hidF .lnStage{display:none}.lnch:not(.hidF) .lnStMin{display:none}
