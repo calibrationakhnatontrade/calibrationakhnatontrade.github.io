@@ -3327,3 +3327,5 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 .lnStage{position:relative}.lnEye{position:absolute;top:14px;right:16px;z-index:3;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}.lnEye:hover{background:rgba(255,255,255,.24)}
 .lnHid{letter-spacing:6px;opacity:.85}
+
+.lnStMin{display:flex;justify-content:flex-end;margin:4px 0 10px}.lnEyeS{background:#fff;color:#123F78;border:1px solid #C9D8EC;border-radius:999px;padding:5px 14px;font-size:12.5px;cursor:pointer}.lnEyeS:hover{background:#EEF4FB}
