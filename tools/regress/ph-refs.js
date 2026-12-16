@@ -5,5 +5,6 @@ const r=await p.evaluate(()=>{const T=window.__T;const pr={id:'ph',company:{id:'
  const it=T.newItem({code:'51353',description:'PH-Sensor',manufacturer:'JENWAY'});it.unit='pH';it.rMin=4;it.rMax=10;it.cMin=4;it.cMax=10;it.old={status:'manual',fields:{},points:[{point:'7.01'}]};pr.items.push(it);T.S.projects=[pr];
  T.autoRefs(pr,false);const exp=(it.solExp||[]).join();pr.info.cal='2026-11-20';T.autoRefs(pr,false);const refs=(it.refs||[]).slice().sort();
  const u=T.uutClean({name:'1 JENWAY PH-Meter',manufacturer:'S.N',model:'N/A',serial:'N/A',code:'51353'},it);
- return {exp,refs,ok:/4.00/.test(exp)&&refs.indexOf('sol-ph4')>=0&&refs.indexOf('sol-ph7')>=0&&refs.indexOf('sol-ph10')>=0&&refs.indexOf('sol-ph12')<0,u,uok:u.manufacturer==='JENWAY'&&u.name==='PH-Meter'&&!u.model};});
-console.log(JSON.stringify(r),errs.slice(0,2));const ok=r.ok&&r.uok;console.log(ok?'PASS ph-refs':'FAIL ph-refs');await b.close();process.exit(ok?0:1)})()
+ const u2=T.uutClean({name:'1 Binder Oven',manufacturer:'S.N',model:'N/A',serial:'N/A',code:'13020305'},{manufacturer:'N/A'});
+ return {u2,b:u2.manufacturer==='Binder'&&u2.name==='Oven',exp,refs,ok:/4.00/.test(exp)&&refs.indexOf('sol-ph4')>=0&&refs.indexOf('sol-ph7')>=0&&refs.indexOf('sol-ph10')>=0&&refs.indexOf('sol-ph12')<0,u,uok:u.manufacturer==='JENWAY'&&u.name==='PH-Meter'&&!u.model};});
+console.log(JSON.stringify(r),errs.slice(0,2));const ok=r.ok&&r.uok&&r.b;console.log(ok?'PASS ph-refs':'FAIL ph-refs');await b.close();process.exit(ok?0:1)})()
