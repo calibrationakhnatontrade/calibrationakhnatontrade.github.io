@@ -6,5 +6,6 @@ const r=await p.evaluate(()=>{const T=window.__T;const pr={id:'ph',company:{id:'
  T.autoRefs(pr,false);const exp=(it.solExp||[]).join();pr.info.cal='2026-11-20';T.autoRefs(pr,false);const refs=(it.refs||[]).slice().sort();
  const u=T.uutClean({name:'1 JENWAY PH-Meter',manufacturer:'S.N',model:'N/A',serial:'N/A',code:'51353'},it);
  const u2=T.uutClean({name:'1 Binder Oven',manufacturer:'S.N',model:'N/A',serial:'N/A',code:'13020305'},{manufacturer:'N/A'});
- return {u2,b:u2.manufacturer==='Binder'&&u2.name==='Oven',exp,refs,ok:/4.00/.test(exp)&&refs.indexOf('sol-ph4')>=0&&refs.indexOf('sol-ph7')>=0&&refs.indexOf('sol-ph10')>=0&&refs.indexOf('sol-ph12')<0,u,uok:u.manufacturer==='JENWAY'&&u.name==='PH-Meter'&&!u.model};});
-console.log(JSON.stringify(r),errs.slice(0,2));const ok=r.ok&&r.uok&&r.b;console.log(ok?'PASS ph-refs':'FAIL ph-refs');await b.close();process.exit(ok?0:1)})()
+ const u3=T.uutClean({name:'Vial oven SHGC V 16-2 N/A',manufacturer:'Grand Care',model:'N/A',serial:'N/A',code:'THM 8'},{}),u4=T.uutClean({name:'Vial oven FA365 28034',manufacturer:'CAM Handels-und',code:'THM 7'},{});
+ return {u3,u4,c:u3.name==='Vial oven'&&u3.model==='SHGC V 16-2'&&!u3.serial&&u4.model==='FA365'&&u4.serial==='28034'&&u4.name==='Vial oven',u2,b:u2.manufacturer==='Binder'&&u2.name==='Oven',exp,refs,ok:/4.00/.test(exp)&&refs.indexOf('sol-ph4')>=0&&refs.indexOf('sol-ph7')>=0&&refs.indexOf('sol-ph10')>=0&&refs.indexOf('sol-ph12')<0,u,uok:u.manufacturer==='JENWAY'&&u.name==='PH-Meter'&&!u.model};});
+console.log(JSON.stringify(r),errs.slice(0,2));const ok=r.ok&&r.uok&&r.b&&r.c;console.log(ok?'PASS ph-refs':'FAIL ph-refs');await b.close();process.exit(ok?0:1)})()
