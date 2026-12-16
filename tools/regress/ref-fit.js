@@ -1,0 +1,12 @@
+// v1034: references – last year's device first; else fit for the limit (not the Hart 1521 on a ±5 °C oven)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+const r=await p.evaluate(()=>{const T=window.__T;T.S.data=T.S.data||{};T.S.data.devices=[{id:'hart',manufacturer:'HART SCIENTIFIC',description:'Digital Thermometer & Probe',model:'1521 & 5628',serial:'A12701 & 1629',range:'(-200 : 660) °C',calDue:'2027-10-06',category:'Temperature'},{id:'tc200',manufacturer:'Fluke',description:'Digital Thermometer',model:'TC 200',serial:'TC2001',range:'(-50 : 1000) °C',calDue:'2027-06-01',category:'Temperature'},{id:'b18',manufacturer:'Fluke',description:'Digital Thermometer with probe',model:'54 II',serial:'B18192',range:'(-200 : 1000) °C',calDue:'2027-06-01',category:'Temperature'}];const pr={id:'ov',company:{id:'C101',name:'Medical Packaging',code:'183'},depts:[],info:{cal:'2026-12-02',iss:'2026-12-14'},items:[],machines:[],gen:{}};
+ const it=T.newItem({code:'13020305',description:'Temperature Sensor'});it.unit='°C';it.rMin=80;it.rMax=150;it.cMin=80;it.cMax=150;it.lim={type:'abs',val:'5',unit:'°C'};it.old={status:'manual',fields:{},points:[{point:'100'}]};pr.items.push(it);T.S.projects=[pr];
+ const opts=T.refOptions(pr,it).map(o=>{const d=o.d;return (d.manufacturer||'')+' '+(d.model||'');});
+ const ord=T.refFitOrder(pr,it,T.refOptions(pr,it)).map(o=>o.d.id);window.__dbg={ord};T.autoRefs(pr,false);const d1=T.labDevices().filter(d=>d.id===(it.refs||[])[0])[0]||{};
+ const hart=T.labDevices().filter(d=>/1521/.test(d.model||''))[0];
+ const it2=T.newItem({code:'X2',description:'Temperature Sensor'});it2.unit='°C';it2.rMin=80;it2.rMax=150;it2.cMin=80;it2.cMax=150;it2.lim={type:'abs',val:'5',unit:'°C'};it2.old={status:'found',fields:{stdTxt:'No. Manufacturer Description Model Serial No. 1 HART SCIENTIFIC Digital Thermometer & Probe 1521 & 5628 '+(hart?hart.serial:'')+' (-200 : 660) °C'},points:[{point:'100'}]};pr.items.push(it2);
+ T.autoRefs(pr,false);
+ return {dbg:window.__dbg,why1:it.refWhy,opts:opts.slice(0,8),pick:(d1.manufacturer||'')+' '+(d1.model||''),notHart:!/1521/.test(d1.model||'')&&d1.id==='b18',ly:hart&&(it2.refs||[])[0]===hart.id,why:it2.refWhy};});
+console.log(JSON.stringify(r),errs.slice(0,2));const ok=r.notHart&&r.ly;console.log(ok?'PASS ref-fit':'FAIL ref-fit');await b.close();process.exit(ok?0:1)})()

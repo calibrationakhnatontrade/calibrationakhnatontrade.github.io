@@ -3364,3 +3364,5 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 /* v1026: one look for Print and Export everywhere */
 .btn.ghost.sm.ivbt,.osQB .btn.ivbt,.ivacts .btn.ivbt{height:34px;min-height:34px;padding:0 14px;font-size:13px;font-weight:600;border-radius:9px;background:#fff;border:1px solid #CFD9E6;color:#1F3F78;display:inline-flex;align-items:center;gap:6px;flex:none;width:auto}
 .btn.ghost.sm.ivbt:hover{background:#F2F6FB}
+
+.rwhy{font-style:normal;font-size:11px;background:#EEF4FD;color:#1F4FA0;border-radius:999px;padding:1px 7px;margin-left:4px}
