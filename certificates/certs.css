@@ -3331,3 +3331,10 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .lnStMin{display:flex;justify-content:flex-end;margin:4px 0 10px}.lnEyeS{background:#fff;color:#123F78;border:1px solid #C9D8EC;border-radius:999px;padding:5px 14px;font-size:12.5px;cursor:pointer}.lnEyeS:hover{background:#EEF4FB}
 
 .lnch.hidF .lnStage{display:none}.lnch:not(.hidF) .lnStMin{display:none}
+/* v1018: the invoice card opens in the middle of the screen, wide, so it needs little scrolling (Bishoy, 16 Dec 2026) */
+@media (min-width:901px){
+ .oddr{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:88vh;padding:18px 22px;border-radius:16px;box-shadow:0 0 0 100vmax rgba(15,23,42,.32),0 20px 50px rgba(15,23,42,.25)}
+ .oddm{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .oded{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+ .oddr .osEdB{width:auto;padding-left:22px;padding-right:22px}
+}
