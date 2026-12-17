@@ -8,5 +8,8 @@ const r=await p.evaluate(()=>{const T=window.__T,devs=[],per=[];let out=0,bad=0;
  const again=+T.demoVal({id:'it5',res:'0.1',rMin:'0',rMax:'100',lim:{type:'abs',val:'1'},old:{status:'found',points:[{point:'20'},{point:'50'},{point:'80'}]}},0,1,'reading');
  const first=20+ +per[5].split('/')[0];
  const kinds=new Set(devs.map(x=>Math.abs(x)));return {kinds:[...kinds].sort(),sameSet:new Set(per).size,out,bad,stable:Math.abs(again-first)<1e-9,sample:per.slice(0,6)};});
-const ok=r.kinds.length>=6&&r.sameSet>40&&r.out===0&&r.bad===0&&r.stable;
+r.qs=await p.evaluate(()=>{const T=window.__T;const mk=id=>({id,code:'AHU-L01-05/'+id,description:'Temperature & Humidity Return Sensor',res:'0.1',qs:[{res:'0.1',unit:'%R.H.',old:{status:'found',points:[{point:'55.0',limit:'±5'},{point:'55.0',limit:'±5'},{point:'55.0',limit:'±5'}]}},{res:'0.1',unit:'°C',old:{status:'found',points:[{point:'22.0',limit:'±2'},{point:'22.0',limit:'±2'},{point:'22.0',limit:'±2'}]}}],old:{status:'found',points:[]}});
+ const C=T.demoClone({id:'dq',items:[mk('TRH1'),mk('TRH2'),mk('TRH3')],machines:[]});return C.items.map(it=>it.qs.map((q,qi)=>Object.keys(q.nv).map(k=>{const v=+q.nv[k].reading;return Math.abs(v-(qi?22:55))<=(qi?2:5)+1e-9?v:'OUT';}).join(',')).join('|'));});
+const okQ=new Set(r.qs).size===3&&!r.qs.join().includes('OUT');
+const ok=r.kinds.length>=6&&r.sameSet>40&&r.out===0&&r.bad===0&&r.stable&&okQ;
 console.log(JSON.stringify(r),errs.slice(0,2));console.log(ok?'PASS demo-vary':'FAIL demo-vary');await b.close();process.exit(ok?0:1)})()
