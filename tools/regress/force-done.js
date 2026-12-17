@@ -1,0 +1,8 @@
+// v1061: ✓ Done on an open job whose certificates are not all saved – asks, then the job goes to Need to be printed (force done), Reopen clears it
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:700}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8791/c/index.html');await p.waitForTimeout(4000);
+await p.evaluate(()=>{const T=window.__T;const co={id:'60',name:'Mars Egypt'};const its=['A/1','A/2','A/3'].map((c,k)=>{const it=T.newItem({code:c,description:'Pressure Gauge'});if(!k)it.saved=Date.now();return it;});T.S.projects=[{id:'fj',company:co,created:new Date().toISOString(),info:{cal:'2026-11-30'},items:its,machines:[],by:T.S.me&&T.S.me.id}];localStorage.setItem('homeIn','"open"');T.S.cur=null;T.renderHome&&T.renderHome();});
+await p.waitForTimeout(800);
+const btn=await p.evaluate(()=>{const b=document.querySelector('[data-pfin="fj"]');return b?b.textContent:null;});
+let after=null;if(btn){await p.click('[data-pfin="fj"]');await p.waitForTimeout(400);const ok=await p.$('#dlg-root button, .dlg button');const bs=await p.$$eval('button',x=>x.map(y=>y.textContent));const m=await p.$('text=Mark done');if(m){await m.click();await p.waitForTimeout(500);}after=await p.evaluate(()=>{const P=window.__T.S.projects[0];return [!!P.finAt,P.forceDone&&P.forceDone.left];});}
+const ok=btn==='✓ Done'&&after&&after[0]&&after[1]===2;console.log(JSON.stringify({btn,after}),errs.slice(0,2));console.log(ok?'PASS force-done':'FAIL force-done');await b.close();process.exit(ok?0:1)})()
