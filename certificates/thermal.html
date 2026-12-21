@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue);color:#fff}
 header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
-header a{margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
+header a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
 nav{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
 nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -35,7 +35,7 @@ label input[type=number],label select,label input[type=text]{display:block;width
 </style>
 </head>
 <body>
-<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><a href="./">‹ Back to the program</a></header>
+<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><span id="who" style="margin-left:auto;font-size:13px;opacity:.9"></span><a href="#" id="rf" style="margin-left:8px" title="Refresh">⟳ Refresh</a><a href="./" style="margin-left:8px">‹ Back to the program</a></header>
 <nav id="cats">
 <button data-c="store" class="on">Storage areas &amp; cold rooms</button>
 <button data-c="fridge">Refrigerators &amp; freezers</button>
@@ -103,15 +103,15 @@ label input[type=number],label select,label input[type=text]{display:block;width
 <script>
 /* Thermal Mapping (Bishoy, 21 Dec 2026): categories, storage-area plan editor (drag / stretch / rotate / exact values), equipment shapes, 3D with the approved rack look, picture and video (orbit + walk through the aisles). Saved on this computer as you work. */
 var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg', view = $('view');
-var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(1.5, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.appendChild(R.domElement);
+var DIRTY = true, MOVING = false; var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false; view.appendChild(R.domElement);
 var Sc = new THREE.Scene(); Sc.background = new THREE.Color('#dfe3e8');
-var C = new THREE.PerspectiveCamera(45, 1, 0.05, 500), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.maxPolarAngle = Math.PI / 2.03;
-Sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.78)); var DL = new THREE.DirectionalLight(0xffffff, 0.75); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); Sc.add(DL);
+var C = new THREE.PerspectiveCamera(45, 1, 0.05, 500), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.addEventListener('change', function () { DIRTY = true; }); O.addEventListener('start', function () { MOVING = true; }); O.addEventListener('end', function () { MOVING = false; DIRTY = true; }); O.maxPolarAngle = Math.PI / 2.03;
+Sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.9)); var DL = new THREE.DirectionalLight(0xffffff, 0.75); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); Sc.add(DL);
 var G = new THREE.Group(); Sc.add(G); var MC = {};
 function M(c) { if (!MC[c]) { MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.15 }); MC[c].__c = 1; } return MC[c]; }
 var GLASS = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.3, roughness: 0.05 });
 var LOGM = new THREE.MeshStandardMaterial({ color: '#534AB7', emissive: '#3C3489', emissiveIntensity: 0.45 });
-var UNIT = new THREE.BoxGeometry(1, 1, 1), DIRTY = true;
+var UNIT = new THREE.BoxGeometry(1, 1, 1);
 function B(w, h, d, c, x, y, z, g) { var m = new THREE.Mesh(UNIT, typeof c === 'string' ? M(c) : c); m.scale.set(w, h, d); m.position.set(x, y, z); var big = w * h * d > 0.05; m.castShadow = big; m.receiveShadow = big || h < 0.05; m.matrixAutoUpdate = true; (g || G).add(m); return m; }
 function clear() { while (G.children.length) { G.children.pop().traverse(function (o) { if (o.geometry && o.geometry !== UNIT) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } else if (o.material && o.material !== LOGM && o.material !== GLASS && !o.material.__c) o.material.dispose(); }); } }
 var TEX = {};
@@ -126,6 +126,7 @@ var ST = (function () { try { return JSON.parse(localStorage.getItem('tmStudy') 
   E: [{ t: 'rack', x: 2, y: 2.2, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 3.3, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 7.8, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 8.9, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'col', x: 12, y: 5.6, w: 0.6, d: 0.6, r: 0 }, { t: 'door2', wall: 's', p: 12, w: 3, h: 3 }, { t: 'evap', wall: 'n', p: 18, w: 1.8, h: 0.6 }],
   eq: { ty: 'fridge', o1: 0, o2: 0, sh: 4, op: true, lg: true, n: 9 } };
 ST.st = ST.st || { dur: 72, ivl: 10, tlo: 15, thi: 25, rhx: 65, cond: 'empty', tdo: false, dot: 24, dod: 5, tpf: false, pft: 48, pfd: 60 }; if (!ST.eq.n) ST.eq.n = 9;
+$('rf').onclick = function (e) { e.preventDefault(); location.reload(); };
 var PERM = (function () { try { return JSON.parse(localStorage.getItem('akhc.tmPerm') || '{}'); } catch (e) { return {}; } })(), SIM = null;
 function save() { try { localStorage.setItem('tmStudy', JSON.stringify(ST)); } catch (e) {} }
 var WALL = ['door1', 'door2', 'roll', 'cold', 'win', 'split', 'evap'];
@@ -243,7 +244,7 @@ function stCheck() { var s = ST.st, w = []; $('tdoW').classList.toggle('hide', !
   var pts = s.dur * 60 / s.ivl; if (s.ivl > 15) w.push('Interval over 15 min may miss short excursions – 5 to 15 min is usual for mapping.'); if (s.dur < 72 && ST.cat === 'store') w.push('Storage areas are usually mapped for at least 72 h (7 days is common, and covers weekdays and weekend).'); if (s.dur < 24 && ST.cat !== 'store') w.push('Equipment is usually mapped for at least 24 h at the set point after stabilisation.');
   if (s.tlo >= s.thi) w.push('The minimum must be below the maximum.'); if (s.tdo && s.dot >= s.dur) w.push('The door test starts after the study ends.'); if (s.tpf && s.pft >= s.dur) w.push('The power-failure test starts after the study ends.'); if (s.tdo && s.tpf && Math.abs(s.dot - s.pft) * 60 < s.dod + 120) w.push('Keep the door and power tests apart, so each recovery can be read on its own.'); if (s.tdo && s.ivl > 2) w.push('For the door test log every 1–2 min around the test, or the peak and the recovery time are not seen.');
   $('stw').innerHTML = '<div>' + Math.round(pts).toLocaleString() + ' readings per logger</div>' + w.map(function (x) { return '<div style="color:#A32D2D">⚠ ' + x + '</div>'; }).join(''); }
-if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
+$('who').textContent = PERM.me ? '👤 ' + PERM.me : ''; if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
 function rnd(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; return ((h >>> 0) % 100000) / 100000; }
 function simulate() { var s = ST.st, Ls = LOGS.slice(), n = Math.min(4000, Math.round(s.dur * 60 / s.ivl) + 1), lo = +s.tlo, hi = +s.thi, mid = (lo + hi) / 2, span = hi - lo, d = ST.cat === 'store' ? dims() : { L: 1, W: 1, H: 2 };
   var res = Ls.map(function (p) { var r0 = rnd('b' + p.n), hgt = ST.cat === 'store' ? p.y / d.H : (p.y - 0.3) / 1.8, door = ST.cat === 'store' ? Math.max(0, 1 - Math.hypot(p.x, p.z - d.W / 2) / (d.L * 0.6)) : (p.z > 0 ? 0.6 : 0.2);
@@ -282,11 +283,11 @@ $('rec').onclick = function () { if (!R.domElement.captureStream || !window.Medi
   var w0 = view.clientWidth, h0 = view.clientHeight; R.setPixelRatio(1); R.setSize(1280, 720, false); C.aspect = 16 / 9; C.updateProjectionMatrix();
   var st = R.domElement.captureStream(30), types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'], tp = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '', rec = new MediaRecorder(st, tp ? { mimeType: tp, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }), ch = [];
   rec.ondataavailable = function (e) { if (e.data.size) ch.push(e.data); };
-  rec.onstop = function () { var b = new Blob(ch, { type: tp || 'video/webm' }), a = document.createElement('a'), ext = tp.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; a.download = 'Thermal mapping 3D.' + ext; a.href = URL.createObjectURL(b); a.click(); $('vmsg').textContent = 'Saved: Thermal mapping 3D.' + ext + ' · ' + (b.size / 1048576).toFixed(1) + ' MB'; R.setPixelRatio(Math.min(1.5, devicePixelRatio)); size(); };
+  rec.onstop = function () { var b = new Blob(ch, { type: tp || 'video/webm' }), a = document.createElement('a'), ext = tp.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; a.download = 'Thermal mapping 3D.' + ext; a.href = URL.createObjectURL(b); a.click(); $('vmsg').textContent = 'Saved: Thermal mapping 3D.' + ext + ' · ' + (b.size / 1048576).toFixed(1) + ' MB'; R.setPixelRatio(1); size(); };
   rec.start(); startPlay(rec); $('vmsg').textContent = 'Recording… keep this tab open'; };
 function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); DIRTY = true; }
 new ResizeObserver(size).observe(view); size();
-(function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else if (O.update() || DIRTY) { DIRTY = false; R.render(Sc, C); } })();
+(function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else { var ch = O.update(); if (ch || DIRTY || MOVING) { DIRTY = false; R.render(Sc, C); } } })();
 setCat(ST.cat || 'store');
 </script>
 </body>
