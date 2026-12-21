@@ -3,99 +3,290 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thermal Mapping · Storage area – Calibration Akhnaton</title>
+<title>Thermal Mapping – Calibration Akhnaton</title>
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--blue:#123a6b;--ink:#1c2430;--mut:#5b6573;--line:#d9dee5;--bg:#f3f5f8}
+:root{--blue:#123a6b;--ink:#1c2430;--mut:#5b6573;--line:#d9dee5;--bg:#f3f5f8;--acc:#185FA5}
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue);color:#fff}
-header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}
-header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
+header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
 header a{margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
-.card h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--blue)}
-label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 9px}
-label input[type=number],label select{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;color:var(--ink)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;padding:12px 18px;max-width:1600px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--blue)}
+label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 8px}
+label input[type=number],label select,label input[type=text]{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;color:var(--ink);background:#fff}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .chk{display:flex;align-items:center;gap:7px;color:var(--ink)}
-#view{height:calc(100vh - 110px);min-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;position:relative;touch-action:none}
-#hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.8);padding:4px 8px;border-radius:6px}
-#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px;color:var(--ink)}
-button.snap{width:100%;padding:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;font:inherit;cursor:pointer}
+.btn{padding:7px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.btn.p{background:var(--acc);color:#fff}.btn.d{border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#plan{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none}
+#view{height:calc(100vh - 150px);min-height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;position:relative;touch-action:none}
+#hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
+#vst{position:absolute;right:12px;top:10px;font-size:12.5px;background:rgba(18,58,107,.85);color:#fff;padding:4px 10px;border-radius:6px;display:none}
+.small{font-size:12px;color:var(--mut)}#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px}
+#props{font-size:12.5px;border:1px dashed var(--line);border-radius:8px;padding:8px;margin-top:8px}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small>Storage area · 3D layout</small></div><a href="./">‹ Back to the program</a></header>
+<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><a href="./">‹ Back to the program</a></header>
+<nav id="cats">
+<button data-c="store" class="on">Storage areas &amp; cold rooms</button>
+<button data-c="fridge">Refrigerators &amp; freezers</button>
+<button data-c="stab">Stability chambers &amp; incubators</button>
+<button data-c="oven">Ovens (high temperature)</button>
+</nav>
 <main>
 <aside>
-<div class="card">
-<h3>Storage area</h3>
-<div class="row2"><label>Length (m)<input id="L" type="number" min="4" max="120" step="0.5" value="30"></label><label>Width (m)<input id="W" type="number" min="4" max="80" step="0.5" value="18"></label></div>
-<div class="row2"><label>Height (m)<input id="H" type="number" min="2.5" max="20" step="0.5" value="7"></label><label>Door wall<select id="dw"><option value="s">Front</option><option value="n">Back</option><option value="e">Right</option><option value="w">Left</option></select></label></div>
-<h3 style="margin-top:6px">Racks</h3>
-<div class="row2"><label>Rack rows<input id="rows" type="number" min="0" max="20" step="1" value="4"></label><label>Bays per row<input id="by" type="number" min="1" max="30" step="1" value="5"></label></div>
-<div class="row2"><label>Levels<input id="lv" type="number" min="1" max="8" step="1" value="4"></label><label>Rack height (m)<input id="rh" type="number" min="1.5" max="18" step="0.5" value="6"></label></div>
-<div class="row2"><label>Upright color<select id="uc"><option value="#1f5fae">Blue</option><option value="#4a4f57">Dark gray</option><option value="#c9ccd1">Galvanized</option></select></label><label>Beam color<select id="bc"><option value="#E8762C">Orange</option><option value="#F2C230">Yellow</option><option value="#4A8F2E">Green</option><option value="#1f5fae">Blue</option></select></label></div>
-<label class="chk"><input id="pal" type="checkbox" checked> Pallets and cartons on the racks</label>
-<h3 style="margin-top:10px">Building</h3>
-<div class="row2"><label>Columns<input id="cols" type="number" min="0" max="12" step="1" value="1"></label><label>AC units<input id="acs" type="number" min="0" max="8" step="1" value="1"></label></div>
-<h3 style="margin-top:6px">Loggers</h3>
-<div class="row2"><label>Points along<input id="px" type="number" min="1" max="15" step="1" value="4"></label><label>Points across<input id="pz" type="number" min="1" max="10" step="1" value="4"></label></div>
+<!-- storage area -->
+<div id="pStore">
+<div class="card"><h3>Space</h3>
+<div class="r3"><label>Length (m)<input id="L" type="number" min="3" max="120" step="0.5" value="24"></label><label>Width (m)<input id="W" type="number" min="3" max="80" step="0.5" value="14"></label><label>Height (m)<input id="H" type="number" min="2.5" max="20" step="0.5" value="7"></label></div>
+<label>Kind<select id="kind"><option value="store">Storage area (warehouse)</option><option value="cold">Cold room</option></select></label>
+</div>
+<div class="card"><h3>Top view – drag to move, squares to stretch</h3>
+<div class="row" style="margin-bottom:6px"><select id="tool" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px">
+<option value="rack">Rack row</option><option value="shelf">Shelving row</option><option value="col">Column</option><option value="office">Office</option><option value="pallet">Pallets on floor</option>
+<option value="door1">Door – single</option><option value="door2">Door – double</option><option value="roll">Door – roller shutter</option><option value="cold">Door – cold room (sliding)</option>
+<option value="win">Window</option><option value="split">AC – wall split</option><option value="cass">AC – ceiling cassette</option><option value="evap">AC – unit cooler</option></select><button class="btn p" id="add">+ Add</button></div>
+<svg id="plan" viewBox="0 0 360 220" role="img" aria-label="Top view"></svg>
+<div id="props" class="small">Click an element to select it</div>
+</div>
+<div class="card"><h3>Loggers</h3>
+<div class="r2"><label>Points along<input id="px" type="number" min="1" max="20" step="1" value="4"></label><label>Points across<input id="pz" type="number" min="1" max="12" step="1" value="3"></label></div>
 <label>Levels<select id="pl"><option value="3">3 · low / mid / high</option><option value="2">2 · low / high</option><option value="1">1</option></select></label>
-<label class="chk"><input id="lg" type="checkbox" checked> Show loggers</label>
+<label class="chk"><input id="lg" type="checkbox" checked> Show loggers with numbers</label>
 <div id="cnt"></div>
-<div style="margin-top:10px"><button class="snap" id="snap">⬇ Picture for the report (PNG)</button></div>
+</div>
+</div>
+<!-- equipment -->
+<div id="pEq" class="hide">
+<div class="card"><h3>Equipment</h3>
+<label>Shape<select id="ety"></select></label>
+<label id="o1w"><span>Option</span><select id="o1"></select></label>
+<label id="o2w"><span>Option</span><select id="o2"></select></label>
+<label>Shelves per compartment <span id="sho">4</span><input id="sh" type="range" min="1" max="7" step="1" value="4" style="width:100%"></label>
+<label class="chk"><input id="op" type="checkbox" checked> Door open</label>
+<label class="chk"><input id="elg" type="checkbox" checked> Show loggers</label>
+<label>Loggers / sensors per compartment<input id="en" type="number" min="1" max="40" step="1" value="9"></label>
+<div id="ecap" class="small"></div>
+</div>
+</div>
+<div class="card"><h3>Study</h3>
+<div class="r2"><label>Duration (h)<input id="dur" type="number" min="1" max="720" step="1" value="72"></label><label>Logging interval (min)<input id="ivl" type="number" min="1" max="60" step="1" value="10"></label></div>
+<div class="r3"><label>Min (°C)<input id="tlo" type="number" step="0.5" value="15"></label><label>Max (°C)<input id="thi" type="number" step="0.5" value="25"></label><label>RH max (%)<input id="rhx" type="number" step="1" value="65"></label></div>
+<label>Condition<select id="cond"><option value="empty">Empty</option><option value="full">Full (loaded)</option></select></label>
+<label class="chk"><input id="tdo" type="checkbox"> Door-opening test</label>
+<div class="r2" id="tdoW"><label>Starts at (h)<input id="dot" type="number" min="0" step="0.5" value="24"></label><label>Door open (min)<input id="dod" type="number" min="1" step="1" value="5"></label></div>
+<label class="chk"><input id="tpf" type="checkbox"> Power-failure test</label>
+<div class="r2" id="tpfW"><label>Starts at (h)<input id="pft" type="number" min="0" step="0.5" value="48"></label><label>Power off (min)<input id="pfd" type="number" min="1" step="1" value="60"></label></div>
+<div id="stw" class="small"></div>
+<div class="row" style="margin-top:6px"><button class="btn hide" id="sim">🎓 Simulate readings</button><button class="btn hide" id="simClr">Clear</button></div>
+</div>
+<div class="card hide" id="resC"><h3>Results</h3><canvas id="gr" width="600" height="300" style="width:100%;border:1px solid var(--line);border-radius:8px"></canvas><div id="resT" class="small" style="margin-top:6px"></div></div>
+<div class="card"><h3>Picture &amp; video</h3>
+<div class="row"><button class="btn" id="snap">⬇ Picture (PNG)</button><button class="btn" id="pv">▶ Preview</button><button class="btn p" id="rec">● Video</button></div>
+<label style="margin-top:8px">Video length<select id="vlen"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+<div id="vmsg" class="small"></div>
 </div>
 </aside>
-<section><div id="view"><div id="hint">Drag to rotate · wheel / pinch to zoom · right-drag to move</div></div></section>
+<section><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div></div></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-/* Thermal Mapping – storage area 3D layout (approved look, Bishoy 21 Dec 2026): blue uprights with bracing, coloured beams, wooden pallets and cartons, building columns, AC units, door, loggers */
-var $ = function (i) { return document.getElementById(i); }, view = $('view');
+/* Thermal Mapping (Bishoy, 21 Dec 2026): categories, storage-area plan editor (drag / stretch / rotate / exact values), equipment shapes, 3D with the approved rack look, picture and video (orbit + walk through the aisles). Saved on this computer as you work. */
+var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg', view = $('view');
 var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.appendChild(R.domElement);
-var S = new THREE.Scene(); S.background = new THREE.Color('#dfe3e8');
-var C = new THREE.PerspectiveCamera(40, 1, 0.1, 1000), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.maxPolarAngle = Math.PI / 2.05;
-S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.75)); var D = new THREE.DirectionalLight(0xffffff, 0.8); D.castShadow = true; D.shadow.mapSize.set(2048, 2048); S.add(D);
-var G = new THREE.Group(); S.add(G); var MC = {};
-function M(c) { return MC[c] || (MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.15 })); }
-function bx(w, h, d, c, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; }
-function brace(x, z0, z1, y0, y1, c) { var dz = z1 - z0, dy = y1 - y0, l = Math.hypot(dz, dy), m = bx(0.04, l, 0.04, c, x, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = Math.atan2(dz, dy); }
-function num(id, a, b) { var v = +$(id).value; return isNaN(v) ? a : Math.max(a, Math.min(b, v)); }
-function rack(x0, z0, bays, lev, h, up, beam, pal) { var bw = 2.7, dep = 1.1, i, k, p;
-  for (i = 0; i <= bays; i++) { var x = x0 + i * bw; [z0, z0 + dep].forEach(function (z) { bx(0.09, h, 0.09, up, x, h / 2, z); }); var nb = Math.max(2, Math.round(h / 1.15)); for (k = 0; k < nb; k++) brace(x, k % 2 ? z0 : z0 + dep, k % 2 ? z0 + dep : z0, 0.2 + k * (h - 0.3) / nb, 0.2 + (k + 1) * (h - 0.3) / nb, up); bx(0.06, 0.06, dep, up, x, 0.15, z0 + dep / 2); }
-  for (k = 1; k <= lev; k++) { var y = k * h / (lev + 0.4); [z0, z0 + dep].forEach(function (z) { bx(bays * bw, 0.14, 0.07, beam, x0 + bays * bw / 2, y, z); });
-    if (pal) for (i = 0; i < bays; i++) for (p = 0; p < 2; p++) { var cx = x0 + i * bw + 0.72 + p * 1.26; if ((i * 3 + k + p) % 5 === 0) continue; bx(1.0, 0.14, 1.0, '#b98a52', cx, y + 0.14, z0 + dep / 2); var bh = 0.5 + ((i + k + p) % 3) * 0.18; bx(0.94, bh, 0.94, (i + p + k) % 2 ? '#c9a06b' : '#d8b583', cx, y + 0.21 + bh / 2, z0 + dep / 2); } }
-  if (pal) for (i = 0; i < bays; i++) for (p = 0; p < 2; p++) { var gx = x0 + i * bw + 0.72 + p * 1.26; bx(1.0, 0.14, 1.0, '#b98a52', gx, 0.07, z0 + dep / 2); bx(0.94, 0.8, 0.94, '#c9a06b', gx, 0.55, z0 + dep / 2); } }
-var first = true;
-function build() {
-  while (G.children.length) { var o = G.children.pop(); if (o.geometry) o.geometry.dispose(); }
-  var L = num('L', 4, 120), W = num('W', 4, 80), H = num('H', 2.5, 20), rows = num('rows', 0, 20), bays = num('by', 1, 30), lev = num('lv', 1, 8), rh = Math.min(num('rh', 1.5, 18), H - 0.4), up = $('uc').value, beam = $('bc').value, pal = $('pal').checked;
-  var fl = new THREE.Mesh(new THREE.PlaneGeometry(L, W), M('#b9bcc0')); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; G.add(fl);
-  bx(0.12, H, W, '#eef0f2', -L / 2, H / 2, 0); bx(0.12, H, W, '#eef0f2', L / 2, H / 2, 0); bx(L, H, 0.12, '#eef0f2', 0, H / 2, -W / 2);
-  var bays2 = Math.max(1, Math.min(bays, Math.floor((L - 2) / 2.7))), len = bays2 * 2.7, x0 = -len / 2;
-  /* rows in back-to-back pairs with an aisle (about 3 m) between the pairs */
-  var zs = [], pairs = Math.ceil(rows / 2), span = pairs * 2.2 + Math.max(0, pairs - 1) * 3.2, z = -span / 2, r;
-  for (r = 0; r < rows; r++) { zs.push(z); z += (r % 2 === 0) ? 1.1 : 1.1 + 3.2; }
-  zs.forEach(function (zz) { if (zz > -W / 2 && zz + 1.1 < W / 2) rack(x0, zz, bays2, lev, rh, up, beam, pal); });
-  var cols = num('cols', 0, 12); for (r = 0; r < cols; r++) bx(0.6, H, 0.6, '#cfd2d6', -L / 2 + L * (r + 1) / (cols + 1), H / 2, (zs.length > 2 ? (zs[1] + 1.1 + zs[2]) / 2 : W / 4));
-  var acs = num('acs', 0, 8); for (r = 0; r < acs; r++) { var ax = -L / 2 + L * (r + 1) / (acs + 1); bx(2.4, 0.9, 0.8, '#e6eaee', ax, H - 0.8, -W / 2 + 0.6); bx(2.2, 0.05, 0.5, '#7d8590', ax, H - 1.25, -W / 2 + 0.8); }
-  var dw = $('dw').value, dr = dw === 's' ? bx(4, Math.min(3.2, H - 0.3), 0.12, '#d8692e', 0, Math.min(3.2, H - 0.3) / 2, W / 2 - 0.05) : dw === 'n' ? bx(4, Math.min(3.2, H - 0.3), 0.14, '#d8692e', 0, Math.min(3.2, H - 0.3) / 2, -W / 2 + 0.1) : bx(0.14, Math.min(3.2, H - 0.3), 4, '#d8692e', (dw === 'e' ? 1 : -1) * (L / 2 - 0.1), Math.min(3.2, H - 0.3) / 2, 0); dr.castShadow = false;
-  var px = num('px', 1, 15), pz = num('pz', 1, 10), pl = +$('pl').value, n = 0;
-  if ($('lg').checked) { var gm = new THREE.MeshStandardMaterial({ color: '#534AB7', emissive: '#3C3489', emissiveIntensity: 0.4 }), ys = pl === 3 ? [0.3, Math.min(H / 2, rh / 2 + 0.3), H - 0.6] : pl === 2 ? [0.3, H - 0.6] : [1.5];
-    for (var i = 0; i < px; i++) for (var j = 0; j < pz; j++) ys.forEach(function (y) { var s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), gm); s.position.set(px === 1 ? 0 : -L / 2 + 1 + i * (L - 2) / (px - 1), y, pz === 1 ? 0 : -W / 2 + 0.8 + j * (W - 1.6) / (pz - 1)); G.add(s); n++; }); }
-  $('cnt').textContent = 'Area ' + (L * W).toFixed(0) + ' m² · volume ' + (L * W * H).toFixed(0) + ' m³ · ' + n + ' loggers';
-  D.position.set(L * 0.5, H * 3.5, W * 0.6); var e = Math.max(L, W) * 0.75; Object.assign(D.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); D.shadow.camera.updateProjectionMatrix();
-  if (first) { C.position.set(L * 0.85, H * 2.4, W * 1.3); O.target.set(0, H * 0.35, 0); first = false; }
-}
-['L', 'W', 'H', 'dw', 'rows', 'by', 'lv', 'rh', 'uc', 'bc', 'pal', 'cols', 'acs', 'px', 'pz', 'pl', 'lg'].forEach(function (i) { $(i).addEventListener('input', build); });
-$('snap').onclick = function () { R.render(S, C); var a = document.createElement('a'); a.download = 'Thermal mapping – storage area 3D.png'; a.href = R.domElement.toDataURL('image/png'); a.click(); };
-function size() { var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); }
-new ResizeObserver(size).observe(view); size(); build();
-(function a() { requestAnimationFrame(a); O.update(); R.render(S, C); })();
+var Sc = new THREE.Scene(); Sc.background = new THREE.Color('#dfe3e8');
+var C = new THREE.PerspectiveCamera(45, 1, 0.05, 500), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.maxPolarAngle = Math.PI / 2.03;
+Sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.78)); var DL = new THREE.DirectionalLight(0xffffff, 0.75); DL.castShadow = true; DL.shadow.mapSize.set(2048, 2048); Sc.add(DL);
+var G = new THREE.Group(); Sc.add(G); var MC = {};
+function M(c) { return MC[c] || (MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.15 })); }
+var GLASS = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.3, roughness: 0.05 });
+var LOGM = new THREE.MeshStandardMaterial({ color: '#534AB7', emissive: '#3C3489', emissiveIntensity: 0.45 });
+function B(w, h, d, c, x, y, z, g) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? M(c) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (g || G).add(m); return m; }
+function clear() { while (G.children.length) { var o = G.children.pop(); if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); } }
+var TEX = {};
+function label(txt, x, y, z, sc) { var c = document.createElement('canvas'); c.width = 128; c.height = 64; var g = c.getContext('2d'); g.fillStyle = '#534AB7'; if (g.roundRect) { g.beginPath(); g.roundRect(4, 10, 120, 44, 12); g.fill(); } else g.fillRect(4, 10, 120, 44); g.fillStyle = '#fff'; g.font = 'bold 28px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText(txt, 64, 42);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); sp.scale.set(0.8 * (sc || 1), 0.4 * (sc || 1), 1); sp.position.set(x, y + 0.42 * (sc || 1), z); sp.renderOrder = 5; G.add(sp); }
+function tcol(t) { var lo = +ST.st.tlo, hi = +ST.st.thi, s = Math.max(0, Math.min(1, (t - lo) / Math.max(0.1, hi - lo))), a = [55, 138, 221], b = [99, 153, 34], c = [226, 75, 74], m = s < 0.5 ? a.map(function (v, i) { return v + (b[i] - v) * s * 2; }) : b.map(function (v, i) { return v + (c[i] - v) * (s - 0.5) * 2; }); return 'rgb(' + m.map(Math.round).join(',') + ')'; }
+function bigLabel(txt, x, y, z, bg, sc) { var c = document.createElement('canvas'); c.width = 512; c.height = 96; var g = c.getContext('2d'); g.fillStyle = bg; if (g.roundRect) { g.beginPath(); g.roundRect(4, 8, 504, 80, 18); g.fill(); } else g.fillRect(4, 8, 504, 80); g.fillStyle = '#fff'; g.font = 'bold 40px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText(txt, 256, 62); var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); sp.scale.set(3.2 * (sc || 1), 0.6 * (sc || 1), 1); sp.position.set(x, y, z); sp.renderOrder = 6; G.add(sp); }
+function logger(n, x, y, z, sc) { var R0 = SIM && SIM.res[n - 1] && SIM.res[n - 1].n === n ? SIM.res[n - 1] : null, mt = R0 ? new THREE.MeshStandardMaterial({ color: tcol(R0.mean), emissive: tcol(R0.mean), emissiveIntensity: 0.25 }) : LOGM, s = new THREE.Mesh(new THREE.SphereGeometry(0.15 * (sc || 1) * (R0 && (R0.hot || R0.cold) ? 1.8 : 1), 16, 12), mt);
+  if (R0 && (R0.hot || R0.cold)) { var ring = new THREE.Mesh(new THREE.TorusGeometry(0.42 * (sc || 1), 0.05 * (sc || 1), 8, 32), new THREE.MeshBasicMaterial({ color: R0.hot ? '#E24B4A' : '#378ADD' })); ring.position.set(x, y, z); ring.rotation.x = Math.PI / 2; G.add(ring); bigLabel((R0.hot ? 'HOT SPOT ' : 'COLD SPOT ') + 'DL-' + String(n).padStart(2, '0') + ' · ' + (R0.hot ? R0.max : R0.min).toFixed(1) + ' °C', x, y + 0.9 * (sc || 1), z, R0.hot ? '#A32D2D' : '#0C447C', sc); } s.position.set(x, y, z); G.add(s); label('DL-' + String(n).padStart(2, '0'), x, y, z, sc); }
+/* ---------- state ---------- */
+var ST = (function () { try { return JSON.parse(localStorage.getItem('tmStudy') || 'null'); } catch (e) { return null; } })() || { cat: 'store', L: 24, W: 14, H: 7, kind: 'store', px: 4, pz: 3, pl: 3, lg: true,
+  E: [{ t: 'rack', x: 2, y: 2.2, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 3.3, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 7.8, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 8.9, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'col', x: 12, y: 5.6, w: 0.6, d: 0.6, r: 0 }, { t: 'door2', wall: 's', p: 12, w: 3, h: 3 }, { t: 'evap', wall: 'n', p: 18, w: 1.8, h: 0.6 }],
+  eq: { ty: 'fridge', o1: 0, o2: 0, sh: 4, op: true, lg: true, n: 9 } };
+ST.st = ST.st || { dur: 72, ivl: 10, tlo: 15, thi: 25, rhx: 65, cond: 'empty', tdo: false, dot: 24, dod: 5, tpf: false, pft: 48, pfd: 60 }; if (!ST.eq.n) ST.eq.n = 9;
+var PERM = (function () { try { return JSON.parse(localStorage.getItem('akhc.tmPerm') || '{}'); } catch (e) { return {}; } })(), SIM = null;
+function save() { try { localStorage.setItem('tmStudy', JSON.stringify(ST)); } catch (e) {} }
+var WALL = ['door1', 'door2', 'roll', 'cold', 'win', 'split', 'evap'];
+var DEF = { rack: [8, 1.1, 6], shelf: [6, 0.6, 2.2], col: [0.5, 0.5, 0], office: [3, 2.5, 2.6], pallet: [2.4, 1.2, 1.2], door1: [1.1, 0, 2.2], door2: [2, 0, 2.4], roll: [3, 0, 3.5], cold: [1.6, 0, 2.4], win: [1.4, 0, 1], split: [1, 0, 0.32], cass: [0.6, 0.6, 0], evap: [1.8, 0, 0.6] };
+var NAME = { rack: 'Rack row', shelf: 'Shelving row', col: 'Column', office: 'Office', pallet: 'Pallets', door1: 'Door – single', door2: 'Door – double', roll: 'Roller shutter', cold: 'Cold room door', win: 'Window', split: 'AC – wall split', cass: 'AC – ceiling cassette', evap: 'AC – unit cooler' };
+var PCOL = { rack: '#BA7517', shelf: '#878787', col: '#5E5E5E', office: '#7F77DD', pallet: '#c9a06b', door1: '#D85A30', door2: '#D85A30', roll: '#D85A30', cold: '#D85A30', win: '#378ADD', split: '#1D9E75', cass: '#1D9E75', evap: '#1D9E75' };
+var sel = -1, drag = null, S0 = 1, OX = 12, OY = 12;
+function r1(v) { return Math.round(v * 10) / 10; }
+function dims() { return { L: Math.max(3, +ST.L || 24), W: Math.max(3, +ST.W || 14), H: Math.max(2.5, +ST.H || 7) }; }
+function wxy(e, L, W) { return e.wall === 's' ? { x: e.p, y: W, hz: 1 } : e.wall === 'n' ? { x: e.p, y: 0, hz: 1 } : e.wall === 'w' ? { x: 0, y: e.p, hz: 0 } : { x: L, y: e.p, hz: 0 }; }
+function el(n, a, par) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (par || $('plan')).appendChild(e); return e; }
+function drawPlan() { var d = dims(), L = d.L, W = d.W, plan = $('plan'); S0 = Math.min(336 / L, 196 / W); var s = S0; plan.innerHTML = '';
+  el('rect', { x: OX, y: OY, width: L * s, height: W * s, fill: ST.kind === 'cold' ? '#f2f8fd' : '#fff', stroke: '#5E5E5E', 'stroke-width': 3 });
+  for (var i = 1; i < L; i++) el('line', { x1: OX + i * s, y1: OY, x2: OX + i * s, y2: OY + W * s, stroke: '#e2e5e9', 'stroke-width': 0.5 }); for (var j = 1; j < W; j++) el('line', { x1: OX, y1: OY + j * s, x2: OX + L * s, y2: OY + j * s, stroke: '#e2e5e9', 'stroke-width': 0.5 });
+  ST.E.forEach(function (e, i) { var g = el('g', { 'data-i': i, style: 'cursor:move' }), bx, by, bw, bh;
+    if (WALL.indexOf(e.t) >= 0) { var q = wxy(e, L, W); bw = q.hz ? e.w * s : 7; bh = q.hz ? 7 : e.w * s; bx = OX + q.x * s - (q.hz ? bw / 2 : 3.5); by = OY + q.y * s - (q.hz ? 3.5 : bh / 2); }
+    else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; bx = OX + e.x * s; by = OY + e.y * s; bw = w * s; bh = dd * s; }
+    el('rect', { x: bx, y: by, width: bw, height: bh, fill: e.t === 'office' ? 'none' : PCOL[e.t], 'fill-opacity': /rack|shelf|pallet/.test(e.t) ? 0.55 : 1, stroke: i === sel ? '#185FA5' : PCOL[e.t], 'stroke-width': i === sel ? 2.5 : 1.5 }, g);
+    if (i === sel) { var hs = []; if (WALL.indexOf(e.t) >= 0) { var q2 = wxy(e, L, W); hs.push(q2.hz ? { x: bx + bw, y: by + bh / 2, k: 'w' } : { x: bx + bw / 2, y: by + bh, k: 'w' }); } else { hs.push({ x: bx + bw, y: by + bh / 2, k: e.r ? 'd' : 'w' }); hs.push({ x: bx + bw / 2, y: by + bh, k: e.r ? 'w' : 'd' }); }
+      hs.forEach(function (h) { el('rect', { x: h.x - 5, y: h.y - 5, width: 10, height: 10, fill: '#fff', stroke: '#185FA5', 'stroke-width': 1.5, 'data-h': h.k, style: 'cursor:nwse-resize' }, g); }); } }); }
+function pt(ev) { var b = $('plan').getBoundingClientRect(); return { x: ((ev.clientX - b.left) * 360 / b.width - OX) / S0, y: ((ev.clientY - b.top) * 220 / b.height - OY) / S0 }; }
+$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'); if (!g) { sel = -1; upd(); return; } var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: pt(ev), e0: JSON.parse(JSON.stringify(ST.E[i])) }; $('plan').setPointerCapture(ev.pointerId); upd(true); });
+$('plan').addEventListener('pointermove', function (ev) { if (!drag) return; var d = dims(), L = d.L, W = d.W, p = pt(ev), e = ST.E[drag.i], o = drag.e0, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  if (WALL.indexOf(e.t) >= 0) { var hz = e.wall === 's' || e.wall === 'n', along = hz ? dx : dy, mx = hz ? L : W; if (drag.h) e.w = Math.max(0.5, r1(o.w + along * 2)); else e.p = Math.min(mx - e.w / 2, Math.max(e.w / 2, r1(o.p + along))); }
+  else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
+  else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; e.x = Math.min(L - w, Math.max(0, r1(o.x + dx))); e.y = Math.min(W - dd, Math.max(0, r1(o.y + dy))); }
+  upd(true); });
+$('plan').addEventListener('pointerup', function () { if (drag) { drag = null; upd(); } });
+function props() { var P = $('props'); if (sel < 0 || !ST.E[sel]) { P.textContent = 'Click an element to select it'; return; } var e = ST.E[sel], wl = WALL.indexOf(e.t) >= 0;
+  var f = function (k, lab, v) { return '<label style="display:inline-block;width:92px;margin:0 6px 6px 0">' + lab + '<input data-k="' + k + '" type="number" step="0.1" value="' + v + '"></label>'; };
+  P.innerHTML = '<b style="color:var(--ink)">' + NAME[e.t] + '</b><div>' + (wl ? f('p', 'Along wall (m)', e.p) + f('w', 'Width (m)', e.w) + (/door|roll|cold|win/.test(e.t) ? f('h', 'Height (m)', e.h) : '') : f('x', 'From left wall', e.x) + f('y', 'From back wall', e.y) + f('w', 'Length (m)', e.w) + f('d', 'Depth (m)', e.d) + (e.t !== 'col' && e.t !== 'cass' ? f('h', 'Height (m)', e.h) : '')) + '</div><div class="row">' +
+    (wl ? '<select id="wsel"><option value="n">Back wall</option><option value="s">Front wall</option><option value="w">Left wall</option><option value="e">Right wall</option></select>' : '<button class="btn" id="rot">⟳ Rotate 90°</button>') + '<button class="btn" id="dup">Duplicate</button><button class="btn d" id="del">Delete</button></div>';
+  P.querySelectorAll('input[data-k]').forEach(function (inp) { inp.oninput = function () { var v = +inp.value; if (!isNaN(v)) { e[inp.dataset.k] = v; upd(true); } }; });
+  if (wl) { $('wsel').value = e.wall; $('wsel').onchange = function () { e.wall = $('wsel').value; upd(); }; } else $('rot').onclick = function () { e.r = e.r ? 0 : 1; upd(); };
+  $('dup').onclick = function () { var c = JSON.parse(JSON.stringify(e)); if (wl) c.p += e.w + 0.5; else if (e.r) c.x += e.d + 1; else c.y += e.d + 1.2; ST.E.push(c); sel = ST.E.length - 1; upd(); };
+  $('del').onclick = function () { ST.E.splice(sel, 1); sel = -1; SIM = null; graph(); upd(); }; }
+$('add').onclick = function () { var t = $('tool').value, D = DEF[t], d = dims(); ST.E.push(WALL.indexOf(t) >= 0 ? { t: t, wall: t === 'evap' || t === 'split' ? 'n' : 's', p: d.L / 2, w: D[0], h: D[2] } : { t: t, x: Math.max(0, d.L / 2 - D[0] / 2), y: Math.max(0, d.W / 2 - D[1] / 2), w: D[0], d: D[1], h: D[2], r: 0 }); sel = ST.E.length - 1; upd(); };
+/* ---------- 3D storage area ---------- */
+function rack3(cx, cz, len, dep, h, rot, shelf) { var n = Math.max(1, Math.round(len / (shelf ? 1 : 2.7))), bw = len / n, lv = Math.max(2, Math.round(h / (shelf ? 0.5 : 1.3))), up = shelf ? '#9aa1aa' : '#1f5fae', beam = shelf ? '#9aa1aa' : '#E8762C';
+  function P(a, y, o) { return rot ? [cx + o, y, cz + a] : [cx + a, y, cz + o]; }
+  function box(w, hh, d, c, a, y, o) { var p = P(a, y, o); return rot ? B(d, hh, w, c, p[0], p[1], p[2]) : B(w, hh, d, c, p[0], p[1], p[2]); }
+  for (var i = 0; i <= n; i++) { var a = -len / 2 + i * bw; [-dep / 2, dep / 2].forEach(function (o) { box(0.08, h, 0.08, up, a, h / 2, o); }); if (!shelf) { var nb = Math.max(2, Math.round(h / 1.15)); for (var k = 0; k < nb; k++) { var y0 = 0.2 + k * (h - 0.3) / nb, y1 = 0.2 + (k + 1) * (h - 0.3) / nb, l = Math.hypot(dep, y1 - y0), m = box(0.04, l, 0.04, up, a, (y0 + y1) / 2, 0); if (rot) m.rotation.z = (k % 2 ? 1 : -1) * Math.atan2(dep, y1 - y0); else m.rotation.x = (k % 2 ? 1 : -1) * Math.atan2(dep, y1 - y0); } } }
+  for (var kk = shelf ? 0 : 1; kk <= (shelf ? lv : lv - 1); kk++) { var y = shelf ? 0.12 + kk * (h - 0.2) / lv : kk * h / lv;
+    if (shelf) box(len, 0.03, dep, beam, 0, y, 0); else [-dep / 2, dep / 2].forEach(function (o) { box(len, 0.13, 0.07, beam, 0, y, o); });
+    for (var j = 0; j < n; j++) { var c = -len / 2 + (j + 0.5) * bw; if ((j + kk) % 5 === 3) continue; if (shelf) { if (kk < lv) box(bw * 0.6, 0.25, dep * 0.7, '#d8b583', c, y + 0.14, 0); } else for (var p = -1; p <= 1; p += 2) { box(bw * 0.36, 0.13, dep * 0.9, '#b98a52', c + p * bw * 0.23, y + 0.13, 0); var bh = 0.5 + ((j + kk + p) % 3 + 3) % 3 * 0.18; box(bw * 0.34, bh, dep * 0.85, (j + p + kk) % 2 ? '#c9a06b' : '#d8b583', c + p * bw * 0.23, y + 0.2 + bh / 2, 0); } } } }
+var LOGS = [];
+function buildStore() { var d = dims(), L = d.L, W = d.W, H = d.H, X = function (x) { return x - L / 2; }, Z = function (y) { return y - W / 2; }, cold = ST.kind === 'cold', wc = cold ? '#f4f8fb' : '#eef0f2';
+  B(L, 0.02, W, cold ? '#c9ced4' : '#b9bcc0', 0, -0.01, 0); B(0.12, H, W, wc, -L / 2, H / 2, 0); B(L, H, 0.12, wc, 0, H / 2, -W / 2); B(0.12, 0.6, W, wc, L / 2, 0.3, 0); B(L, 0.6, 0.12, wc, 0, 0.3, W / 2);
+  ST.E.forEach(function (e) { if (WALL.indexOf(e.t) >= 0) { var q = wxy(e, L, W), x = X(q.x), z = Z(q.y), hz = q.hz, sg = e.wall === 'n' ? 1 : e.wall === 's' ? -1 : e.wall === 'w' ? 1 : -1, w = e.w;
+      var bx = function (hh, y, c, th) { return hz ? B(w, hh, th || 0.14, c, x, y, z + (th ? sg * th / 2 : 0)) : B(th || 0.14, hh, w, c, x + (th ? sg * th / 2 : 0), y, z); };
+      if (e.t === 'win') bx(e.h, 1.6, GLASS); if (/door|roll|cold/.test(e.t)) { bx(e.h, e.h / 2, e.t === 'roll' ? '#9aa1aa' : e.t === 'cold' ? '#e6eaee' : '#d8692e'); if (e.t === 'roll') for (var k = 1; k < 14; k++) bx(0.02, k * e.h / 14, '#7d8590', 0.16); if (e.t === 'door2') hz ? B(0.03, e.h, 0.16, '#7d8590', x, e.h / 2, z) : B(0.16, e.h, 0.03, '#7d8590', x, e.h / 2, z); }
+      if (e.t === 'split') bx(0.32, H - 0.6, '#f4f5f6', 0.25);
+      if (e.t === 'evap') { bx(0.6, H - 0.55, '#e6eaee', 0.5); [-0.45, 0.45].forEach(function (o) { var f = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 24), M('#555b63')); f.rotation[hz ? 'x' : 'z'] = Math.PI / 2; f.position.set(hz ? x + o : x + sg * 0.51, H - 0.55, hz ? z + sg * 0.51 : z + o); G.add(f); }); }
+      return; }
+    var w2 = e.r ? e.d : e.w, d2 = e.r ? e.w : e.d, cx = X(e.x + w2 / 2), cz = Z(e.y + d2 / 2);
+    if (e.t === 'col') B(w2, H, d2, '#cfd2d6', cx, H / 2, cz); if (e.t === 'cass') { B(w2, 0.06, d2, '#f4f5f6', cx, H - 0.03, cz); B(w2 * 0.8, 0.01, 0.08, '#9aa1aa', cx, H - 0.07, cz); }
+    if (e.t === 'pallet') { B(w2, 0.14, d2, '#b98a52', cx, 0.07, cz); B(w2 * 0.95, Math.max(0.2, e.h - 0.14), d2 * 0.95, '#c9a06b', cx, 0.14 + (e.h - 0.14) / 2, cz); }
+    if (e.t === 'office') { var hh = e.h; B(w2, hh, 0.08, '#e2e0f7', cx, hh / 2, cz - d2 / 2); B(w2, hh, 0.08, '#e2e0f7', cx, hh / 2, cz + d2 / 2); B(0.08, hh, d2, '#e2e0f7', cx - w2 / 2, hh / 2, cz); B(0.08, hh, d2, '#e2e0f7', cx + w2 / 2, hh / 2, cz); B(1.2, 0.9, 0.1, GLASS, cx, 1.5, cz + d2 / 2 + 0.01); }
+    if (e.t === 'rack' || e.t === 'shelf') rack3(cx, cz, e.w, e.d, Math.min(e.h, H - 0.2), e.r, e.t === 'shelf'); });
+  /* loggers on a grid, clear of solid things, at low / mid / high */
+  LOGS = []; var px = Math.max(1, +ST.px || 1), pz = Math.max(1, +ST.pz || 1), pl = +ST.pl || 3, ys = pl === 3 ? [0.3, Math.min(H / 2, 2.5), H - 0.6] : pl === 2 ? [0.3, H - 0.6] : [1.5], n = 1;
+  for (var i = 0; i < px; i++) for (var j = 0; j < pz; j++) ys.forEach(function (y) { var lx = px === 1 ? L / 2 : 1 + i * (L - 2) / (px - 1), ly = pz === 1 ? W / 2 : 0.8 + j * (W - 1.6) / (pz - 1); LOGS.push({ n: n, x: X(lx), y: y, z: Z(ly) }); if (ST.lg) logger(n, X(lx), y, Z(ly)); n++; });
+  $('cnt').textContent = 'Area ' + (L * W).toFixed(0) + ' m² · volume ' + (L * W * H).toFixed(0) + ' m³ · ' + LOGS.length + ' loggers';
+  DL.position.set(L * 0.4, H * 3.5, W * 0.7); var ex = Math.max(L, W) * 0.8; Object.assign(DL.shadow.camera, { left: -ex, right: ex, top: ex, bottom: -ex }); DL.shadow.camera.updateProjectionMatrix(); }
+/* ---------- equipment shapes ---------- */
+var EQ = { fridge: { cat: 'fridge', name: 'Refrigerator', o: [['Doors', ['1 door', '2 doors']], ['Door type', ['Solid', 'Glass']]] }, ff: { cat: 'fridge', name: 'Refrigerator + freezer', o: [['Freezer', ['On top', 'At bottom']], ['Fridge door', ['Solid', 'Glass']]] },
+  disp: { cat: 'fridge', name: 'Display fridge', o: [['Doors', ['1 door', '2 doors', '3 doors']], ['Door type', ['Glass hinged', 'Glass sliding']]] }, frz: { cat: 'fridge', name: 'Freezer (upright)', o: [['Kind', ['-20 °C', 'Ultra low -80 °C']], ['Inner doors', ['None', 'Yes']]] },
+  inc: { cat: 'stab', name: 'Incubator', o: [['Tiers', ['1 (single)', '2 (stacked)']], ['Inner glass door', ['Yes', 'No']]] }, stab: { cat: 'stab', name: 'Stability chamber', o: [['Tiers', ['1 (single)', '2 (stacked)']], ['Doors', ['1 door + inner glass', '2 doors + inner glass', '1 door, no inner glass']]] },
+  oven: { cat: 'oven', name: 'Oven', o: [['Tiers', ['1 (single)', '2 (stacked)']], ['Inner glass door', ['No', 'Yes']]] }, depy: { cat: 'oven', name: 'Depyrogenation oven', o: [['Doors', ['1 door', '2 doors (pass-through)']], ['Trolley', ['Shelves', 'Trolley inside']]] } };
+function shell(w, h, d, y0, col, inner) { var t = 0.04; B(w, t, d, col, 0, y0 + t / 2, 0); B(w, t, d, col, 0, y0 + h - t / 2, 0); B(t, h, d, col, -w / 2 + t / 2, y0 + h / 2, 0); B(t, h, d, col, w / 2 - t / 2, y0 + h / 2, 0); B(w, h, t, col, 0, y0 + h / 2, -d / 2 + t / 2); B(w - 2 * t, h - 2 * t, 0.005, inner, 0, y0 + h / 2, -d / 2 + t + 0.003); }
+function shelves(w, h, d, y0, n, wire) { for (var i = 1; i <= n; i++) { var y = y0 + i * h / (n + 1); if (wire) { for (var k = 0; k < 9; k++) B(0.008, 0.008, d - 0.12, '#9aa1aa', -w / 2 + 0.08 + k * (w - 0.16) / 8, y, 0.02); B(w - 0.1, 0.012, 0.012, '#9aa1aa', 0, y, d / 2 - 0.08); } else B(w - 0.1, 0.02, d - 0.14, '#d9dde2', 0, y, 0.02); } }
+function door(w, h, d, y0, kind, open, col, left, xo) { var g = new THREE.Group(); g.position.set((xo || 0) + (left ? -w / 2 : w / 2), y0, d / 2); G.add(g); var sx = left ? w / 2 : -w / 2;
+  if (kind === 'glass') { B(w, 0.06, 0.05, col, sx, 0.03, 0.025, g); B(w, 0.06, 0.05, col, sx, h - 0.03, 0.025, g); B(0.06, h, 0.05, col, sx - w / 2 + 0.03, h / 2, 0.025, g); B(0.06, h, 0.05, col, sx + w / 2 - 0.03, h / 2, 0.025, g); B(w - 0.1, h - 0.1, 0.012, GLASS, sx, h / 2, 0.025, g); } else B(w, h, 0.06, col, sx, h / 2, 0.03, g);
+  B(0.03, Math.min(0.5, h * 0.4), 0.04, '#7d8590', left ? w - 0.08 : -w + 0.08, h / 2, 0.08, g); g.rotation.y = open ? (left ? -1.75 : 1.75) : 0; }
+function innerGlass(w, h, d, y0, open) { var g = new THREE.Group(); g.position.set(-w / 2 + 0.05, y0, d / 2 - 0.06); G.add(g); B(w - 0.1, h - 0.08, 0.01, GLASS, (w - 0.1) / 2, h / 2, 0, g); g.rotation.y = open ? -0.9 : 0; }
+function nineLoggers(w, h, d, y0, n0) { var want = Math.max(1, +ST.eq.n || 9), n = n0; if (want !== 9) { var pts = []; if (want >= 8) [-1, 1].forEach(function (c) { [-1, 1].forEach(function (b) { [-1, 1].forEach(function (a) { pts.push([a * (w / 2 - 0.12), y0 + h / 2 + c * (h / 2 - 0.1), b * (d / 2 - 0.14)]); }); }); }); var rest = want - pts.length; for (var i = 0; i < rest; i++) pts.push([0, y0 + 0.12 + (h - 0.24) * (rest === 1 ? 0.5 : i / (rest - 1)), 0]); pts.forEach(function (p) { LOGS.push({ n: n, x: p[0], y: p[1], z: p[2] }); if (ST.eq.lg) logger(n, p[0], p[1], p[2], 0.3); n++; }); return n; } [-1, 1].forEach(function (c) { [-1, 1].forEach(function (b) { [-1, 1].forEach(function (a) { LOGS.push({ n: n, x: a * (w / 2 - 0.12), y: y0 + h / 2 + c * (h / 2 - 0.1), z: b * (d / 2 - 0.14) }); if (ST.eq.lg) logger(n, a * (w / 2 - 0.12), y0 + h / 2 + c * (h / 2 - 0.1), b * (d / 2 - 0.14), 0.3); n++; }); }); }); LOGS.push({ n: n, x: 0, y: y0 + h / 2, z: 0 }); if (ST.eq.lg) logger(n, 0, y0 + h / 2, 0, 0.3); return n + 1; }
+function panel(w, y, d, c) { B(w, 0.18, d, c, 0, y + 0.09, 0); B(0.35, 0.08, 0.01, '#1d2b3a', w / 4, y + 0.09, d / 2 + 0.006); }
+function feet(w, d) { [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { B(0.05, 0.08, 0.05, '#555', a * (w / 2 - 0.08), 0.04, b * (d / 2 - 0.08)); }); }); }
+function buildEq() { var q = ST.eq, t = q.ty, a = +q.o1, b = +q.o2, n = +q.sh, op = q.op, cap = '', Hh = 2, nn = 1; LOGS = [];
+  B(8, 0.02, 8, '#c4c7cb', 0, -0.01, 0);
+  if (t === 'fridge') { var w = a ? 1.3 : 0.68, h = 1.85, d = 0.7; feet(w, d); shell(w, h, d, 0.08, '#f2f3f4', '#e9ecef'); shelves(w, h, d, 0.08, n, true); panel(w, h + 0.08, d, '#f2f3f4'); if (a) { door(w / 2, h, d, 0.08, b ? 'glass' : 'solid', op, '#f2f3f4', true, -w / 4); door(w / 2, h, d, 0.08, b ? 'glass' : 'solid', op, '#f2f3f4', false, w / 4); } else door(w, h, d, 0.08, b ? 'glass' : 'solid', op, '#f2f3f4', true); nineLoggers(w, h, d, 0.08, 1); cap = (a ? 2 : 1) + ' door(s) · ' + (b ? 'glass' : 'solid') + ' · ' + n + ' shelves'; Hh = 2.1; }
+  if (t === 'ff') { var w = 0.7, d = 0.7, hf = 0.55, hr = 1.25, top = a === 0, yF = top ? 0.08 + hr + 0.02 : 0.08, yR = top ? 0.08 : 0.08 + hf + 0.02; feet(w, d); shell(w, hr, d, yR, '#f2f3f4', '#e9ecef'); shell(w, hf, d, yF, '#f2f3f4', '#dde4ea'); shelves(w, hr, d, yR, Math.min(n, 4), true); shelves(w, hf, d, yF, 1, true); door(w, hr, d, yR, b ? 'glass' : 'solid', op, '#f2f3f4', true); door(w, hf, d, yF, 'solid', op, '#f2f3f4', true); nn = nineLoggers(w, hr, d, yR, 1); nineLoggers(w, hf, d, yF, nn); cap = 'freezer ' + (top ? 'on top' : 'at bottom') + ' · 2 compartments'; Hh = 2; }
+  if (t === 'frz') { var w = 0.75, h = 1.8, d = 0.8, col = a ? '#e8ebee' : '#f2f3f4'; feet(w, d); shell(w, h, d, 0.08, col, '#dde4ea'); for (var i = 1; i <= Math.min(n, 5); i++) B(w - 0.1, 0.02, d - 0.14, '#cfd5db', 0, 0.08 + i * h / (Math.min(n, 5) + 1), 0.02); if (b) for (var k = 0; k < Math.min(n, 5); k++) { var g = new THREE.Group(); g.position.set(-w / 2 + 0.05, 0.08 + k * h / Math.min(n, 5) + 0.02, d / 2 - 0.08); G.add(g); B(w - 0.1, h / Math.min(n, 5) - 0.04, 0.02, '#e6eaee', (w - 0.1) / 2, (h / Math.min(n, 5) - 0.04) / 2, 0, g); g.rotation.y = op ? -1.2 : 0; } door(w, h, d, 0.08, 'solid', op, col, true); if (a) panel(w, h + 0.08, d, col); nineLoggers(w, h, d, 0.08, 1); cap = (a ? 'Ultra low -80 °C' : '-20 °C') + (b ? ' · inner doors' : ''); Hh = 2.1; }
+  if (t === 'disp') { var nd = a + 1, w = 0.7 * nd, h = 1.95, d = 0.7; B(w, 0.12, d, '#2b2f35', 0, 0.06, 0); shell(w, h, d, 0.12, '#2b2f35', '#e9ecef'); shelves(w, h, d, 0.12, n, false); B(w, 0.22, d, '#2b2f35', 0, h + 0.23, 0); for (var i = 0; i < nd; i++) { if (b === 1) B(0.7, h, 0.01, GLASS, -w / 2 + 0.35 + i * 0.7 + (op && i === 0 ? 0.3 : 0), 0.12 + h / 2, d / 2 + (i % 2 ? 0.02 : 0.05)); else door(0.7, h, d, 0.12, 'glass', op && i === 0, '#2b2f35', i % 2 === 0, -w / 2 + 0.35 + i * 0.7); } nineLoggers(w, h, d, 0.12, 1); cap = nd + ' glass door(s) ' + (b ? 'sliding' : 'hinged') + ' · ' + n + ' shelves'; Hh = 2.3; }
+  if (t === 'oven' || t === 'inc' || t === 'stab' || t === 'depy') { var two = (t === 'depy' ? false : a === 1), col = t === 'oven' || t === 'depy' ? '#c9ccd1' : t === 'inc' ? '#f2f3f4' : '#e8ebee', w = t === 'stab' ? (b === 1 ? 1.3 : 0.75) : t === 'depy' ? 1.2 : 0.75, h = t === 'stab' ? (two ? 0.85 : 1.6) : t === 'depy' ? 1.7 : 0.7, d = t === 'depy' ? 1.1 : 0.72,
+      ig = t === 'oven' ? b === 1 : t === 'inc' ? b === 0 : t === 'stab' ? b !== 2 : false, nT = two ? 2 : 1, base = t === 'stab' || t === 'depy' ? 0.08 : 0.75;
+    if (base > 0.5) B(w + 0.1, base - 0.02, d + 0.05, '#9aa1aa', 0, (base - 0.02) / 2, 0); else feet(w, d);
+    for (var k2 = 0; k2 < nT; k2++) { var y0 = base + k2 * (h + 0.22); shell(w, h, d, y0, col, '#dfe3e7'); if (t === 'depy' && b === 1) { B(w * 0.8, h * 0.85, d * 0.7, '#b0b6bd', 0, y0 + h * 0.45, 0); } else shelves(w, h, d, y0, Math.min(n, t === 'stab' || t === 'depy' ? 6 : 3), true); panel(w, y0 + h, d, col); if (ig) innerGlass(w, h, d, y0, op);
+      if ((t === 'stab' && b === 1)) { door(w / 2, h, d, y0, 'solid', op, col, true, -w / 4); door(w / 2, h, d, y0, 'solid', op, col, false, w / 4); } else door(w, h, d, y0, 'solid', op, col, true); nn = nineLoggers(w, h, d, y0, nn); }
+    cap = nT + ' tier(s)' + (ig ? ' · inner glass door' : '') + (t === 'depy' && a ? ' · pass-through' : ''); Hh = base + nT * (h + 0.22); }
+  $('ecap').textContent = EQ[t].name + ' · ' + cap + ' · ' + LOGS.length + ' loggers';
+  DL.position.set(4, 7, 5); Object.assign(DL.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); DL.shadow.camera.updateProjectionMatrix(); return Hh; }
+/* ---------- build / UI ---------- */
+var camSet = '';
+function build() { clear(); var key; if (ST.cat === 'store') { buildStore(); var d = dims(); key = 's' + d.L + 'x' + d.W + 'x' + d.H; if (camSet !== key) { C.position.set(d.L * 0.8, Math.max(d.L, d.W) * 0.75 + d.H, d.W * 1.5); O.target.set(0, d.H * 0.3, 0); camSet = key; } }
+  else { var Hh = buildEq(); key = 'e' + ST.eq.ty; if (camSet !== key) { C.position.set(2.6, Hh * 0.95, 3.4); O.target.set(0, Hh * 0.45, 0); camSet = key; } } save(); }
+var tm = null; function upd(fast) { if (SIM && !drag && SIM.cnt !== undefined) {}  if (ST.cat === 'store') { drawPlan(); if (!fast || !drag) props(); } clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
+function setCat(c) { ST.cat = c; document.querySelectorAll('#cats button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); }); $('pStore').classList.toggle('hide', c !== 'store'); $('pEq').classList.toggle('hide', c === 'store');
+  $('sub').textContent = c === 'store' ? 'Storage area · 3D layout' : c === 'fridge' ? 'Refrigerators & freezers' : c === 'stab' ? 'Stability chambers & incubators' : 'Ovens (high temperature)';
+  if (c !== 'store') { var ks = Object.keys(EQ).filter(function (k) { return EQ[k].cat === c; }); $('ety').innerHTML = ks.map(function (k) { return '<option value="' + k + '">' + EQ[k].name + '</option>'; }).join(''); if (ks.indexOf(ST.eq.ty) < 0) { ST.eq.ty = ks[0]; ST.eq.o1 = 0; ST.eq.o2 = 0; } $('ety').value = ST.eq.ty; eqOpts(); }
+  camSet = ''; upd(); }
+function eqOpts() { var o = EQ[ST.eq.ty].o; ['o1', 'o2'].forEach(function (id, i) { $(id + 'w').firstChild.textContent = o[i][0]; $(id).innerHTML = o[i][1].map(function (v, k) { return '<option value="' + k + '">' + v + '</option>'; }).join(''); $(id).value = Math.min(+ST.eq[id] || 0, o[i][1].length - 1); }); $('sh').value = ST.eq.sh; $('sho').textContent = ST.eq.sh; $('op').checked = ST.eq.op; $('elg').checked = ST.eq.lg; $('en').value = ST.eq.n; }
+document.querySelectorAll('#cats button').forEach(function (b) { b.onclick = function () { setCat(b.dataset.c); }; });
+['L', 'W', 'H'].forEach(function (k) { $(k).value = ST[k]; $(k).addEventListener('input', function () { ST[k] = +$(k).value; upd(); }); });
+$('kind').value = ST.kind; $('kind').onchange = function () { ST.kind = $('kind').value; upd(); };
+['px', 'pz', 'pl'].forEach(function (k) { $(k).value = ST[k]; $(k).addEventListener('input', function () { ST[k] = +$(k).value; upd(); }); }); $('lg').checked = ST.lg; $('lg').onchange = function () { ST.lg = $('lg').checked; upd(); };
+$('ety').onchange = function () { ST.eq.ty = $('ety').value; ST.eq.o1 = 0; ST.eq.o2 = 0; eqOpts(); camSet = ''; upd(); };
+['o1', 'o2', 'sh'].forEach(function (k) { $(k).addEventListener('input', function () { ST.eq[k] = +$(k).value; $('sho').textContent = ST.eq.sh; upd(); }); });
+$('op').onchange = function () { ST.eq.op = $('op').checked; upd(); }; $('en').addEventListener('input', function () { ST.eq.n = +$('en').value; SIM = null; upd(); }); $('elg').onchange = function () { ST.eq.lg = $('elg').checked; upd(); };
+/* ---------- study & simulation ---------- */
+['dur', 'ivl', 'tlo', 'thi', 'rhx', 'dot', 'dod', 'pft', 'pfd'].forEach(function (k) { $(k).value = ST.st[k]; $(k).addEventListener('input', function () { ST.st[k] = +$(k).value; stCheck(); save(); }); });
+$('cond').value = ST.st.cond; $('cond').onchange = function () { ST.st.cond = $('cond').value; save(); };
+['tdo', 'tpf'].forEach(function (k) { $(k).checked = !!ST.st[k]; $(k).onchange = function () { ST.st[k] = $(k).checked; stCheck(); save(); }; });
+function stCheck() { var s = ST.st, w = []; $('tdoW').classList.toggle('hide', !s.tdo); $('tpfW').classList.toggle('hide', !s.tpf);
+  var pts = s.dur * 60 / s.ivl; if (s.ivl > 15) w.push('Interval over 15 min may miss short excursions – 5 to 15 min is usual for mapping.'); if (s.dur < 72 && ST.cat === 'store') w.push('Storage areas are usually mapped for at least 72 h (7 days is common, and covers weekdays and weekend).'); if (s.dur < 24 && ST.cat !== 'store') w.push('Equipment is usually mapped for at least 24 h at the set point after stabilisation.');
+  if (s.tlo >= s.thi) w.push('The minimum must be below the maximum.'); if (s.tdo && s.dot >= s.dur) w.push('The door test starts after the study ends.'); if (s.tpf && s.pft >= s.dur) w.push('The power-failure test starts after the study ends.'); if (s.tdo && s.tpf && Math.abs(s.dot - s.pft) * 60 < s.dod + 120) w.push('Keep the door and power tests apart, so each recovery can be read on its own.'); if (s.tdo && s.ivl > 2) w.push('For the door test log every 1–2 min around the test, or the peak and the recovery time are not seen.');
+  $('stw').innerHTML = '<div>' + Math.round(pts).toLocaleString() + ' readings per logger</div>' + w.map(function (x) { return '<div style="color:#A32D2D">⚠ ' + x + '</div>'; }).join(''); }
+if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
+function rnd(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; return ((h >>> 0) % 100000) / 100000; }
+function simulate() { var s = ST.st, Ls = LOGS.slice(), n = Math.min(4000, Math.round(s.dur * 60 / s.ivl) + 1), lo = +s.tlo, hi = +s.thi, mid = (lo + hi) / 2, span = hi - lo, d = ST.cat === 'store' ? dims() : { L: 1, W: 1, H: 2 };
+  var res = Ls.map(function (p) { var r0 = rnd('b' + p.n), hgt = ST.cat === 'store' ? p.y / d.H : (p.y - 0.3) / 1.8, door = ST.cat === 'store' ? Math.max(0, 1 - Math.hypot(p.x, p.z - d.W / 2) / (d.L * 0.6)) : (p.z > 0 ? 0.6 : 0.2);
+      var base = mid + span * (0.22 * hgt - 0.08 + 0.18 * door + (r0 - 0.5) * 0.18), amp = span * (ST.cat === 'store' ? 0.08 + 0.06 * hgt : 0.03), v = [], t, x;
+      for (var i = 0; i < n; i++) { t = i * s.ivl / 60; x = base + amp * Math.sin((t - 9) / 24 * 2 * Math.PI) + (rnd(p.n + '|' + i) - 0.5) * span * 0.03;
+        if (s.tdo) { var t0 = +s.dot, td = s.dod / 60; if (t >= t0) x += (t < t0 + td ? (t - t0) / td : Math.exp(-(t - t0 - td) / 0.35)) * span * (0.25 + 0.35 * door); }
+        if (s.tpf) { var p0 = +s.pft, pd = s.pfd / 60; if (t >= p0) x += (t < p0 + pd ? (t - p0) / pd : Math.exp(-(t - p0 - pd) / 0.8)) * span * 0.35; }
+        v.push(Math.round(x * 10) / 10); }
+      var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), me = v.reduce(function (a, b) { return a + b; }, 0) / v.length, mk = 10000 / -Math.log(v.reduce(function (a, b) { return a + Math.exp(-10000 / (b + 273.15)); }, 0) / v.length) - 273.15, out = v.filter(function (q) { return q < lo || q > hi; }).length * s.ivl;
+      return { n: p.n, v: v, min: mn, max: mx, mean: me, mkt: mk, out: out }; });
+  var hot = res.reduce(function (a, b) { return b.max > a.max ? b : a; }), cold = res.reduce(function (a, b) { return b.min < a.min ? b : a; }); hot.hot = true; cold.cold = true;
+  SIM = { res: res, hot: hot, cold: cold, n: n, cnt: res.length }; build(); graph(); }
+function graph() { if (!SIM) { $('resC').classList.add('hide'); return; } $('resC').classList.remove('hide'); var cv = $('gr'), g = cv.getContext('2d'), W = cv.width, H = cv.height, s = ST.st, all = SIM.res, lo = Math.min(+s.tlo - 1, Math.min.apply(null, all.map(function (r) { return r.min; }))), hi = Math.max(+s.thi + 1, Math.max.apply(null, all.map(function (r) { return r.max; }))), X = function (i) { return 40 + i / (SIM.n - 1) * (W - 50); }, Y = function (v) { return H - 24 - (v - lo) / (hi - lo) * (H - 34); };
+  g.clearRect(0, 0, W, H); g.font = '11px Segoe UI'; g.fillStyle = '#5b6573'; for (var k = Math.ceil(lo); k <= hi; k += Math.max(1, Math.round((hi - lo) / 6))) { g.fillText(k + '°', 6, Y(k) + 4); g.strokeStyle = '#eef0f3'; g.beginPath(); g.moveTo(40, Y(k)); g.lineTo(W - 10, Y(k)); g.stroke(); }
+  for (var hh = 0; hh <= s.dur; hh += Math.max(12, Math.round(s.dur / 6 / 12) * 12)) { var xi = X(hh * 60 / s.ivl); g.fillText(hh + ' h', xi - 8, H - 6); }
+  [[+s.tlo, '#378ADD'], [+s.thi, '#E24B4A']].forEach(function (L) { g.strokeStyle = L[1]; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(40, Y(L[0])); g.lineTo(W - 10, Y(L[0])); g.stroke(); g.setLineDash([]); });
+  var step = Math.max(1, Math.floor(SIM.n / 600)); all.forEach(function (r) { g.strokeStyle = r.hot ? '#E24B4A' : r.cold ? '#378ADD' : 'rgba(120,128,140,0.35)'; g.lineWidth = r.hot || r.cold ? 2 : 1; g.beginPath(); for (var i = 0; i < SIM.n; i += step) { i ? g.lineTo(X(i), Y(r.v[i])) : g.moveTo(X(i), Y(r.v[i])); } g.stroke(); }); g.lineWidth = 1;
+  var nOut = all.filter(function (r) { return r.out > 0; }).length;
+  $('resT').innerHTML = '<b style="color:#A32D2D">Hot spot DL-' + String(SIM.hot.n).padStart(2, '0') + ' · max ' + SIM.hot.max.toFixed(1) + ' °C</b> · <b style="color:#0C447C">Cold spot DL-' + String(SIM.cold.n).padStart(2, '0') + ' · min ' + SIM.cold.min.toFixed(1) + ' °C</b><br>' + all.length + ' loggers · ' + SIM.n.toLocaleString() + ' readings each · ' + (nOut ? nOut + ' logger(s) went outside ' + s.tlo + '–' + s.thi + ' °C (tests included)' : 'all within ' + s.tlo + '–' + s.thi + ' °C') + '<br><span style="color:#854F0B">Simulated readings – for checking the layout and the graphs only, never for a report.</span>'; }
+$('sim').onclick = function () { simulate(); };
+$('simClr').onclick = function () { SIM = null; graph(); build(); };
+stCheck();
+/* ---------- picture & video ---------- */
+$('snap').onclick = function () { R.render(Sc, C); var a = document.createElement('a'); a.download = 'Thermal mapping 3D.png'; a.href = R.domElement.toDataURL('image/png'); a.click(); };
+var PLAY = null;
+function aisles() { var d = dims(), L = d.L, W = d.W, rs = ST.E.filter(function (e) { return (e.t === 'rack' || e.t === 'shelf') && !e.r; }).map(function (e) { return [e.y, e.y + e.d]; }).sort(function (a, b) { return a[0] - b[0]; }), gaps = [], last = 0;
+  rs.forEach(function (r) { if (r[0] - last >= 1.4) gaps.push((last + r[0]) / 2); last = Math.max(last, r[1]); }); if (W - last >= 1.4) gaps.push((last + W) / 2); if (!gaps.length) gaps = [W / 2]; return gaps.map(function (y) { return y - W / 2; }); }
+function camAt(t, T) { var orb = ST.cat === 'store' ? T * 0.35 : T; if (ST.cat !== 'store' || t < orb) { var d = ST.cat === 'store' ? dims() : { L: 3, W: 3, H: 2 }, a = t / orb * Math.PI * 2 + 0.6, r = ST.cat === 'store' ? Math.max(d.L, d.W) * 1.05 : 3.4;
+    C.position.set(Math.cos(a) * r, ST.cat === 'store' ? d.H * 1.8 + 2 * Math.sin(a) : 1.6, Math.sin(a) * r * (ST.cat === 'store' ? 0.85 : 1)); C.lookAt(0, ST.cat === 'store' ? d.H * 0.25 : 1, 0); return; }
+  var D = dims(), L = D.L, ga = aisles(), u = (t - orb) / (T - orb), seg = u * ga.length, k = Math.min(ga.length - 1, Math.floor(seg)), v = seg - k, dir = k % 2 ? -1 : 1, x0 = -L / 2 + 1, x1 = L / 2 - 1, x = dir > 0 ? x0 + (x1 - x0) * v : x1 - (x1 - x0) * v;
+  C.position.set(x, 1.7, ga[k]); C.lookAt(x + dir * 5, 1.6, ga[k] + 0.6 * Math.sin(v * Math.PI * 2)); }
+function startPlay(rec) { var T = +$('vlen').value; O.enabled = false; PLAY = { t0: performance.now(), T: T, rec: rec }; $('vst').style.display = 'block'; }
+function endPlay() { if (PLAY && PLAY.rec) PLAY.rec.stop(); PLAY = null; O.enabled = true; $('vst').style.display = 'none'; camSet = ''; build(); }
+$('pv').onclick = function () { startPlay(null); };
+$('rec').onclick = function () { if (!R.domElement.captureStream || !window.MediaRecorder) { $('vmsg').textContent = 'This browser cannot record video – use Chrome or Edge on the laptop'; return; }
+  var w0 = view.clientWidth, h0 = view.clientHeight; R.setPixelRatio(1); R.setSize(1280, 720, false); C.aspect = 16 / 9; C.updateProjectionMatrix();
+  var st = R.domElement.captureStream(30), types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'], tp = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '', rec = new MediaRecorder(st, tp ? { mimeType: tp, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }), ch = [];
+  rec.ondataavailable = function (e) { if (e.data.size) ch.push(e.data); };
+  rec.onstop = function () { var b = new Blob(ch, { type: tp || 'video/webm' }), a = document.createElement('a'), ext = tp.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; a.download = 'Thermal mapping 3D.' + ext; a.href = URL.createObjectURL(b); a.click(); $('vmsg').textContent = 'Saved: Thermal mapping 3D.' + ext + ' · ' + (b.size / 1048576).toFixed(1) + ' MB'; R.setPixelRatio(Math.min(2, devicePixelRatio)); size(); };
+  rec.start(); startPlay(rec); $('vmsg').textContent = 'Recording… keep this tab open'; };
+function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(view); size();
+(function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } } else O.update(); R.render(Sc, C); })();
+setCat(ST.cat || 'store');
 </script>
 </body>
 </html>
