@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal Mapping · Storage area – Calibration Akhnaton</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--blue:#123a6b;--ink:#1c2430;--mut:#5b6573;--line:#d9dee5;--bg:#f3f5f8}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue);color:#fff}
+header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}
+header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
+header a{margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--blue)}
+label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 9px}
+label input[type=number],label select{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:7px;color:var(--ink)}
+#view{height:calc(100vh - 110px);min-height:460px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;position:relative;touch-action:none}
+#hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.8);padding:4px 8px;border-radius:6px}
+#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px;color:var(--ink)}
+button.snap{width:100%;padding:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small>Storage area · 3D layout</small></div><a href="./">‹ Back to the program</a></header>
+<main>
+<aside>
+<div class="card">
+<h3>Storage area</h3>
+<div class="row2"><label>Length (m)<input id="L" type="number" min="4" max="120" step="0.5" value="30"></label><label>Width (m)<input id="W" type="number" min="4" max="80" step="0.5" value="18"></label></div>
+<div class="row2"><label>Height (m)<input id="H" type="number" min="2.5" max="20" step="0.5" value="7"></label><label>Door wall<select id="dw"><option value="s">Front</option><option value="n">Back</option><option value="e">Right</option><option value="w">Left</option></select></label></div>
+<h3 style="margin-top:6px">Racks</h3>
+<div class="row2"><label>Rack rows<input id="rows" type="number" min="0" max="20" step="1" value="4"></label><label>Bays per row<input id="by" type="number" min="1" max="30" step="1" value="5"></label></div>
+<div class="row2"><label>Levels<input id="lv" type="number" min="1" max="8" step="1" value="4"></label><label>Rack height (m)<input id="rh" type="number" min="1.5" max="18" step="0.5" value="6"></label></div>
+<div class="row2"><label>Upright color<select id="uc"><option value="#1f5fae">Blue</option><option value="#4a4f57">Dark gray</option><option value="#c9ccd1">Galvanized</option></select></label><label>Beam color<select id="bc"><option value="#E8762C">Orange</option><option value="#F2C230">Yellow</option><option value="#4A8F2E">Green</option><option value="#1f5fae">Blue</option></select></label></div>
+<label class="chk"><input id="pal" type="checkbox" checked> Pallets and cartons on the racks</label>
+<h3 style="margin-top:10px">Building</h3>
+<div class="row2"><label>Columns<input id="cols" type="number" min="0" max="12" step="1" value="1"></label><label>AC units<input id="acs" type="number" min="0" max="8" step="1" value="1"></label></div>
+<h3 style="margin-top:6px">Loggers</h3>
+<div class="row2"><label>Points along<input id="px" type="number" min="1" max="15" step="1" value="4"></label><label>Points across<input id="pz" type="number" min="1" max="10" step="1" value="4"></label></div>
+<label>Levels<select id="pl"><option value="3">3 · low / mid / high</option><option value="2">2 · low / high</option><option value="1">1</option></select></label>
+<label class="chk"><input id="lg" type="checkbox" checked> Show loggers</label>
+<div id="cnt"></div>
+<div style="margin-top:10px"><button class="snap" id="snap">⬇ Picture for the report (PNG)</button></div>
+</div>
+</aside>
+<section><div id="view"><div id="hint">Drag to rotate · wheel / pinch to zoom · right-drag to move</div></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* Thermal Mapping – storage area 3D layout (approved look, Bishoy 21 Dec 2026): blue uprights with bracing, coloured beams, wooden pallets and cartons, building columns, AC units, door, loggers */
+var $ = function (i) { return document.getElementById(i); }, view = $('view');
+var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.appendChild(R.domElement);
+var S = new THREE.Scene(); S.background = new THREE.Color('#dfe3e8');
+var C = new THREE.PerspectiveCamera(40, 1, 0.1, 1000), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.maxPolarAngle = Math.PI / 2.05;
+S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.75)); var D = new THREE.DirectionalLight(0xffffff, 0.8); D.castShadow = true; D.shadow.mapSize.set(2048, 2048); S.add(D);
+var G = new THREE.Group(); S.add(G); var MC = {};
+function M(c) { return MC[c] || (MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.15 })); }
+function bx(w, h, d, c, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; }
+function brace(x, z0, z1, y0, y1, c) { var dz = z1 - z0, dy = y1 - y0, l = Math.hypot(dz, dy), m = bx(0.04, l, 0.04, c, x, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = Math.atan2(dz, dy); }
+function num(id, a, b) { var v = +$(id).value; return isNaN(v) ? a : Math.max(a, Math.min(b, v)); }
+function rack(x0, z0, bays, lev, h, up, beam, pal) { var bw = 2.7, dep = 1.1, i, k, p;
+  for (i = 0; i <= bays; i++) { var x = x0 + i * bw; [z0, z0 + dep].forEach(function (z) { bx(0.09, h, 0.09, up, x, h / 2, z); }); var nb = Math.max(2, Math.round(h / 1.15)); for (k = 0; k < nb; k++) brace(x, k % 2 ? z0 : z0 + dep, k % 2 ? z0 + dep : z0, 0.2 + k * (h - 0.3) / nb, 0.2 + (k + 1) * (h - 0.3) / nb, up); bx(0.06, 0.06, dep, up, x, 0.15, z0 + dep / 2); }
+  for (k = 1; k <= lev; k++) { var y = k * h / (lev + 0.4); [z0, z0 + dep].forEach(function (z) { bx(bays * bw, 0.14, 0.07, beam, x0 + bays * bw / 2, y, z); });
+    if (pal) for (i = 0; i < bays; i++) for (p = 0; p < 2; p++) { var cx = x0 + i * bw + 0.72 + p * 1.26; if ((i * 3 + k + p) % 5 === 0) continue; bx(1.0, 0.14, 1.0, '#b98a52', cx, y + 0.14, z0 + dep / 2); var bh = 0.5 + ((i + k + p) % 3) * 0.18; bx(0.94, bh, 0.94, (i + p + k) % 2 ? '#c9a06b' : '#d8b583', cx, y + 0.21 + bh / 2, z0 + dep / 2); } }
+  if (pal) for (i = 0; i < bays; i++) for (p = 0; p < 2; p++) { var gx = x0 + i * bw + 0.72 + p * 1.26; bx(1.0, 0.14, 1.0, '#b98a52', gx, 0.07, z0 + dep / 2); bx(0.94, 0.8, 0.94, '#c9a06b', gx, 0.55, z0 + dep / 2); } }
+var first = true;
+function build() {
+  while (G.children.length) { var o = G.children.pop(); if (o.geometry) o.geometry.dispose(); }
+  var L = num('L', 4, 120), W = num('W', 4, 80), H = num('H', 2.5, 20), rows = num('rows', 0, 20), bays = num('by', 1, 30), lev = num('lv', 1, 8), rh = Math.min(num('rh', 1.5, 18), H - 0.4), up = $('uc').value, beam = $('bc').value, pal = $('pal').checked;
+  var fl = new THREE.Mesh(new THREE.PlaneGeometry(L, W), M('#b9bcc0')); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; G.add(fl);
+  bx(0.12, H, W, '#eef0f2', -L / 2, H / 2, 0); bx(0.12, H, W, '#eef0f2', L / 2, H / 2, 0); bx(L, H, 0.12, '#eef0f2', 0, H / 2, -W / 2);
+  var bays2 = Math.max(1, Math.min(bays, Math.floor((L - 2) / 2.7))), len = bays2 * 2.7, x0 = -len / 2;
+  /* rows in back-to-back pairs with an aisle (about 3 m) between the pairs */
+  var zs = [], pairs = Math.ceil(rows / 2), span = pairs * 2.2 + Math.max(0, pairs - 1) * 3.2, z = -span / 2, r;
+  for (r = 0; r < rows; r++) { zs.push(z); z += (r % 2 === 0) ? 1.1 : 1.1 + 3.2; }
+  zs.forEach(function (zz) { if (zz > -W / 2 && zz + 1.1 < W / 2) rack(x0, zz, bays2, lev, rh, up, beam, pal); });
+  var cols = num('cols', 0, 12); for (r = 0; r < cols; r++) bx(0.6, H, 0.6, '#cfd2d6', -L / 2 + L * (r + 1) / (cols + 1), H / 2, (zs.length > 2 ? (zs[1] + 1.1 + zs[2]) / 2 : W / 4));
+  var acs = num('acs', 0, 8); for (r = 0; r < acs; r++) { var ax = -L / 2 + L * (r + 1) / (acs + 1); bx(2.4, 0.9, 0.8, '#e6eaee', ax, H - 0.8, -W / 2 + 0.6); bx(2.2, 0.05, 0.5, '#7d8590', ax, H - 1.25, -W / 2 + 0.8); }
+  var dw = $('dw').value, dr = dw === 's' ? bx(4, Math.min(3.2, H - 0.3), 0.12, '#d8692e', 0, Math.min(3.2, H - 0.3) / 2, W / 2 - 0.05) : dw === 'n' ? bx(4, Math.min(3.2, H - 0.3), 0.14, '#d8692e', 0, Math.min(3.2, H - 0.3) / 2, -W / 2 + 0.1) : bx(0.14, Math.min(3.2, H - 0.3), 4, '#d8692e', (dw === 'e' ? 1 : -1) * (L / 2 - 0.1), Math.min(3.2, H - 0.3) / 2, 0); dr.castShadow = false;
+  var px = num('px', 1, 15), pz = num('pz', 1, 10), pl = +$('pl').value, n = 0;
+  if ($('lg').checked) { var gm = new THREE.MeshStandardMaterial({ color: '#534AB7', emissive: '#3C3489', emissiveIntensity: 0.4 }), ys = pl === 3 ? [0.3, Math.min(H / 2, rh / 2 + 0.3), H - 0.6] : pl === 2 ? [0.3, H - 0.6] : [1.5];
+    for (var i = 0; i < px; i++) for (var j = 0; j < pz; j++) ys.forEach(function (y) { var s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), gm); s.position.set(px === 1 ? 0 : -L / 2 + 1 + i * (L - 2) / (px - 1), y, pz === 1 ? 0 : -W / 2 + 0.8 + j * (W - 1.6) / (pz - 1)); G.add(s); n++; }); }
+  $('cnt').textContent = 'Area ' + (L * W).toFixed(0) + ' m² · volume ' + (L * W * H).toFixed(0) + ' m³ · ' + n + ' loggers';
+  D.position.set(L * 0.5, H * 3.5, W * 0.6); var e = Math.max(L, W) * 0.75; Object.assign(D.shadow.camera, { left: -e, right: e, top: e, bottom: -e }); D.shadow.camera.updateProjectionMatrix();
+  if (first) { C.position.set(L * 0.85, H * 2.4, W * 1.3); O.target.set(0, H * 0.35, 0); first = false; }
+}
+['L', 'W', 'H', 'dw', 'rows', 'by', 'lv', 'rh', 'uc', 'bc', 'pal', 'cols', 'acs', 'px', 'pz', 'pl', 'lg'].forEach(function (i) { $(i).addEventListener('input', build); });
+$('snap').onclick = function () { R.render(S, C); var a = document.createElement('a'); a.download = 'Thermal mapping – storage area 3D.png'; a.href = R.domElement.toDataURL('image/png'); a.click(); };
+function size() { var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(view); size(); build();
+(function a() { requestAnimationFrame(a); O.update(); R.render(S, C); })();
+</script>
+</body>
+</html>
