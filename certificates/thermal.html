@@ -103,16 +103,17 @@ label input[type=number],label select,label input[type=text]{display:block;width
 <script>
 /* Thermal Mapping (Bishoy, 21 Dec 2026): categories, storage-area plan editor (drag / stretch / rotate / exact values), equipment shapes, 3D with the approved rack look, picture and video (orbit + walk through the aisles). Saved on this computer as you work. */
 var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg', view = $('view');
-var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.appendChild(R.domElement);
+var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(1.5, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.appendChild(R.domElement);
 var Sc = new THREE.Scene(); Sc.background = new THREE.Color('#dfe3e8');
 var C = new THREE.PerspectiveCamera(45, 1, 0.05, 500), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true; O.maxPolarAngle = Math.PI / 2.03;
-Sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.78)); var DL = new THREE.DirectionalLight(0xffffff, 0.75); DL.castShadow = true; DL.shadow.mapSize.set(2048, 2048); Sc.add(DL);
+Sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.78)); var DL = new THREE.DirectionalLight(0xffffff, 0.75); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); Sc.add(DL);
 var G = new THREE.Group(); Sc.add(G); var MC = {};
-function M(c) { return MC[c] || (MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.15 })); }
+function M(c) { if (!MC[c]) { MC[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.15 }); MC[c].__c = 1; } return MC[c]; }
 var GLASS = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.3, roughness: 0.05 });
 var LOGM = new THREE.MeshStandardMaterial({ color: '#534AB7', emissive: '#3C3489', emissiveIntensity: 0.45 });
-function B(w, h, d, c, x, y, z, g) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? M(c) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (g || G).add(m); return m; }
-function clear() { while (G.children.length) { var o = G.children.pop(); if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); } }
+var UNIT = new THREE.BoxGeometry(1, 1, 1), DIRTY = true;
+function B(w, h, d, c, x, y, z, g) { var m = new THREE.Mesh(UNIT, typeof c === 'string' ? M(c) : c); m.scale.set(w, h, d); m.position.set(x, y, z); var big = w * h * d > 0.05; m.castShadow = big; m.receiveShadow = big || h < 0.05; m.matrixAutoUpdate = true; (g || G).add(m); return m; }
+function clear() { while (G.children.length) { G.children.pop().traverse(function (o) { if (o.geometry && o.geometry !== UNIT) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } else if (o.material && o.material !== LOGM && o.material !== GLASS && !o.material.__c) o.material.dispose(); }); } }
 var TEX = {};
 function label(txt, x, y, z, sc) { var c = document.createElement('canvas'); c.width = 128; c.height = 64; var g = c.getContext('2d'); g.fillStyle = '#534AB7'; if (g.roundRect) { g.beginPath(); g.roundRect(4, 10, 120, 44, 12); g.fill(); } else g.fillRect(4, 10, 120, 44); g.fillStyle = '#fff'; g.font = 'bold 28px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText(txt, 64, 42);
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); sp.scale.set(0.8 * (sc || 1), 0.4 * (sc || 1), 1); sp.position.set(x, y + 0.42 * (sc || 1), z); sp.renderOrder = 5; G.add(sp); }
@@ -146,7 +147,7 @@ function drawPlan() { var d = dims(), L = d.L, W = d.W, plan = $('plan'); S0 = M
     if (i === sel) { var hs = []; if (WALL.indexOf(e.t) >= 0) { var q2 = wxy(e, L, W); hs.push(q2.hz ? { x: bx + bw, y: by + bh / 2, k: 'w' } : { x: bx + bw / 2, y: by + bh, k: 'w' }); } else { hs.push({ x: bx + bw, y: by + bh / 2, k: e.r ? 'd' : 'w' }); hs.push({ x: bx + bw / 2, y: by + bh, k: e.r ? 'w' : 'd' }); }
       hs.forEach(function (h) { el('rect', { x: h.x - 5, y: h.y - 5, width: 10, height: 10, fill: '#fff', stroke: '#185FA5', 'stroke-width': 1.5, 'data-h': h.k, style: 'cursor:nwse-resize' }, g); }); } }); }
 function pt(ev) { var b = $('plan').getBoundingClientRect(); return { x: ((ev.clientX - b.left) * 360 / b.width - OX) / S0, y: ((ev.clientY - b.top) * 220 / b.height - OY) / S0 }; }
-$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'); if (!g) { sel = -1; upd(); return; } var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: pt(ev), e0: JSON.parse(JSON.stringify(ST.E[i])) }; $('plan').setPointerCapture(ev.pointerId); upd(true); });
+$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'); if (!g) { sel = -1; upd(); return; } var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: pt(ev), e0: JSON.parse(JSON.stringify(ST.E[i])) }; $('plan').setPointerCapture(ev.pointerId); upd(true); props(); });
 $('plan').addEventListener('pointermove', function (ev) { if (!drag) return; var d = dims(), L = d.L, W = d.W, p = pt(ev), e = ST.E[drag.i], o = drag.e0, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
   if (WALL.indexOf(e.t) >= 0) { var hz = e.wall === 's' || e.wall === 'n', along = hz ? dx : dy, mx = hz ? L : W; if (drag.h) e.w = Math.max(0.5, r1(o.w + along * 2)); else e.p = Math.min(mx - e.w / 2, Math.max(e.w / 2, r1(o.p + along))); }
   else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
@@ -219,9 +220,9 @@ function buildEq() { var q = ST.eq, t = q.ty, a = +q.o1, b = +q.o2, n = +q.sh, o
   DL.position.set(4, 7, 5); Object.assign(DL.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); DL.shadow.camera.updateProjectionMatrix(); return Hh; }
 /* ---------- build / UI ---------- */
 var camSet = '';
-function build() { clear(); var key; if (ST.cat === 'store') { buildStore(); var d = dims(); key = 's' + d.L + 'x' + d.W + 'x' + d.H; if (camSet !== key) { C.position.set(d.L * 0.8, Math.max(d.L, d.W) * 0.75 + d.H, d.W * 1.5); O.target.set(0, d.H * 0.3, 0); camSet = key; } }
+function build() { DIRTY = true; clear(); var key; if (ST.cat === 'store') { buildStore(); var d = dims(); key = 's' + d.L + 'x' + d.W + 'x' + d.H; if (camSet !== key) { C.position.set(d.L * 0.8, Math.max(d.L, d.W) * 0.75 + d.H, d.W * 1.5); O.target.set(0, d.H * 0.3, 0); camSet = key; } }
   else { var Hh = buildEq(); key = 'e' + ST.eq.ty; if (camSet !== key) { C.position.set(2.6, Hh * 0.95, 3.4); O.target.set(0, Hh * 0.45, 0); camSet = key; } } save(); }
-var tm = null; function upd(fast) { if (SIM && !drag && SIM.cnt !== undefined) {}  if (ST.cat === 'store') { drawPlan(); if (!fast || !drag) props(); } clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
+var tm = null; function upd(fast) { if (drag) { drawPlan(); return; } if (SIM && !drag && SIM.cnt !== undefined) {}  if (ST.cat === 'store') { drawPlan(); if (!fast || !drag) props(); } clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
 function setCat(c) { ST.cat = c; document.querySelectorAll('#cats button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); }); $('pStore').classList.toggle('hide', c !== 'store'); $('pEq').classList.toggle('hide', c === 'store');
   $('sub').textContent = c === 'store' ? 'Storage area · 3D layout' : c === 'fridge' ? 'Refrigerators & freezers' : c === 'stab' ? 'Stability chambers & incubators' : 'Ovens (high temperature)';
   if (c !== 'store') { var ks = Object.keys(EQ).filter(function (k) { return EQ[k].cat === c; }); $('ety').innerHTML = ks.map(function (k) { return '<option value="' + k + '">' + EQ[k].name + '</option>'; }).join(''); if (ks.indexOf(ST.eq.ty) < 0) { ST.eq.ty = ks[0]; ST.eq.o1 = 0; ST.eq.o2 = 0; } $('ety').value = ST.eq.ty; eqOpts(); }
@@ -281,11 +282,11 @@ $('rec').onclick = function () { if (!R.domElement.captureStream || !window.Medi
   var w0 = view.clientWidth, h0 = view.clientHeight; R.setPixelRatio(1); R.setSize(1280, 720, false); C.aspect = 16 / 9; C.updateProjectionMatrix();
   var st = R.domElement.captureStream(30), types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'], tp = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '', rec = new MediaRecorder(st, tp ? { mimeType: tp, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }), ch = [];
   rec.ondataavailable = function (e) { if (e.data.size) ch.push(e.data); };
-  rec.onstop = function () { var b = new Blob(ch, { type: tp || 'video/webm' }), a = document.createElement('a'), ext = tp.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; a.download = 'Thermal mapping 3D.' + ext; a.href = URL.createObjectURL(b); a.click(); $('vmsg').textContent = 'Saved: Thermal mapping 3D.' + ext + ' · ' + (b.size / 1048576).toFixed(1) + ' MB'; R.setPixelRatio(Math.min(2, devicePixelRatio)); size(); };
+  rec.onstop = function () { var b = new Blob(ch, { type: tp || 'video/webm' }), a = document.createElement('a'), ext = tp.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; a.download = 'Thermal mapping 3D.' + ext; a.href = URL.createObjectURL(b); a.click(); $('vmsg').textContent = 'Saved: Thermal mapping 3D.' + ext + ' · ' + (b.size / 1048576).toFixed(1) + ' MB'; R.setPixelRatio(Math.min(1.5, devicePixelRatio)); size(); };
   rec.start(); startPlay(rec); $('vmsg').textContent = 'Recording… keep this tab open'; };
-function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); }
+function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); DIRTY = true; }
 new ResizeObserver(size).observe(view); size();
-(function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } } else O.update(); R.render(Sc, C); })();
+(function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else if (O.update() || DIRTY) { DIRTY = false; R.render(Sc, C); } })();
 setCat(ST.cat || 'store');
 </script>
 </body>
