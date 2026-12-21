@@ -32,11 +32,13 @@ label input[type=number],label select,label input[type=text]{display:block;width
 .small{font-size:12px;color:var(--mut)}#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px}
 #props{font-size:12.5px;border:1px dashed var(--line);border-radius:8px;padding:8px;margin-top:8px}
 .hide{display:none!important}
+html.tz nav,html.tz aside,html.tz #hint{display:none!important}html.tz main{grid-template-columns:1fr}html.tz #view{height:calc(100vh - 40px)}
+#soon{display:none}html.tz #soon{display:block;position:absolute;left:0;right:0;bottom:34px;text-align:center;pointer-events:none}#soon b{display:inline-block;background:rgba(18,58,107,.92);color:#fff;font-size:22px;padding:10px 28px;border-radius:14px;letter-spacing:.5px}#soon small{display:block;margin-top:8px;color:#123a6b;font-size:14px;font-weight:600}
 html.emb header{display:none}html.emb #view{height:calc(100vh - 70px)}html.emb main{padding-top:8px}
 </style>
 </head>
 <body>
-<script>if (/embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
+<script>if (/embed=1/.test(location.search)) document.documentElement.classList.add('emb'); if (/teaser=1/.test(location.search)) document.documentElement.classList.add('tz');</script>
 <header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><span id="who" style="margin-left:auto;font-size:13px;opacity:.9"></span><a href="#" id="rf" style="margin-left:8px" title="Refresh">⟳ Refresh</a><a href="./" style="margin-left:8px">‹ Back to the program</a></header>
 <nav id="cats">
 <button data-c="store" class="on">Storage areas &amp; cold rooms</button>
@@ -98,7 +100,7 @@ html.emb header{display:none}html.emb #view{height:calc(100vh - 70px)}html.emb m
 <div id="vmsg" class="small"></div>
 </div>
 </aside>
-<section><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div></div></section>
+<section><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div><div id="soon"><b>Thermal Mapping · Coming soon</b><small>3D mapping studies for storage areas, cold rooms, fridges, chambers and ovens</small></div></div></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -124,13 +126,13 @@ function bigLabel(txt, x, y, z, bg, sc) { var c = document.createElement('canvas
 function logger(n, x, y, z, sc) { var R0 = SIM && SIM.res[n - 1] && SIM.res[n - 1].n === n ? SIM.res[n - 1] : null, mt = R0 ? new THREE.MeshStandardMaterial({ color: tcol(R0.mean), emissive: tcol(R0.mean), emissiveIntensity: 0.25 }) : LOGM, s = new THREE.Mesh(new THREE.SphereGeometry(0.15 * (sc || 1) * (R0 && (R0.hot || R0.cold) ? 1.8 : 1), 16, 12), mt);
   if (R0 && (R0.hot || R0.cold)) { var ring = new THREE.Mesh(new THREE.TorusGeometry(0.42 * (sc || 1), 0.05 * (sc || 1), 8, 32), new THREE.MeshBasicMaterial({ color: R0.hot ? '#E24B4A' : '#378ADD' })); ring.position.set(x, y, z); ring.rotation.x = Math.PI / 2; G.add(ring); bigLabel((R0.hot ? 'HOT SPOT ' : 'COLD SPOT ') + 'DL-' + String(n).padStart(2, '0') + ' · ' + (R0.hot ? R0.max : R0.min).toFixed(1) + ' °C', x, y + 0.9 * (sc || 1), z, R0.hot ? '#A32D2D' : '#0C447C', sc); } s.position.set(x, y, z); G.add(s); label('DL-' + String(n).padStart(2, '0'), x, y, z, sc); }
 /* ---------- state ---------- */
-var ST = (function () { try { return JSON.parse(localStorage.getItem('tmStudy') || 'null'); } catch (e) { return null; } })() || { cat: 'store', L: 24, W: 14, H: 7, kind: 'store', px: 4, pz: 3, pl: 3, lg: true,
+var TZ = /teaser=1/.test(location.search); var ST = (!TZ && (function () { try { return JSON.parse(localStorage.getItem('tmStudy') || 'null'); } catch (e) { return null; } })()) || { cat: 'store', L: 24, W: 14, H: 7, kind: 'store', px: 4, pz: 3, pl: 3, lg: true,
   E: [{ t: 'rack', x: 2, y: 2.2, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 3.3, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 7.8, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 8.9, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'col', x: 12, y: 5.6, w: 0.6, d: 0.6, r: 0 }, { t: 'door2', wall: 's', p: 12, w: 3, h: 3 }, { t: 'evap', wall: 'n', p: 18, w: 1.8, h: 0.6 }],
   eq: { ty: 'fridge', o1: 0, o2: 0, sh: 4, op: true, lg: true, n: 9 } };
 ST.st = ST.st || { dur: 72, ivl: 10, tlo: 15, thi: 25, rhx: 65, cond: 'empty', tdo: false, dot: 24, dod: 5, tpf: false, pft: 48, pfd: 60 }; if (!ST.eq.n) ST.eq.n = 9;
 $('rf').onclick = function (e) { e.preventDefault(); location.reload(); };
 var PERM = (function () { try { return JSON.parse(localStorage.getItem('akhc.tmPerm') || '{}'); } catch (e) { return {}; } })(), SIM = null;
-function save() { try { localStorage.setItem('tmStudy', JSON.stringify(ST)); } catch (e) {} }
+function save() { if (TZ) return; try { localStorage.setItem('tmStudy', JSON.stringify(ST)); } catch (e) {} }
 var WALL = ['door1', 'door2', 'roll', 'cold', 'win', 'split', 'evap'];
 var DEF = { rack: [8, 1.1, 6], shelf: [6, 0.6, 2.2], col: [0.5, 0.5, 0], office: [3, 2.5, 2.6], pallet: [2.4, 1.2, 1.2], door1: [1.1, 0, 2.2], door2: [2, 0, 2.4], roll: [3, 0, 3.5], cold: [1.6, 0, 2.4], win: [1.4, 0, 1], split: [1, 0, 0.32], cass: [0.6, 0.6, 0], evap: [1.8, 0, 0.6] };
 var NAME = { rack: 'Rack row', shelf: 'Shelving row', col: 'Column', office: 'Office', pallet: 'Pallets', door1: 'Door – single', door2: 'Door – double', roll: 'Roller shutter', cold: 'Cold room door', win: 'Window', split: 'AC – wall split', cass: 'AC – ceiling cassette', evap: 'AC – unit cooler' };
@@ -290,7 +292,7 @@ $('rec').onclick = function () { if (!R.domElement.captureStream || !window.Medi
 function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); DIRTY = true; }
 new ResizeObserver(size).observe(view); size();
 (function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else { var ch = O.update(); if (ch || DIRTY || MOVING) { DIRTY = false; R.render(Sc, C); } } })();
-setCat(ST.cat || 'store');
+setCat(ST.cat || 'store'); if (TZ) { O.enabled = false; O.autoRotate = true; O.autoRotateSpeed = 0.8; $('sim').classList.add('hide'); }
 </script>
 </body>
 </html>
