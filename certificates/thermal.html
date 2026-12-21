@@ -5,107 +5,234 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thermal Mapping – Calibration Akhnaton</title>
 <link rel="icon" href="icon-192.png">
+<script>if (/embed=1/.test(location.search)) document.documentElement.classList.add('emb'); if (/teaser=1/.test(location.search)) document.documentElement.classList.add('tz');</script>
 <style>
 :root{--blue:#123a6b;--ink:#1c2430;--mut:#5b6573;--line:#d9dee5;--bg:#f3f5f8;--acc:#185FA5}
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue);color:#fff}
-header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px}
-header a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
-nav{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
-nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;padding:12px 18px;max-width:1600px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.card h3{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--blue)}
-label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 8px}
-label input[type=number],label select,label input[type=text]{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;color:var(--ink);background:#fff}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.chk{display:flex;align-items:center;gap:7px;color:var(--ink)}
-.btn{padding:7px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
-.btn.p{background:var(--acc);color:#fff}.btn.d{border-color:#c0392b;color:#c0392b}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#plan{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;user-select:none}
-#view{height:calc(100vh - 150px);min-height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;position:relative;touch-action:none}
-#hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
-#vst{position:absolute;right:12px;top:10px;font-size:12.5px;background:rgba(18,58,107,.85);color:#fff;padding:4px 10px;border-radius:6px;display:none}
-.small{font-size:12px;color:var(--mut)}#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px}
-#props{font-size:12.5px;border:1px dashed var(--line);border-radius:8px;padding:8px;margin-top:8px}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue);color:#fff}header img{height:34px;background:#fff;border-radius:6px;padding:3px 6px}header b{font-size:17px}
+header a{margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;font-size:13px}
+html.emb header{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#eef4fb}.btn.p{background:var(--acc);color:#fff}.btn.p:hover{background:#124d88}.btn.d{border-color:#c0392b;color:#c0392b}.btn.sm{padding:5px 10px;font-size:12.5px}
 .hide{display:none!important}
-html.tz nav,html.tz aside,html.tz #hint{display:none!important}html.tz main{grid-template-columns:1fr}html.tz #view{height:calc(100vh - 40px)}
-#soon{display:none}html.tz #soon{display:block;position:absolute;left:0;right:0;bottom:34px;text-align:center;pointer-events:none}#soon b{display:inline-block;background:rgba(18,58,107,.92);color:#fff;font-size:22px;padding:10px 28px;border-radius:14px;letter-spacing:.5px}#soon small{display:block;margin-top:8px;color:#123a6b;font-size:14px;font-weight:600}
-html.emb header{display:none}html.emb #view{height:calc(100vh - 70px)}html.emb main{padding-top:8px}
+input,select,textarea{font:inherit;font-size:13.5px;color:var(--ink);border:1px solid #cfd6df;border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+label{display:block;font-size:12.5px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px}.chk input{width:auto}
+.small{font-size:12px;color:var(--mut)}
+/* list */
+#pgList{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;padding:14px 20px;max-width:1500px;margin:0 auto}
+.side{padding:10px 8px;font-size:13.5px}.side h4{margin:8px 8px 4px;font-size:12px;color:var(--blue);letter-spacing:.3px}
+.side button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:7px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.side button:hover{background:#f0f3f7}.side button.on{background:var(--blue);color:#fff}.side button em{font-style:normal;opacity:.7}
+.ltop{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.ltop input{flex:1;min-width:220px}
+.seg{display:flex;gap:6px}.seg button{border:1px solid #c9d1db;background:#fff;border-radius:18px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+table.tl{border-collapse:collapse;width:100%}table.tl th{font-size:11.5px;color:var(--mut);text-align:left;padding:10px 12px;letter-spacing:.4px;border-bottom:1px solid #eceff3}
+table.tl td{padding:11px 12px;border-bottom:1px solid #eceff3;font-size:13.5px}table.tl tr.r{cursor:pointer}table.tl tr.r:hover td{background:#f7f9fc}
+.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
+.p-new{background:#eef0f3;color:#5b6573}.p-work{background:#faeeda;color:#854F0B}.p-site{background:#e6f1fb;color:#0C447C}.p-print{background:#fdf3d0;color:#7a5a00}.p-fin{background:#e3f4ec;color:#0F6E56}
+.xdel{border:0;background:none;color:#9aa1aa;cursor:pointer;font-size:15px}.xdel.sure{color:#c0392b;font-weight:700;font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+/* study */
+#pgStudy{display:flex;flex-direction:column;height:100vh}
+.shead{display:flex;align-items:center;gap:12px;padding:10px 20px 6px;flex-wrap:wrap}
+.shead .ttl{font-weight:700;font-size:15px;color:var(--blue)}.shead .sub{color:var(--mut);font-size:13px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.steps button{border:1px solid #c9d1db;border-radius:16px;padding:5px 12px;background:#fff;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.steps button.ok{border-color:#9cc48a;color:#3B6D11;background:#f3f9ee}.steps button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sbody{flex:1;min-height:0;padding:6px 20px 12px;display:flex;flex-direction:column}
+.step{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.foot{display:flex;gap:8px;justify-content:flex-end;padding-top:8px}
+.form{max-width:900px;padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1000px}
+.cat{padding:18px;cursor:pointer;border:2px solid var(--line);border-radius:12px;background:#fff;text-align:left;font:inherit}.cat:hover{border-color:#9fb6d3}.cat.on{border-color:var(--acc);background:#f3f8fe}
+.cat b{display:block;font-size:15px;color:var(--blue);margin:8px 0 4px}.cat span{font-size:12.5px;color:var(--mut)}.cat i{font-style:normal;font-size:26px}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tools .lb{color:var(--mut);font-size:12.5px}
+.mode{display:flex;border:1px solid #c9d1db;border-radius:8px;overflow:hidden;margin-left:auto}.mode button{border:0;background:#fff;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.mode button.on{background:var(--blue);color:#fff}
+.dimin{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}.dimin input{width:62px;padding:5px 6px}.dimin select{width:auto;padding:5px 6px}
+.lay{flex:1;min-height:0;display:grid;grid-template-columns:1fr 12px 1fr}
+.lay.m-plan{grid-template-columns:1fr 0 0}.lay.m-3d{grid-template-columns:0 0 1fr}.lay.m-plan>.r3,.lay.m-3d>.lp,.lay.m-plan>.dv,.lay.m-3d>.dv{display:none}
+.lp{position:relative;overflow:hidden;min-width:0}.r3{position:relative;overflow:hidden;min-width:0;border-radius:12px}
+.dv{cursor:col-resize;display:flex;align-items:center;justify-content:center}.dv i{width:5px;height:56px;border-radius:3px;background:#9aa1aa}
+#plan{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:default}
+.pz{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}.pz button{border:0;background:none;padding:5px 9px;cursor:pointer;font:inherit}
+.phint{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.9);padding:2px 6px;border-radius:6px}
+#props{position:absolute;left:10px;top:10px;max-width:calc(100% - 140px);padding:8px 10px;font-size:12.5px}#props label{display:inline-block;width:96px;margin:0 6px 6px 0}#props input{padding:4px 6px}
+#view{width:100%;height:100%;position:relative;background:#dfe3e8;touch-action:none;border-radius:12px;overflow:hidden}
+#hint{position:absolute;left:12px;bottom:8px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px}
+#vst{position:absolute;right:12px;top:10px;font-size:12.5px;background:rgba(18,58,107,.85);color:#fff;padding:4px 10px;border-radius:6px;display:none}
+.two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.two>.card{overflow:auto}.slot{position:relative;min-height:300px}
+.acc{border-bottom:1px solid #eceff3}.acc:last-child{border-bottom:0}
+.acch{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}.acch:hover{background:#f7f9fc}.acch b{font-size:14px}.acch .s{margin-left:auto;color:var(--mut);font-size:12.5px;text-align:right}
+.acch .ar{width:12px;color:var(--mut);transition:transform .15s}.acc.open .acch .ar{transform:rotate(90deg)}.acc.open .acch{background:#f6f8fb}
+.accb{display:none;padding:14px 16px 16px 38px}.acc.open .accb{display:block}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.warn{color:#A32D2D;font-size:12.5px;margin-top:4px}.okm{color:#3B6D11;font-size:12.5px}
+.drop{border:2px dashed #b9c4d2;border-radius:12px;padding:26px;text-align:center;color:var(--mut)}
+/* teaser */
+html.tz #pgList,html.tz #pgStudy{display:none!important}#tzBox{display:none}html.tz #tzBox{display:block;position:fixed;inset:8px}
+#soon{display:none}html.tz #soon{display:block;position:absolute;left:0;right:0;bottom:34px;text-align:center;pointer-events:none}#soon b{display:inline-block;background:rgba(18,58,107,.92);color:#fff;font-size:22px;padding:10px 28px;border-radius:14px}#soon small{display:block;margin-top:8px;color:#123a6b;font-size:14px;font-weight:600}
+html.tz #hint{display:none}
 </style>
 </head>
 <body>
-<script>if (/embed=1/.test(location.search)) document.documentElement.classList.add('emb'); if (/teaser=1/.test(location.search)) document.documentElement.classList.add('tz');</script>
-<header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><span id="who" style="margin-left:auto;font-size:13px;opacity:.9"></span><a href="#" id="rf" style="margin-left:8px" title="Refresh">⟳ Refresh</a><a href="./" style="margin-left:8px">‹ Back to the program</a></header>
-<nav id="cats">
-<button data-c="store" class="on">Storage areas &amp; cold rooms</button>
-<button data-c="fridge">Refrigerators &amp; freezers</button>
-<button data-c="stab">Stability chambers &amp; incubators</button>
-<button data-c="oven">Ovens (high temperature)</button>
-</nav>
-<main>
-<aside>
-<!-- storage area -->
-<div id="pStore">
-<div class="card"><h3>Space</h3>
-<div class="r3"><label>Length (m)<input id="L" type="number" min="3" max="120" step="0.5" value="24"></label><label>Width (m)<input id="W" type="number" min="3" max="80" step="0.5" value="14"></label><label>Height (m)<input id="H" type="number" min="2.5" max="20" step="0.5" value="7"></label></div>
-<label>Kind<select id="kind"><option value="store">Storage area (warehouse)</option><option value="cold">Cold room</option></select></label>
-</div>
-<div class="card"><h3>Top view – drag to move, squares to stretch</h3>
-<div class="row" style="margin-bottom:6px"><select id="tool" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px">
-<option value="rack">Rack row</option><option value="shelf">Shelving row</option><option value="col">Column</option><option value="office">Office</option><option value="pallet">Pallets on floor</option>
-<option value="door1">Door – single</option><option value="door2">Door – double</option><option value="roll">Door – roller shutter</option><option value="cold">Door – cold room (sliding)</option>
-<option value="win">Window</option><option value="split">AC – wall split</option><option value="cass">AC – ceiling cassette</option><option value="evap">AC – unit cooler</option></select><button class="btn p" id="add">+ Add</button></div>
-<svg id="plan" viewBox="0 0 360 220" role="img" aria-label="Top view"></svg>
-<div id="props" class="small">Click an element to select it</div>
-</div>
-<div class="card"><h3>Loggers</h3>
-<div class="r2"><label>Points along<input id="px" type="number" min="1" max="20" step="1" value="4"></label><label>Points across<input id="pz" type="number" min="1" max="12" step="1" value="3"></label></div>
-<label>Levels<select id="pl"><option value="3">3 · low / mid / high</option><option value="2">2 · low / high</option><option value="1">1</option></select></label>
-<label class="chk"><input id="lg" type="checkbox" checked> Show loggers with numbers</label>
-<div id="cnt"></div>
+<header><img src="logo-en-light.png" alt="Akhnaton"><b>Thermal Mapping</b><a href="./">‹ Back to the program</a></header>
+
+<!-- ============ list of studies ============ -->
+<div id="pgList">
+<div class="card side" id="lside"></div>
+<div>
+<div class="ltop"><input id="lq" placeholder="🔍 Search customer, study no., area…"><div class="seg" id="lseg"></div><button class="btn p" id="newSt">+ New study</button></div>
+<div class="card" id="ltab"></div>
+<div class="small" style="margin-top:10px">Click a study to continue where it stopped · <b style="color:var(--acc)">+ New study</b> starts at step 1</div>
 </div>
 </div>
-<!-- equipment -->
-<div id="pEq" class="hide">
-<div class="card"><h3>Equipment</h3>
-<label>Shape<select id="ety"></select></label>
-<label id="o1w"><span>Option</span><select id="o1"></select></label>
-<label id="o2w"><span>Option</span><select id="o2"></select></label>
-<label>Shelves per compartment <span id="sho">4</span><input id="sh" type="range" min="1" max="7" step="1" value="4" style="width:100%"></label>
-<label class="chk"><input id="op" type="checkbox" checked> Door open</label>
-<label class="chk"><input id="elg" type="checkbox" checked> Show loggers</label>
-<label>Loggers / sensors per compartment<input id="en" type="number" min="1" max="40" step="1" value="9"></label>
-<div id="ecap" class="small"></div>
+
+<!-- ============ one study ============ -->
+<div id="pgStudy" class="hide">
+<div class="shead"><button class="btn sm" id="toList">‹ Studies</button><span class="ttl" id="sTtl"></span><span class="sub" id="sSub"></span><div class="steps" id="steps" style="margin-left:auto"></div></div>
+<div class="sbody">
+
+<!-- 1 customer -->
+<div class="step" data-s="1">
+<div class="card form">
+<label>Customer<input id="fCo" list="dlCo" placeholder="Choose or type the customer"></label><datalist id="dlCo"></datalist>
+<label>Purchase order / contract<input id="fPo" list="dlPo" placeholder="PO number, or Contract"></label><datalist id="dlPo"></datalist>
+<label>Study no.<input id="fNo"></label>
+<label>Site / building<input id="fSite" placeholder="e.g. Badr city · Store B"></label>
+<label>Area / equipment name<input id="fArea" placeholder="e.g. Finished goods store"></label>
+<label>Study type<select id="fType"><option>Initial qualification</option><option>Re-qualification</option><option>Seasonal – summer</option><option>Seasonal – winter</option><option>After a change</option></select></label>
+<label>Responsible engineer<input id="fEng"></label>
+</div>
+<div class="foot"><button class="btn p" data-go="2">Next: what is mapped ›</button></div>
+</div>
+
+<!-- 2 type -->
+<div class="step" data-s="2">
+<div class="cats" id="cats"></div>
+<div class="card hide" id="eqPick" style="max-width:1000px;padding:14px 16px"><label style="max-width:360px">Equipment<select id="ety"></select></label></div>
+<div class="foot"><button class="btn" data-go="1">‹ Customer</button><button class="btn p" data-go="3">Next: layout ›</button></div>
+</div>
+
+<!-- 3 layout -->
+<div class="step" data-s="3">
+<div class="tools" id="tools3"></div>
+<div class="lay" id="lay3">
+<div class="card lp" id="planBox"><svg id="plan" role="img" aria-label="Top view"></svg><div class="pz"><button id="pzm" title="Smaller">−</button><span id="pzv">100%</span><button id="pzp" title="Bigger">+</button><button id="pzf" title="Fit">⤢</button></div><div id="props" class="card hide"></div><div class="phint">Wheel to zoom · drag empty space to move · drag an item · squares to stretch</div></div>
+<div class="dv" id="dv3"><i></i></div>
+<div class="r3" id="slot3"></div>
+</div>
+<div class="two hide" id="eqLay">
+<div class="card" style="padding:16px 18px">
+<label id="o1w"><span>Option</span><select id="o1"></select></label><br>
+<label id="o2w"><span>Option</span><select id="o2"></select></label><br>
+<label>Shelves per compartment <b id="sho">4</b><input id="sh" type="range" min="1" max="7" step="1" value="4" style="padding:0"></label><br>
+<label class="chk"><input id="op" type="checkbox" checked> Door open in the picture</label>
+<div id="ecap" class="small" style="margin-top:10px"></div>
+</div>
+<div class="slot" id="slot3e"></div>
+</div>
+<div class="foot"><button class="btn" data-go="2">‹ Type</button><button class="btn p" id="layDone">Layout done – see it in 3D ›</button></div>
+</div>
+
+<!-- 4 conditions -->
+<div class="step" data-s="4">
+<div class="two">
+<div class="card" id="accs">
+<div class="acc open" data-a="study"><div class="acch"><span class="ar">▸</span><b>Study</b><span class="s" id="sumStudy"></span></div><div class="accb">
+<div class="g4">
+<label>Duration<select id="dur"><option value="24">24 h</option><option value="48">48 h</option><option value="72">72 h (3 days)</option><option value="120">5 days</option><option value="168">7 days</option><option value="336">14 days</option></select></label>
+<label>Logging interval<select id="ivl"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+<label>Temperature min (°C)<input id="tlo" type="number" step="0.5"></label>
+<label>Temperature max (°C)<input id="thi" type="number" step="0.5"></label>
+<label>RH max (%)<input id="rhx" type="number" step="1"></label>
+<label>Condition<select id="cond"><option value="empty">Empty</option><option value="full">Loaded</option></select></label>
+<label>Season<select id="season"><option value="">—</option><option>Summer</option><option>Winter</option></select></label>
+<label>Start<input id="start" type="datetime-local"></label>
+</div>
+<div id="stw" style="margin-top:10px"></div>
+<div class="foot"><button class="btn p" data-save="study">Save</button></div>
+</div></div>
+<div class="acc" data-a="door"><div class="acch"><span class="ar">▸</span><b>Door-opening test</b><span class="s" id="sumDoor"></span></div><div class="accb">
+<label class="chk"><input id="tdo" type="checkbox"> Include a door-opening test</label><br>
+<div class="g4"><label>Starts at (h from start)<input id="dot" type="number" min="0" step="0.5"></label><label>Door open (min)<input id="dod" type="number" min="1" step="1"></label></div>
+<div class="small" style="margin-top:8px">Log every 1–2 min around the test, or the peak and the recovery time are missed.</div>
+<div class="foot"><button class="btn p" data-save="door">Save</button></div>
+</div></div>
+<div class="acc" data-a="power"><div class="acch"><span class="ar">▸</span><b>Power-failure test</b><span class="s" id="sumPower"></span></div><div class="accb">
+<label class="chk"><input id="tpf" type="checkbox"> Include a power-failure test</label><br>
+<div class="g4"><label>Starts at (h from start)<input id="pft" type="number" min="0" step="0.5"></label><label>Power off (min)<input id="pfd" type="number" min="1" step="1"></label></div>
+<div class="foot"><button class="btn p" data-save="power">Save</button></div>
+</div></div>
+<div class="acc" data-a="acc"><div class="acch"><span class="ar">▸</span><b>Acceptance criteria</b><span class="s" id="sumAcc"></span></div><div class="accb">
+<div class="g4"><label>Recovery after a test ≤ (min)<input id="rec" type="number" min="1" step="1"></label><label>Max spread between loggers (°C)<input id="spr" type="number" min="0" step="0.5" placeholder="optional"></label></div>
+<div class="foot"><button class="btn p" data-save="acc">Save</button></div>
+</div></div>
+<div class="acc" data-a="notes"><div class="acch"><span class="ar">▸</span><b>Notes</b><span class="s" id="sumNotes"></span></div><div class="accb">
+<textarea id="notes" rows="4" placeholder="Anything about this study – AC set point, working hours, loading…"></textarea>
+<div class="foot"><button class="btn p" data-save="notes">Save</button></div>
+</div></div>
+</div>
+<div class="slot" id="slot4"></div>
+</div>
+<div class="foot"><button class="btn" data-go="3">‹ Layout</button><button class="btn p" data-go="5">Next: loggers ›</button></div>
+</div>
+
+<!-- 5 loggers -->
+<div class="step" data-s="5">
+<div class="two">
+<div class="card" style="padding:16px 18px">
+<div id="lgStore"><div class="g4"><label>Points along<input id="px" type="number" min="1" max="20" step="1"></label><label>Points across<input id="pz" type="number" min="1" max="12" step="1"></label>
+<label>Levels<select id="pl"><option value="3">3 · low / mid / high</option><option value="2">2 · low / high</option><option value="1">1</option></select></label></div></div>
+<div id="lgEq"><label style="max-width:260px">Loggers / sensors per compartment<input id="en" type="number" min="1" max="40" step="1"></label></div>
+<br><label class="chk"><input id="lg" type="checkbox"> Show the loggers with their numbers</label>
+<div id="cnt" style="margin-top:12px;background:#eef2f7;border-radius:8px;padding:9px 12px;font-size:13px"></div>
+</div>
+<div class="slot" id="slot5"></div>
+</div>
+<div class="foot"><button class="btn" data-go="4">‹ Conditions</button><button class="btn p" data-go="6">Next: raw data ›</button></div>
+</div>
+
+<!-- 6 raw data -->
+<div class="step" data-s="6">
+<div class="two">
+<div class="card" style="padding:16px 18px">
+<div class="drop"><b style="color:var(--ink)">Raw data from the loggers / validator</b><br>Excel, CSV or text, as the device exports it.<br><span class="small">Being built – send one sample raw file from each device you use.</span></div>
+<div style="margin-top:12px;display:flex;gap:8px"><button class="btn hide" id="sim">🎓 Simulate readings</button><button class="btn hide" id="simClr">Clear</button></div>
+<div class="hide" id="resC" style="margin-top:12px"><canvas id="gr" width="600" height="300" style="width:100%;border:1px solid var(--line);border-radius:8px"></canvas><div id="resT" class="small" style="margin-top:6px"></div></div>
+</div>
+<div class="slot" id="slot6"></div>
+</div>
+<div class="foot"><button class="btn" data-go="5">‹ Loggers</button><button class="btn p" data-go="7">Next: report ›</button></div>
+</div>
+
+<!-- 7 report -->
+<div class="step" data-s="7">
+<div class="two">
+<div class="card" style="padding:16px 18px">
+<b style="color:var(--blue)">Picture &amp; video</b>
+<div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" id="snap">⬇ Picture (PNG)</button><button class="btn" id="pv">▶ Preview video</button><button class="btn p" id="rec">● Make video</button></div>
+<label style="max-width:200px">Video length<select id="vlen"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+<div id="vmsg" class="small" style="margin-top:6px"></div>
+<hr style="border:0;border-top:1px solid #eceff3;margin:16px 0">
+<b style="color:var(--blue)">Report</b>
+<div class="small" style="margin:6px 0 10px">PDF (stamped &amp; signed) + Excel + PowerPoint + Word – being built.</div>
+<b style="color:var(--blue)">Study state</b>
+<div class="seg" id="stState" style="margin-top:8px"></div>
+</div>
+<div class="slot" id="slot7"></div>
+</div>
+<div class="foot"><button class="btn" data-go="6">‹ Raw data</button><button class="btn p" id="toList2">Done – back to the studies</button></div>
+</div>
+
 </div>
 </div>
-<div class="card"><h3>Study</h3>
-<div class="r2"><label>Duration (h)<input id="dur" type="number" min="1" max="720" step="1" value="72"></label><label>Logging interval (min)<input id="ivl" type="number" min="1" max="60" step="1" value="10"></label></div>
-<div class="r3"><label>Min (°C)<input id="tlo" type="number" step="0.5" value="15"></label><label>Max (°C)<input id="thi" type="number" step="0.5" value="25"></label><label>RH max (%)<input id="rhx" type="number" step="1" value="65"></label></div>
-<label>Condition<select id="cond"><option value="empty">Empty</option><option value="full">Full (loaded)</option></select></label>
-<label class="chk"><input id="tdo" type="checkbox"> Door-opening test</label>
-<div class="r2" id="tdoW"><label>Starts at (h)<input id="dot" type="number" min="0" step="0.5" value="24"></label><label>Door open (min)<input id="dod" type="number" min="1" step="1" value="5"></label></div>
-<label class="chk"><input id="tpf" type="checkbox"> Power-failure test</label>
-<div class="r2" id="tpfW"><label>Starts at (h)<input id="pft" type="number" min="0" step="0.5" value="48"></label><label>Power off (min)<input id="pfd" type="number" min="1" step="1" value="60"></label></div>
-<div id="stw" class="small"></div>
-<div class="row" style="margin-top:6px"><button class="btn hide" id="sim">🎓 Simulate readings</button><button class="btn hide" id="simClr">Clear</button></div>
-</div>
-<div class="card hide" id="resC"><h3>Results</h3><canvas id="gr" width="600" height="300" style="width:100%;border:1px solid var(--line);border-radius:8px"></canvas><div id="resT" class="small" style="margin-top:6px"></div></div>
-<div class="card"><h3>Picture &amp; video</h3>
-<div class="row"><button class="btn" id="snap">⬇ Picture (PNG)</button><button class="btn" id="pv">▶ Preview</button><button class="btn p" id="rec">● Video</button></div>
-<label style="margin-top:8px">Video length<select id="vlen"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
-<div id="vmsg" class="small"></div>
-</div>
-</aside>
-<section><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div><div id="soon"><b>Thermal Mapping · Coming soon</b><small>3D mapping studies for storage areas, cold rooms, fridges, chambers and ovens</small></div></div></section>
-</main>
+
+<div id="tzBox"></div>
+<div id="viewHome" style="display:none"><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div><div id="soon"><b>Thermal Mapping · Coming soon</b><small>3D mapping studies for storage areas, cold rooms, fridges, chambers and ovens</small></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-/* Thermal Mapping (Bishoy, 21 Dec 2026): categories, storage-area plan editor (drag / stretch / rotate / exact values), equipment shapes, 3D with the approved rack look, picture and video (orbit + walk through the aisles). Saved on this computer as you work. */
 var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg', view = $('view');
 var DIRTY = true, MOVING = false; var R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false; view.appendChild(R.domElement);
 var Sc = new THREE.Scene(); Sc.background = new THREE.Color('#dfe3e8');
@@ -125,49 +252,172 @@ function tcol(t) { var lo = +ST.st.tlo, hi = +ST.st.thi, s = Math.max(0, Math.mi
 function bigLabel(txt, x, y, z, bg, sc) { var c = document.createElement('canvas'); c.width = 512; c.height = 96; var g = c.getContext('2d'); g.fillStyle = bg; if (g.roundRect) { g.beginPath(); g.roundRect(4, 8, 504, 80, 18); g.fill(); } else g.fillRect(4, 8, 504, 80); g.fillStyle = '#fff'; g.font = 'bold 40px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText(txt, 256, 62); var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); sp.scale.set(3.2 * (sc || 1), 0.6 * (sc || 1), 1); sp.position.set(x, y, z); sp.renderOrder = 6; G.add(sp); }
 function logger(n, x, y, z, sc) { var R0 = SIM && SIM.res[n - 1] && SIM.res[n - 1].n === n ? SIM.res[n - 1] : null, mt = R0 ? new THREE.MeshStandardMaterial({ color: tcol(R0.mean), emissive: tcol(R0.mean), emissiveIntensity: 0.25 }) : LOGM, s = new THREE.Mesh(new THREE.SphereGeometry(0.15 * (sc || 1) * (R0 && (R0.hot || R0.cold) ? 1.8 : 1), 16, 12), mt);
   if (R0 && (R0.hot || R0.cold)) { var ring = new THREE.Mesh(new THREE.TorusGeometry(0.42 * (sc || 1), 0.05 * (sc || 1), 8, 32), new THREE.MeshBasicMaterial({ color: R0.hot ? '#E24B4A' : '#378ADD' })); ring.position.set(x, y, z); ring.rotation.x = Math.PI / 2; G.add(ring); bigLabel((R0.hot ? 'HOT SPOT ' : 'COLD SPOT ') + 'DL-' + String(n).padStart(2, '0') + ' · ' + (R0.hot ? R0.max : R0.min).toFixed(1) + ' °C', x, y + 0.9 * (sc || 1), z, R0.hot ? '#A32D2D' : '#0C447C', sc); } s.position.set(x, y, z); G.add(s); label('DL-' + String(n).padStart(2, '0'), x, y, z, sc); }
-/* ---------- state ---------- */
-var TZ = /teaser=1/.test(location.search); var ST = (!TZ && (function () { try { return JSON.parse(localStorage.getItem('tmStudy') || 'null'); } catch (e) { return null; } })()) || { cat: 'store', L: 24, W: 14, H: 7, kind: 'store', px: 4, pz: 3, pl: 3, lg: true,
-  E: [{ t: 'rack', x: 2, y: 2.2, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 3.3, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 7.8, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 8.9, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'col', x: 12, y: 5.6, w: 0.6, d: 0.6, r: 0 }, { t: 'door2', wall: 's', p: 12, w: 3, h: 3 }, { t: 'evap', wall: 'n', p: 18, w: 1.8, h: 0.6 }],
-  eq: { ty: 'fridge', o1: 0, o2: 0, sh: 4, op: true, lg: true, n: 9 } };
-ST.st = ST.st || { dur: 72, ivl: 10, tlo: 15, thi: 25, rhx: 65, cond: 'empty', tdo: false, dot: 24, dod: 5, tpf: false, pft: 48, pfd: 60 }; if (!ST.eq.n) ST.eq.n = 9;
-$('rf').onclick = function (e) { e.preventDefault(); location.reload(); };
+
+/* ---------- studies (v1083: list of studies → 7 steps, like a job – Bishoy, 21 Dec 2026) ---------- */
+var TZ = /teaser=1/.test(location.search);
 var PERM = (function () { try { return JSON.parse(localStorage.getItem('akhc.tmPerm') || '{}'); } catch (e) { return {}; } })(), SIM = null;
-function save() { if (TZ) return; try { localStorage.setItem('tmStudy', JSON.stringify(ST)); } catch (e) {} }
+var CTX = (function () { try { return JSON.parse(localStorage.getItem('akhc.tmCtx') || '{}'); } catch (e) { return {}; } })();
+var STUDIES = (function () { try { return JSON.parse(localStorage.getItem('tmStudies') || '[]'); } catch (e) { return []; } })();
+function defStudy() { return { id: 'tm' + Date.now().toString(36), created: Date.now(), upd: Date.now(), step: 1, done: {}, state: 'open', no: '', co: '', coCode: '', po: '', site: '', area: '', stype: 'Initial qualification', eng: PERM.me || '',
+  cat: 'store', L: 24, W: 14, H: 7, kind: 'store', px: 4, pz: 3, pl: 3, lg: true,
+  E: [{ t: 'rack', x: 2, y: 2.2, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 3.3, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 7.8, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'rack', x: 2, y: 8.9, w: 19, d: 1.1, h: 6, r: 0 }, { t: 'col', x: 12, y: 5.6, w: 0.6, d: 0.6, r: 0 }, { t: 'door2', wall: 's', p: 12, w: 3, h: 3 }, { t: 'evap', wall: 'n', p: 18, w: 1.8, h: 0.6 }],
+  eq: { ty: 'fridge', o1: 0, o2: 0, sh: 4, op: true, lg: true, n: 9 },
+  st: { dur: 168, ivl: 10, tlo: 15, thi: 25, rhx: 65, cond: 'full', season: '', start: '', tdo: false, dot: 24, dod: 5, tpf: false, pft: 48, pfd: 60, rec: 30, spr: '', notes: '' } }; }
+(function () { if (STUDIES.length || TZ) return; try { var old = JSON.parse(localStorage.getItem('tmStudy') || 'null'); if (old && old.E) { var s = defStudy(); Object.keys(old).forEach(function (k) { s[k] = old[k]; }); s.no = 'Draft'; s.area = 'My first drawing'; s.step = 3; s.done = { 1: 1, 2: 1 }; STUDIES.push(s); } } catch (e) {} })();
+var ST = TZ ? defStudy() : null;
+function save() { if (TZ || !ST) return; ST.upd = Date.now(); try { localStorage.setItem('tmStudies', JSON.stringify(STUDIES)); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var CATS = { store: ['🏬', 'Storage areas & cold rooms', 'Warehouses, stores, cold rooms – draw the plan'], fridge: ['🧊', 'Refrigerators & freezers', 'Fridges, fridge + freezer, display, −20 / −80'], stab: ['🧪', 'Stability chambers & incubators', 'One or two tiers, inner glass door'], oven: ['🔥', 'Ovens (high temperature)', 'Ovens, depyrogenation ovens'] };
+var STEPN = ['', 'Customer', 'Type', 'Layout', 'Conditions', 'Loggers', 'Raw data', 'Report'];
+var STATE = { open: ['Open', 'p-work'], print: ['To be printed', 'p-print'], fin: ['Finished', 'p-fin'] };
+function stPill(s) { if (s.state !== 'open') return '<span class="pill ' + STATE[s.state][1] + '">' + STATE[s.state][0] + '</span>'; var n = Object.keys(s.done || {}).length; return n ? (s.step >= 6 ? '<span class="pill p-site">Loggers on site</span>' : '<span class="pill p-work">In progress</span>') : '<span class="pill p-new">Not started</span>'; }
+function fmtD(t) { if (!t) return '—'; var d = new Date(t); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+var LV = { q: '', side: '', st: 'open' };
+function renderList() { $('pgList').classList.remove('hide'); $('pgStudy').classList.add('hide');
+  var cos = {}, types = {}; STUDIES.forEach(function (s) { var c = s.co || '(no customer)'; cos[c] = (cos[c] || 0) + 1; types[s.cat] = (types[s.cat] || 0) + 1; });
+  var sb = function (k, t, n) { return '<button data-side="' + esc(k) + '" class="' + (LV.side === k ? 'on' : '') + '"><span>' + esc(t) + '</span><em>' + n + '</em></button>'; };
+  $('lside').innerHTML = '<h4>STUDIES</h4>' + sb('', 'All studies', STUDIES.length) + Object.keys(cos).sort().map(function (c) { return sb('c:' + c, c, cos[c]); }).join('') + '<h4 style="margin-top:14px">BY TYPE</h4>' + Object.keys(CATS).map(function (k) { return types[k] ? sb('t:' + k, CATS[k][1], types[k]) : ''; }).join('');
+  var inSide = function (s) { return !LV.side || (LV.side.slice(0, 2) === 'c:' ? (s.co || '(no customer)') === LV.side.slice(2) : s.cat === LV.side.slice(2)); }, q = LV.q.trim().toLowerCase(), hit = function (s) { return !q || [s.no, s.co, s.site, s.area, s.po].join(' ').toLowerCase().indexOf(q) >= 0; };
+  var A = STUDIES.filter(inSide).filter(hit), cnt = { open: 0, print: 0, fin: 0 }; A.forEach(function (s) { cnt[s.state] = (cnt[s.state] || 0) + 1; });
+  $('lseg').innerHTML = Object.keys(STATE).map(function (k) { return '<button data-lst="' + k + '" class="' + (LV.st === k ? 'on' : '') + '">' + STATE[k][0] + ' ' + cnt[k] + '</button>'; }).join('');
+  var L = A.filter(function (s) { return s.state === LV.st; }).sort(function (a, b) { return b.upd - a.upd; });
+  $('ltab').innerHTML = L.length ? '<table class="tl"><tr><th>STUDY</th><th>CUSTOMER · AREA</th><th>TYPE</th><th>DATES</th><th>STEP</th><th>STATE</th><th></th></tr>' + L.map(function (s) { var st = s.st || {}, d0 = st.start ? new Date(st.start).getTime() : 0;
+      return '<tr class="r" data-open="' + s.id + '"><td><b>' + esc(s.no || '—') + '</b></td><td>' + esc(s.co || '—') + (s.area ? ' · ' + esc(s.area) : '') + '</td><td>' + esc(CATS[s.cat] ? CATS[s.cat][1].replace(/ &.*| \(.*/, '') : '') + '</td><td>' + (d0 ? fmtD(d0) + ' – ' + fmtD(d0 + (+st.dur || 0) * 3600000) : '—') + '</td><td>' + s.step + ' · ' + STEPN[s.step] + '</td><td>' + stPill(s) + '</td><td><button class="xdel" data-del="' + s.id + '" title="Delete this study">✕</button></td></tr>'; }).join('') + '</table>'
+    : '<div class="empty">' + (STUDIES.length ? 'Nothing here.' : 'No studies yet – press <b>+ New study</b>.') + '</div>'; }
+$('lq').addEventListener('input', function () { LV.q = $('lq').value; renderList(); });
+$('pgList').addEventListener('click', function (e) { var b = e.target.closest('[data-side],[data-lst],[data-del],[data-open]'); if (!b) return;
+  if (b.dataset.side != null) { LV.side = b.dataset.side; return renderList(); } if (b.dataset.lst) { LV.st = b.dataset.lst; return renderList(); }
+  if (b.dataset.del) { e.stopPropagation(); if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Delete?'; setTimeout(function () { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '✕'; } }, 3000); return; } STUDIES = STUDIES.filter(function (s) { return s.id !== b.dataset.del; }); try { localStorage.setItem('tmStudies', JSON.stringify(STUDIES)); } catch (x) {} return renderList(); }
+  if (b.dataset.open) openStudy(b.dataset.open); });
+function nextNo(code) { var y = new Date().getFullYear(), c = code || '000', n = STUDIES.filter(function (s) { return s.coCode === c && s !== ST; }).length + 1; return 'TM-' + c + '-' + String(n).padStart(4, '0') + '-' + y; }
+$('newSt').onclick = function () { var s = defStudy(); s.no = nextNo(''); STUDIES.push(s); save(); openStudy(s.id); };
+$('toList').onclick = $('toList2').onclick = function () { save(); ST = null; renderList(); };
+
+/* ---------- one study ---------- */
+var STEP = 1;
+function openStudy(id) { ST = STUDIES.filter(function (s) { return s.id === id; })[0]; if (!ST) return renderList(); SIM = null; camSet = ''; sel = -1; $('pgList').classList.add('hide'); $('pgStudy').classList.remove('hide'); fill1(); fillCond(); fillLog(); goStep(ST.step || 1); }
+function head() { $('sTtl').textContent = ST.no || 'New study'; $('sSub').textContent = [ST.co, ST.area].filter(Boolean).join(' · ');
+  $('steps').innerHTML = STEPN.slice(1).map(function (n, i) { var k = i + 1; return '<button data-step="' + k + '" class="' + (k === STEP ? 'on' : ST.done[k] ? 'ok' : '') + '">' + k + ' ' + n + (ST.done[k] && k !== STEP ? ' ✓' : '') + '</button>'; }).join(''); }
+$('steps').addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) goStep(+b.dataset.step); });
+document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { var to = +b.dataset.go; if (to > STEP) ST.done[STEP] = 1; goStep(to); }); });
+function place(slot) { var sl = $(slot); if (sl && view.parentNode !== sl) { sl.appendChild(view); } DIRTY = true; }
+function goStep(k) { STEP = k; ST.step = Math.max(1, Math.min(7, k)); save(); document.querySelectorAll('.step').forEach(function (s) { s.classList.toggle('hide', +s.dataset.s !== k); }); head();
+  var store = ST.cat === 'store';
+  if (k === 2) fill2();
+  if (k === 3) { $('layDone').textContent = ST.cat === 'store' ? 'Layout done – see it in 3D ›' : 'Next: conditions ›'; $('lay3').classList.toggle('hide', !store); $('tools3').classList.toggle('hide', !store); $('eqLay').classList.toggle('hide', store); if (store) { place('slot3'); tools(); setMode(ST.mode || 'split'); fitPlan(); } else { place('slot3e'); eqOpts(); } }
+  if (k === 4) { place('slot4'); stCheck(); sums(); } if (k === 5) { place('slot5'); fillLog(); } if (k === 6) { place('slot6'); graph(); } if (k === 7) { place('slot7'); stateSeg(); }
+  build(); setTimeout(size, 30); }
+
+/* step 1 */
+function fill1() { var cos = CTX.cos || []; $('dlCo').innerHTML = cos.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); pos1();
+  [['fCo', 'co'], ['fPo', 'po'], ['fNo', 'no'], ['fSite', 'site'], ['fArea', 'area'], ['fType', 'stype'], ['fEng', 'eng']].forEach(function (x) { $(x[0]).value = ST[x[1]] || ''; }); if (!$('fEng').value) $('fEng').value = PERM.me || ''; }
+function pos1() { var c = ($('fCo').value || '').toLowerCase(); $('dlPo').innerHTML = (CTX.pos || []).filter(function (p) { return !c || (p.co || '').toLowerCase() === c; }).map(function (p) { return '<option value="' + esc(p.no) + '">' + esc(p.co) + '</option>'; }).join('') + '<option value="Contract">'; }
+[['fCo', 'co'], ['fPo', 'po'], ['fNo', 'no'], ['fSite', 'site'], ['fArea', 'area'], ['fType', 'stype'], ['fEng', 'eng']].forEach(function (x) { $(x[0]).addEventListener('input', function () { ST[x[1]] = $(x[0]).value; if (x[0] === 'fCo') { pos1(); var c = (CTX.cos || []).filter(function (q) { return q.name.toLowerCase() === ST.co.toLowerCase(); })[0], code = c && c.code ? String(c.code) : ''; if (code && code !== ST.coCode && (!ST.no || /^TM-\d*-/.test(ST.no) && ST.no.indexOf('TM-' + code + '-') !== 0)) { ST.coCode = code; ST.no = nextNo(code); $('fNo').value = ST.no; } } head(); save(); }); });
+
+/* step 2 */
+function fill2() { $('cats').innerHTML = Object.keys(CATS).map(function (k) { return '<button class="cat' + (ST.cat === k ? ' on' : '') + '" data-cat="' + k + '"><i>' + CATS[k][0] + '</i><b>' + CATS[k][1] + '</b><span>' + CATS[k][2] + '</span></button>'; }).join('');
+  var eq = ST.cat !== 'store'; $('eqPick').classList.toggle('hide', !eq); if (eq) { var ks = Object.keys(EQ).filter(function (k) { return EQ[k].cat === ST.cat; }); if (ks.indexOf(ST.eq.ty) < 0) { ST.eq.ty = ks[0]; ST.eq.o1 = 0; ST.eq.o2 = 0; } $('ety').innerHTML = ks.map(function (k) { return '<option value="' + k + '">' + EQ[k].name + '</option>'; }).join(''); $('ety').value = ST.eq.ty; } }
+$('cats').addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; ST.cat = b.dataset.cat; SIM = null; camSet = ''; fill2(); save(); });
+$('ety').onchange = function () { ST.eq.ty = $('ety').value; ST.eq.o1 = 0; ST.eq.o2 = 0; camSet = ''; save(); };
+
+/* step 3 – equipment options */
+function eqOpts() { var o = EQ[ST.eq.ty].o; ['o1', 'o2'].forEach(function (id, i) { $(id + 'w').firstChild.textContent = o[i][0]; $(id).innerHTML = o[i][1].map(function (v, k) { return '<option value="' + k + '">' + v + '</option>'; }).join(''); $(id).value = Math.min(+ST.eq[id] || 0, o[i][1].length - 1); }); $('sh').value = ST.eq.sh; $('sho').textContent = ST.eq.sh; $('op').checked = ST.eq.op; }
+['o1', 'o2', 'sh'].forEach(function (k) { $(k).addEventListener('input', function () { ST.eq[k] = +$(k).value; $('sho').textContent = ST.eq.sh; upd(); }); });
+$('op').onchange = function () { ST.eq.op = $('op').checked; upd(); };
+$('layDone').onclick = function () { ST.done[3] = 1; head(); save(); if (ST.cat === 'store' && ST.mode !== '3d') { setMode('3d'); $('layDone').textContent = 'Next: conditions ›'; } else goStep(4); };
+
+/* step 3 – tools, mode, divider */
 var WALL = ['door1', 'door2', 'roll', 'cold', 'win', 'split', 'evap'];
 var DEF = { rack: [8, 1.1, 6], shelf: [6, 0.6, 2.2], col: [0.5, 0.5, 0], office: [3, 2.5, 2.6], pallet: [2.4, 1.2, 1.2], door1: [1.1, 0, 2.2], door2: [2, 0, 2.4], roll: [3, 0, 3.5], cold: [1.6, 0, 2.4], win: [1.4, 0, 1], split: [1, 0, 0.32], cass: [0.6, 0.6, 0], evap: [1.8, 0, 0.6] };
 var NAME = { rack: 'Rack row', shelf: 'Shelving row', col: 'Column', office: 'Office', pallet: 'Pallets', door1: 'Door – single', door2: 'Door – double', roll: 'Roller shutter', cold: 'Cold room door', win: 'Window', split: 'AC – wall split', cass: 'AC – ceiling cassette', evap: 'AC – unit cooler' };
 var PCOL = { rack: '#BA7517', shelf: '#878787', col: '#5E5E5E', office: '#7F77DD', pallet: '#c9a06b', door1: '#D85A30', door2: '#D85A30', roll: '#D85A30', cold: '#D85A30', win: '#378ADD', split: '#1D9E75', cass: '#1D9E75', evap: '#1D9E75' };
-var sel = -1, drag = null, S0 = 1, OX = 12, OY = 12;
+var ADD = [['rack', '▭ Rack row'], ['shelf', '▤ Shelving'], ['col', '■ Column'], ['office', '⌂ Office'], ['pallet', '▦ Pallets'], ['door1', '▯ Door'], ['door2', '▯▯ Double door'], ['roll', '☰ Roller shutter'], ['cold', '❄▯ Cold room door'], ['win', '◫ Window'], ['split', '❄ Split AC'], ['cass', '❄ Cassette AC'], ['evap', '❄ Unit cooler']];
+function tools() { $('tools3').innerHTML = '<span class="lb">Add:</span>' + ADD.map(function (a) { return '<button class="btn sm" data-add="' + a[0] + '">' + a[1] + '</button>'; }).join('') +
+  '<span class="dimin" style="margin-left:12px">Space <input id="L" type="number" min="3" max="200" step="0.5" value="' + ST.L + '">×<input id="W" type="number" min="3" max="150" step="0.5" value="' + ST.W + '">×<input id="H" type="number" min="2.5" max="25" step="0.5" value="' + ST.H + '"> m <select id="kind"><option value="store">Storage area</option><option value="cold">Cold room</option></select></span>' +
+  '<div class="mode" id="mode"><button data-m="plan">Plan</button><button data-m="split">Split</button><button data-m="3d">3D</button></div>';
+  $('kind').value = ST.kind; ['L', 'W', 'H'].forEach(function (k) { $(k).addEventListener('input', function () { var v = +$(k).value; if (v > 0) { ST[k] = v; fitPlan(); upd(); } }); }); $('kind').onchange = function () { ST.kind = $('kind').value; upd(); }; }
+$('tools3').addEventListener('click', function (e) { var b = e.target.closest('[data-add],[data-m]'); if (!b) return; if (b.dataset.m) return setMode(b.dataset.m); var t = b.dataset.add, D = DEF[t], d = dims(); ST.E.push(WALL.indexOf(t) >= 0 ? { t: t, wall: t === 'evap' || t === 'split' ? 'n' : 's', p: d.L / 2, w: D[0], h: D[2] } : { t: t, x: Math.max(0, d.L / 2 - D[0] / 2), y: Math.max(0, d.W / 2 - D[1] / 2), w: D[0], d: D[1], h: D[2], r: 0 }); sel = ST.E.length - 1; if (ST.mode === '3d') setMode('split'); upd(); });
+function setMode(m) { ST.mode = m; var l = $('lay3'); l.classList.remove('m-plan', 'm-3d'); if (m !== 'split') l.classList.add('m-' + m); else if (ST.split) l.style.gridTemplateColumns = ST.split; if (m !== 'split') l.style.gridTemplateColumns = ''; document.querySelectorAll('#mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); }); setTimeout(function () { size(); fitPlan(true); }, 20); save(); }
+(function () { var dv = $('dv3'), on = false; dv.addEventListener('pointerdown', function (e) { on = true; dv.setPointerCapture(e.pointerId); }); dv.addEventListener('pointermove', function (e) { if (!on) return; var b = $('lay3').getBoundingClientRect(), f = Math.max(0.2, Math.min(0.8, (e.clientX - b.left) / b.width)); ST.split = (f * 100).toFixed(1) + '% 12px 1fr'; $('lay3').style.gridTemplateColumns = ST.split; size(); }); dv.addEventListener('pointerup', function () { on = false; save(); fitPlan(true); }); })();
+
+/* step 3 – plan in metres, zoom and pan */
+var NS = 'http://www.w3.org/2000/svg', sel = -1, drag = null, VB = null;
 function r1(v) { return Math.round(v * 10) / 10; }
 function dims() { return { L: Math.max(3, +ST.L || 24), W: Math.max(3, +ST.W || 14), H: Math.max(2.5, +ST.H || 7) }; }
 function wxy(e, L, W) { return e.wall === 's' ? { x: e.p, y: W, hz: 1 } : e.wall === 'n' ? { x: e.p, y: 0, hz: 1 } : e.wall === 'w' ? { x: 0, y: e.p, hz: 0 } : { x: L, y: e.p, hz: 0 }; }
 function el(n, a, par) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (par || $('plan')).appendChild(e); return e; }
-function drawPlan() { var d = dims(), L = d.L, W = d.W, plan = $('plan'); S0 = Math.min(336 / L, 196 / W); var s = S0; plan.innerHTML = '';
-  el('rect', { x: OX, y: OY, width: L * s, height: W * s, fill: ST.kind === 'cold' ? '#f2f8fd' : '#fff', stroke: '#5E5E5E', 'stroke-width': 3 });
-  for (var i = 1; i < L; i++) el('line', { x1: OX + i * s, y1: OY, x2: OX + i * s, y2: OY + W * s, stroke: '#e2e5e9', 'stroke-width': 0.5 }); for (var j = 1; j < W; j++) el('line', { x1: OX, y1: OY + j * s, x2: OX + L * s, y2: OY + j * s, stroke: '#e2e5e9', 'stroke-width': 0.5 });
-  ST.E.forEach(function (e, i) { var g = el('g', { 'data-i': i, style: 'cursor:move' }), bx, by, bw, bh;
-    if (WALL.indexOf(e.t) >= 0) { var q = wxy(e, L, W); bw = q.hz ? e.w * s : 7; bh = q.hz ? 7 : e.w * s; bx = OX + q.x * s - (q.hz ? bw / 2 : 3.5); by = OY + q.y * s - (q.hz ? 3.5 : bh / 2); }
-    else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; bx = OX + e.x * s; by = OY + e.y * s; bw = w * s; bh = dd * s; }
-    el('rect', { x: bx, y: by, width: bw, height: bh, fill: e.t === 'office' ? 'none' : PCOL[e.t], 'fill-opacity': /rack|shelf|pallet/.test(e.t) ? 0.55 : 1, stroke: i === sel ? '#185FA5' : PCOL[e.t], 'stroke-width': i === sel ? 2.5 : 1.5 }, g);
-    if (i === sel) { var hs = []; if (WALL.indexOf(e.t) >= 0) { var q2 = wxy(e, L, W); hs.push(q2.hz ? { x: bx + bw, y: by + bh / 2, k: 'w' } : { x: bx + bw / 2, y: by + bh, k: 'w' }); } else { hs.push({ x: bx + bw, y: by + bh / 2, k: e.r ? 'd' : 'w' }); hs.push({ x: bx + bw / 2, y: by + bh, k: e.r ? 'w' : 'd' }); }
-      hs.forEach(function (h) { el('rect', { x: h.x - 5, y: h.y - 5, width: 10, height: 10, fill: '#fff', stroke: '#185FA5', 'stroke-width': 1.5, 'data-h': h.k, style: 'cursor:nwse-resize' }, g); }); } }); }
-function pt(ev) { var b = $('plan').getBoundingClientRect(); return { x: ((ev.clientX - b.left) * 360 / b.width - OX) / S0, y: ((ev.clientY - b.top) * 220 / b.height - OY) / S0 }; }
-$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'); if (!g) { sel = -1; upd(); return; } var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: pt(ev), e0: JSON.parse(JSON.stringify(ST.E[i])) }; $('plan').setPointerCapture(ev.pointerId); upd(true); props(); });
-$('plan').addEventListener('pointermove', function (ev) { if (!drag) return; var d = dims(), L = d.L, W = d.W, p = pt(ev), e = ST.E[drag.i], o = drag.e0, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+function fitPlan(keep) { var pl = $('plan'); if (!pl || !ST) return; var d = dims(), b = pl.getBoundingClientRect(), pad = Math.max(d.L, d.W) * 0.08 + 0.8, w = d.L + pad * 2, h = d.W + pad * 2, ar = b.width && b.height ? b.width / b.height : 1.6;
+  if (w / h < ar) w = h * ar; else h = w / ar; var z = keep && VB ? VB.z : 1; VB = { x: d.L / 2 - w / z / 2, y: d.W / 2 - h / z / 2, w: w / z, h: h / z, w0: w, h0: h, z: z }; drawPlan(); }
+function setVB() { $('plan').setAttribute('viewBox', [VB.x, VB.y, VB.w, VB.h].map(function (v) { return v.toFixed(3); }).join(' ')); $('pzv').textContent = Math.round(VB.z * 100) + '%'; }
+function zoomAt(f, cx, cy) { if (!VB) return; var z = Math.max(0.5, Math.min(8, VB.z * f)); f = z / VB.z; if (cx == null) { cx = VB.x + VB.w / 2; cy = VB.y + VB.h / 2; } VB.x = cx - (cx - VB.x) / f; VB.y = cy - (cy - VB.y) / f; VB.w /= f; VB.h /= f; VB.z = z; drawPlan(); }
+$('pzm').onclick = function () { zoomAt(1 / 1.25); }; $('pzp').onclick = function () { zoomAt(1.25); }; $('pzf').onclick = function () { VB = null; fitPlan(); };
+$('plan').addEventListener('wheel', function (e) { e.preventDefault(); e.stopPropagation(); var p = pt(e); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
+function pt(ev) { var sv = $('plan'), p = sv.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var m = sv.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 }; }
+function drawPlan() { var pl = $('plan'); if (!VB) return fitPlan(); setVB(); var d = dims(), L = d.L, W = d.W, u = VB.w / 100; pl.innerHTML = ''; var NSW = { 'vector-effect': 'non-scaling-stroke' };
+  var g0 = el('g', {}); for (var i = 0; i <= L; i++) el('line', { x1: i, y1: 0, x2: i, y2: W, stroke: '#e6e9ee', 'stroke-width': i % 5 ? 0.6 : 1.2, 'vector-effect': 'non-scaling-stroke' }, g0); for (var j = 0; j <= W; j++) el('line', { x1: 0, y1: j, x2: L, y2: j, stroke: '#e6e9ee', 'stroke-width': j % 5 ? 0.6 : 1.2, 'vector-effect': 'non-scaling-stroke' }, g0);
+  el('rect', { x: 0, y: 0, width: L, height: W, fill: 'none', stroke: '#5E5E5E', 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' });
+  var t1 = el('text', { x: L / 2, y: W + 2.4 * u, 'font-size': 1.7 * u, 'text-anchor': 'middle', fill: '#5b6573' }); t1.textContent = r1(L) + ' m'; var t2 = el('text', { x: L + 1.4 * u, y: W / 2, 'font-size': 1.7 * u, fill: '#5b6573', transform: 'rotate(90 ' + (L + 1.4 * u) + ' ' + W / 2 + ')', 'text-anchor': 'middle' }); t2.textContent = r1(W) + ' m';
+  ST.E.forEach(function (e, i) { var g = el('g', { 'data-i': i, style: 'cursor:move' }), bx, by, bw, bh, wl = WALL.indexOf(e.t) >= 0, th = 0.9 * u;
+    if (wl) { var q = wxy(e, L, W); bw = q.hz ? e.w : th; bh = q.hz ? th : e.w; bx = q.x - bw / 2; by = q.y - bh / 2; } else { bw = e.r ? e.d : e.w; bh = e.r ? e.w : e.d; bx = e.x; by = e.y; }
+    el('rect', { x: bx, y: by, width: bw, height: bh, fill: e.t === 'office' ? '#f0effc' : PCOL[e.t], 'fill-opacity': /rack|shelf|pallet/.test(e.t) ? 0.6 : e.t === 'office' ? 0.6 : 1, stroke: i === sel ? '#185FA5' : PCOL[e.t], 'stroke-width': i === sel ? 3 : 1.5, 'vector-effect': 'non-scaling-stroke' }, g);
+    if (i === sel) { var hs = 1.3 * u, H = []; if (wl) { var q2 = wxy(e, L, W); H.push(q2.hz ? [bx + bw, by + bh / 2, 'w'] : [bx + bw / 2, by + bh, 'w']); } else { H.push([bx + bw, by + bh / 2, e.r ? 'd' : 'w']); H.push([bx + bw / 2, by + bh, e.r ? 'w' : 'd']); }
+      H.forEach(function (h) { el('rect', { x: h[0] - hs / 2, y: h[1] - hs / 2, width: hs, height: hs, fill: '#fff', stroke: '#185FA5', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'data-h': h[2], style: 'cursor:nwse-resize' }, g); });
+      var tx = el('text', { x: bx, y: by - 0.8 * u, 'font-size': 1.6 * u, fill: '#185FA5' }, g); tx.textContent = NAME[e.t] + ' · ' + (wl ? r1(e.w) + ' m wide' : r1(e.w) + ' × ' + r1(e.d) + (e.h ? ' × ' + r1(e.h) : '') + ' m · ' + r1(e.x) + ' m from left · ' + r1(e.y) + ' m from back'); } }); }
+$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'), p = pt(ev); $('plan').setPointerCapture(ev.pointerId);
+  if (!g) { sel = -1; drag = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: VB.x, y0: VB.y }; drawPlan(); props(); return; }
+  var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: p, e0: JSON.parse(JSON.stringify(ST.E[i])) }; drawPlan(); props(); });
+$('plan').addEventListener('pointermove', function (ev) { if (!drag) return; if (drag.pan) { var b = $('plan').getBoundingClientRect(); VB.x = drag.x0 - (ev.clientX - drag.cx) * VB.w / b.width; VB.y = drag.y0 - (ev.clientY - drag.cy) * VB.h / b.height; setVB(); return; }
+  var d = dims(), L = d.L, W = d.W, p = pt(ev), e = ST.E[drag.i], o = drag.e0, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
   if (WALL.indexOf(e.t) >= 0) { var hz = e.wall === 's' || e.wall === 'n', along = hz ? dx : dy, mx = hz ? L : W; if (drag.h) e.w = Math.max(0.5, r1(o.w + along * 2)); else e.p = Math.min(mx - e.w / 2, Math.max(e.w / 2, r1(o.p + along))); }
   else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
   else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; e.x = Math.min(L - w, Math.max(0, r1(o.x + dx))); e.y = Math.min(W - dd, Math.max(0, r1(o.y + dy))); }
-  upd(true); });
-$('plan').addEventListener('pointerup', function () { if (drag) { drag = null; upd(); } });
-function props() { var P = $('props'); if (sel < 0 || !ST.E[sel]) { P.textContent = 'Click an element to select it'; return; } var e = ST.E[sel], wl = WALL.indexOf(e.t) >= 0;
-  var f = function (k, lab, v) { return '<label style="display:inline-block;width:92px;margin:0 6px 6px 0">' + lab + '<input data-k="' + k + '" type="number" step="0.1" value="' + v + '"></label>'; };
-  P.innerHTML = '<b style="color:var(--ink)">' + NAME[e.t] + '</b><div>' + (wl ? f('p', 'Along wall (m)', e.p) + f('w', 'Width (m)', e.w) + (/door|roll|cold|win/.test(e.t) ? f('h', 'Height (m)', e.h) : '') : f('x', 'From left wall', e.x) + f('y', 'From back wall', e.y) + f('w', 'Length (m)', e.w) + f('d', 'Depth (m)', e.d) + (e.t !== 'col' && e.t !== 'cass' ? f('h', 'Height (m)', e.h) : '')) + '</div><div class="row">' +
-    (wl ? '<select id="wsel"><option value="n">Back wall</option><option value="s">Front wall</option><option value="w">Left wall</option><option value="e">Right wall</option></select>' : '<button class="btn" id="rot">⟳ Rotate 90°</button>') + '<button class="btn" id="dup">Duplicate</button><button class="btn d" id="del">Delete</button></div>';
-  P.querySelectorAll('input[data-k]').forEach(function (inp) { inp.oninput = function () { var v = +inp.value; if (!isNaN(v)) { e[inp.dataset.k] = v; upd(true); } }; });
+  drag.moved = 1; drawPlan(); });
+$('plan').addEventListener('pointerup', function () { var mv = drag && drag.moved && !drag.pan; drag = null; if (mv) { props(); upd(); } });
+document.addEventListener('keydown', function (e) { if (STEP !== 3 || sel < 0 || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; var x = ST.E[sel]; if (!x) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { ST.E.splice(sel, 1); sel = -1; props(); upd(); } else if ((e.key === 'r' || e.key === 'R') && WALL.indexOf(x.t) < 0) { x.r = x.r ? 0 : 1; upd(); } });
+function props() { var P = $('props'); if (sel < 0 || !ST.E[sel]) { P.classList.add('hide'); return; } P.classList.remove('hide'); var e = ST.E[sel], wl = WALL.indexOf(e.t) >= 0;
+  var f = function (k, lab, v) { return '<label>' + lab + '<input data-k="' + k + '" type="number" step="0.1" value="' + v + '"></label>'; };
+  P.innerHTML = '<b>' + NAME[e.t] + '</b><div style="margin-top:6px">' + (wl ? f('p', 'Along wall (m)', e.p) + f('w', 'Width (m)', e.w) + (/door|roll|cold|win/.test(e.t) ? f('h', 'Height (m)', e.h) : '') : f('x', 'From left (m)', e.x) + f('y', 'From back (m)', e.y) + f('w', 'Length (m)', e.w) + f('d', 'Depth (m)', e.d) + (e.t !== 'col' && e.t !== 'cass' ? f('h', 'Height (m)', e.h) : '')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+    (wl ? '<select id="wsel" style="width:auto;padding:4px 6px"><option value="n">Back wall</option><option value="s">Front wall</option><option value="w">Left wall</option><option value="e">Right wall</option></select>' : '<button class="btn sm" id="rot">⟳ Rotate 90°</button>') + '<button class="btn sm" id="dup">Duplicate</button><button class="btn sm d" id="del">Delete</button></div>';
+  P.querySelectorAll('input[data-k]').forEach(function (inp) { inp.oninput = function () { var v = +inp.value; if (!isNaN(v)) { e[inp.dataset.k] = v; drawPlan(); upd(true); } }; });
   if (wl) { $('wsel').value = e.wall; $('wsel').onchange = function () { e.wall = $('wsel').value; upd(); }; } else $('rot').onclick = function () { e.r = e.r ? 0 : 1; upd(); };
-  $('dup').onclick = function () { var c = JSON.parse(JSON.stringify(e)); if (wl) c.p += e.w + 0.5; else if (e.r) c.x += e.d + 1; else c.y += e.d + 1.2; ST.E.push(c); sel = ST.E.length - 1; upd(); };
-  $('del').onclick = function () { ST.E.splice(sel, 1); sel = -1; SIM = null; graph(); upd(); }; }
-$('add').onclick = function () { var t = $('tool').value, D = DEF[t], d = dims(); ST.E.push(WALL.indexOf(t) >= 0 ? { t: t, wall: t === 'evap' || t === 'split' ? 'n' : 's', p: d.L / 2, w: D[0], h: D[2] } : { t: t, x: Math.max(0, d.L / 2 - D[0] / 2), y: Math.max(0, d.W / 2 - D[1] / 2), w: D[0], d: D[1], h: D[2], r: 0 }); sel = ST.E.length - 1; upd(); };
+  $('dup').onclick = function () { var c = JSON.parse(JSON.stringify(e)); if (wl) c.p += e.w + 0.5; else if (e.r) c.x += e.d + 1; else c.y += e.d + 1.2; ST.E.push(c); sel = ST.E.length - 1; upd(); props(); };
+  $('del').onclick = function () { ST.E.splice(sel, 1); sel = -1; SIM = null; props(); upd(); }; }
+
+/* step 4 – conditions */
+var CF = ['dur', 'ivl', 'tlo', 'thi', 'rhx', 'cond', 'season', 'start', 'dot', 'dod', 'pft', 'pfd', 'rec', 'spr', 'notes'];
+function fillCond() { var s = ST.st; CF.forEach(function (k) { var x = $(k); if (!x) return; if (x.tagName === 'SELECT' && s[k] !== '' && s[k] != null && ![].some.call(x.options, function (o) { return o.value == s[k]; })) { var o = document.createElement('option'); o.value = s[k]; o.textContent = s[k] + (k === 'dur' ? ' h' : k === 'ivl' ? ' min' : ''); x.appendChild(o); } x.value = s[k] == null ? '' : s[k]; }); $('tdo').checked = !!s.tdo; $('tpf').checked = !!s.tpf; }
+CF.forEach(function (k) { var x = $(k); if (!x) return; x.addEventListener('input', function () { var v = x.value; ST.st[k] = (x.type === 'number' || /dur|ivl/.test(k)) && v !== '' ? +v : v; stCheck(); sums(); save(); }); });
+['tdo', 'tpf'].forEach(function (k) { $(k).onchange = function () { ST.st[k] = $(k).checked; stCheck(); sums(); save(); }; });
+$('accs').addEventListener('click', function (e) { var h = e.target.closest('.acch'); if (h) { h.parentNode.classList.toggle('open'); return; } var sv = e.target.closest('[data-save]'); if (sv) { var a = sv.closest('.acc'); a.classList.remove('open'); sums(); save(); var n = a.nextElementSibling; if (n && sv.dataset.save === 'study') n.classList.add('open'); if ([].every.call(document.querySelectorAll('#accs .acc'), function (x) { return !x.classList.contains('open'); })) { ST.done[4] = 1; head(); } } });
+function hTxt(h) { h = +h || 0; return h % 24 === 0 && h >= 48 ? h / 24 + ' days' : h + ' h'; }
+function sums() { var s = ST.st; $('sumStudy').textContent = hTxt(s.dur) + ' · every ' + s.ivl + ' min · ' + s.tlo + ' – ' + s.thi + ' °C' + (s.rhx ? ' · RH ≤ ' + s.rhx + ' %' : '') + ' · ' + (s.cond === 'full' ? 'loaded' : 'empty') + (s.season ? ' · ' + s.season.toLowerCase() : '');
+  $('sumDoor').textContent = s.tdo ? 'at ' + s.dot + ' h · door open ' + s.dod + ' min' : 'not included'; $('sumPower').textContent = s.tpf ? 'at ' + s.pft + ' h · power off ' + s.pfd + ' min' : 'not included';
+  $('sumAcc').textContent = 'all loggers ' + s.tlo + ' – ' + s.thi + ' °C · recovery ≤ ' + (s.rec || 30) + ' min' + (s.spr ? ' · spread ≤ ' + s.spr + ' °C' : ''); $('sumNotes').textContent = s.notes ? String(s.notes).slice(0, 60) + (s.notes.length > 60 ? '…' : '') : '—'; }
+function stCheck() { var s = ST.st, w = [], pts = s.dur * 60 / s.ivl;
+  if (s.ivl > 15) w.push('Interval over 15 min may miss short excursions – 5 to 15 min is usual for mapping.'); if (s.dur < 72 && ST.cat === 'store') w.push('Storage areas are usually mapped for at least 72 h (7 days is common, and covers weekdays and weekend).'); if (s.dur < 24 && ST.cat !== 'store') w.push('Equipment is usually mapped for at least 24 h at the set point after stabilisation.');
+  if (+s.tlo >= +s.thi) w.push('The minimum must be below the maximum.'); if (s.tdo && s.dot >= s.dur) w.push('The door test starts after the study ends.'); if (s.tpf && s.pft >= s.dur) w.push('The power-failure test starts after the study ends.'); if (s.tdo && s.tpf && Math.abs(s.dot - s.pft) * 60 < s.dod + 120) w.push('Keep the door and power tests apart, so each recovery can be read on its own.'); if (s.tdo && s.ivl > 2) w.push('For the door test log every 1–2 min around the test, or the peak and the recovery time are not seen.');
+  $('stw').innerHTML = '<div class="okm">✓ ' + Math.round(pts).toLocaleString() + ' readings per logger</div>' + w.map(function (x) { return '<div class="warn">⚠ ' + x + '</div>'; }).join(''); }
+
+/* step 5 – loggers */
+function fillLog() { $('lgStore').classList.toggle('hide', ST.cat !== 'store'); $('lgEq').classList.toggle('hide', ST.cat === 'store'); $('px').value = ST.px; $('pz').value = ST.pz; $('pl').value = ST.pl; $('en').value = ST.eq.n || 9; $('lg').checked = ST.cat === 'store' ? ST.lg : ST.eq.lg; }
+['px', 'pz', 'pl'].forEach(function (k) { $(k).addEventListener('input', function () { ST[k] = +$(k).value; SIM = null; upd(); }); });
+$('en').addEventListener('input', function () { ST.eq.n = +$('en').value; SIM = null; upd(); });
+$('lg').onchange = function () { if (ST.cat === 'store') ST.lg = $('lg').checked; else ST.eq.lg = $('lg').checked; upd(); };
+
+/* step 7 – state */
+function stateSeg() { $('stState').innerHTML = Object.keys(STATE).map(function (k) { return '<button data-sst="' + k + '" class="' + (ST.state === k ? 'on' : '') + '">' + STATE[k][0] + '</button>'; }).join(''); }
+$('stState').addEventListener('click', function (e) { var b = e.target.closest('[data-sst]'); if (!b) return; ST.state = b.dataset.sst; if (ST.state !== 'open') ST.done[7] = 1; save(); stateSeg(); head(); });
+
+/* ---------- build ---------- */
+var camSet = '';
+function build() { if (!ST) return; DIRTY = true; clear(); var key; if (ST.cat === 'store') { buildStore(); var d = dims(); key = 's' + d.L + 'x' + d.W + 'x' + d.H; if (camSet !== key) { C.position.set(d.L * 0.8, Math.max(d.L, d.W) * 0.75 + d.H, d.W * 1.5); O.target.set(0, d.H * 0.3, 0); camSet = key; } }
+  else { var Hh = buildEq(); key = 'e' + ST.eq.ty; if (camSet !== key) { C.position.set(2.6, Hh * 0.95, 3.4); O.target.set(0, Hh * 0.45, 0); camSet = key; } } save(); }
+var tm = null; function upd(fast) { if (ST.cat === 'store' && STEP === 3) drawPlan(); clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
+
+/* ---------- start ---------- */
+$('sim').onclick = function () { simulate(); }; $('simClr').onclick = function () { SIM = null; graph(); build(); };
+if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
 /* ---------- 3D storage area ---------- */
 function rack3(cx, cz, len, dep, h, rot, shelf) { var n = Math.max(1, Math.round(len / (shelf ? 1 : 2.7))), bw = len / n, lv = Math.max(2, Math.round(h / (shelf ? 0.5 : 1.3))), up = shelf ? '#9aa1aa' : '#1f5fae', beam = shelf ? '#9aa1aa' : '#E8762C';
   function P(a, y, o) { return rot ? [cx + o, y, cz + a] : [cx + a, y, cz + o]; }
@@ -223,32 +473,6 @@ function buildEq() { var q = ST.eq, t = q.ty, a = +q.o1, b = +q.o2, n = +q.sh, o
     cap = nT + ' tier(s)' + (ig ? ' · inner glass door' : '') + (t === 'depy' && a ? ' · pass-through' : ''); Hh = base + nT * (h + 0.22); }
   $('ecap').textContent = EQ[t].name + ' · ' + cap + ' · ' + LOGS.length + ' loggers';
   DL.position.set(4, 7, 5); Object.assign(DL.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); DL.shadow.camera.updateProjectionMatrix(); return Hh; }
-/* ---------- build / UI ---------- */
-var camSet = '';
-function build() { DIRTY = true; clear(); var key; if (ST.cat === 'store') { buildStore(); var d = dims(); key = 's' + d.L + 'x' + d.W + 'x' + d.H; if (camSet !== key) { C.position.set(d.L * 0.8, Math.max(d.L, d.W) * 0.75 + d.H, d.W * 1.5); O.target.set(0, d.H * 0.3, 0); camSet = key; } }
-  else { var Hh = buildEq(); key = 'e' + ST.eq.ty; if (camSet !== key) { C.position.set(2.6, Hh * 0.95, 3.4); O.target.set(0, Hh * 0.45, 0); camSet = key; } } save(); }
-var tm = null; function upd(fast) { if (drag) { drawPlan(); return; } if (SIM && !drag && SIM.cnt !== undefined) {}  if (ST.cat === 'store') { drawPlan(); if (!fast || !drag) props(); } clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
-function setCat(c) { ST.cat = c; document.querySelectorAll('#cats button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); }); $('pStore').classList.toggle('hide', c !== 'store'); $('pEq').classList.toggle('hide', c === 'store');
-  $('sub').textContent = c === 'store' ? 'Storage area · 3D layout' : c === 'fridge' ? 'Refrigerators & freezers' : c === 'stab' ? 'Stability chambers & incubators' : 'Ovens (high temperature)';
-  if (c !== 'store') { var ks = Object.keys(EQ).filter(function (k) { return EQ[k].cat === c; }); $('ety').innerHTML = ks.map(function (k) { return '<option value="' + k + '">' + EQ[k].name + '</option>'; }).join(''); if (ks.indexOf(ST.eq.ty) < 0) { ST.eq.ty = ks[0]; ST.eq.o1 = 0; ST.eq.o2 = 0; } $('ety').value = ST.eq.ty; eqOpts(); }
-  camSet = ''; upd(); }
-function eqOpts() { var o = EQ[ST.eq.ty].o; ['o1', 'o2'].forEach(function (id, i) { $(id + 'w').firstChild.textContent = o[i][0]; $(id).innerHTML = o[i][1].map(function (v, k) { return '<option value="' + k + '">' + v + '</option>'; }).join(''); $(id).value = Math.min(+ST.eq[id] || 0, o[i][1].length - 1); }); $('sh').value = ST.eq.sh; $('sho').textContent = ST.eq.sh; $('op').checked = ST.eq.op; $('elg').checked = ST.eq.lg; $('en').value = ST.eq.n; }
-document.querySelectorAll('#cats button').forEach(function (b) { b.onclick = function () { setCat(b.dataset.c); }; });
-['L', 'W', 'H'].forEach(function (k) { $(k).value = ST[k]; $(k).addEventListener('input', function () { ST[k] = +$(k).value; upd(); }); });
-$('kind').value = ST.kind; $('kind').onchange = function () { ST.kind = $('kind').value; upd(); };
-['px', 'pz', 'pl'].forEach(function (k) { $(k).value = ST[k]; $(k).addEventListener('input', function () { ST[k] = +$(k).value; upd(); }); }); $('lg').checked = ST.lg; $('lg').onchange = function () { ST.lg = $('lg').checked; upd(); };
-$('ety').onchange = function () { ST.eq.ty = $('ety').value; ST.eq.o1 = 0; ST.eq.o2 = 0; eqOpts(); camSet = ''; upd(); };
-['o1', 'o2', 'sh'].forEach(function (k) { $(k).addEventListener('input', function () { ST.eq[k] = +$(k).value; $('sho').textContent = ST.eq.sh; upd(); }); });
-$('op').onchange = function () { ST.eq.op = $('op').checked; upd(); }; $('en').addEventListener('input', function () { ST.eq.n = +$('en').value; SIM = null; upd(); }); $('elg').onchange = function () { ST.eq.lg = $('elg').checked; upd(); };
-/* ---------- study & simulation ---------- */
-['dur', 'ivl', 'tlo', 'thi', 'rhx', 'dot', 'dod', 'pft', 'pfd'].forEach(function (k) { $(k).value = ST.st[k]; $(k).addEventListener('input', function () { ST.st[k] = +$(k).value; stCheck(); save(); }); });
-$('cond').value = ST.st.cond; $('cond').onchange = function () { ST.st.cond = $('cond').value; save(); };
-['tdo', 'tpf'].forEach(function (k) { $(k).checked = !!ST.st[k]; $(k).onchange = function () { ST.st[k] = $(k).checked; stCheck(); save(); }; });
-function stCheck() { var s = ST.st, w = []; $('tdoW').classList.toggle('hide', !s.tdo); $('tpfW').classList.toggle('hide', !s.tpf);
-  var pts = s.dur * 60 / s.ivl; if (s.ivl > 15) w.push('Interval over 15 min may miss short excursions – 5 to 15 min is usual for mapping.'); if (s.dur < 72 && ST.cat === 'store') w.push('Storage areas are usually mapped for at least 72 h (7 days is common, and covers weekdays and weekend).'); if (s.dur < 24 && ST.cat !== 'store') w.push('Equipment is usually mapped for at least 24 h at the set point after stabilisation.');
-  if (s.tlo >= s.thi) w.push('The minimum must be below the maximum.'); if (s.tdo && s.dot >= s.dur) w.push('The door test starts after the study ends.'); if (s.tpf && s.pft >= s.dur) w.push('The power-failure test starts after the study ends.'); if (s.tdo && s.tpf && Math.abs(s.dot - s.pft) * 60 < s.dod + 120) w.push('Keep the door and power tests apart, so each recovery can be read on its own.'); if (s.tdo && s.ivl > 2) w.push('For the door test log every 1–2 min around the test, or the peak and the recovery time are not seen.');
-  $('stw').innerHTML = '<div>' + Math.round(pts).toLocaleString() + ' readings per logger</div>' + w.map(function (x) { return '<div style="color:#A32D2D">⚠ ' + x + '</div>'; }).join(''); }
-$('who').textContent = PERM.me ? '👤 ' + PERM.me : ''; if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
 function rnd(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; return ((h >>> 0) % 100000) / 100000; }
 function simulate() { var s = ST.st, Ls = LOGS.slice(), n = Math.min(4000, Math.round(s.dur * 60 / s.ivl) + 1), lo = +s.tlo, hi = +s.thi, mid = (lo + hi) / 2, span = hi - lo, d = ST.cat === 'store' ? dims() : { L: 1, W: 1, H: 2 };
   var res = Ls.map(function (p) { var r0 = rnd('b' + p.n), hgt = ST.cat === 'store' ? p.y / d.H : (p.y - 0.3) / 1.8, door = ST.cat === 'store' ? Math.max(0, 1 - Math.hypot(p.x, p.z - d.W / 2) / (d.L * 0.6)) : (p.z > 0 ? 0.6 : 0.2);
@@ -268,9 +492,6 @@ function graph() { if (!SIM) { $('resC').classList.add('hide'); return; } $('res
   var step = Math.max(1, Math.floor(SIM.n / 600)); all.forEach(function (r) { g.strokeStyle = r.hot ? '#E24B4A' : r.cold ? '#378ADD' : 'rgba(120,128,140,0.35)'; g.lineWidth = r.hot || r.cold ? 2 : 1; g.beginPath(); for (var i = 0; i < SIM.n; i += step) { i ? g.lineTo(X(i), Y(r.v[i])) : g.moveTo(X(i), Y(r.v[i])); } g.stroke(); }); g.lineWidth = 1;
   var nOut = all.filter(function (r) { return r.out > 0; }).length;
   $('resT').innerHTML = '<b style="color:#A32D2D">Hot spot DL-' + String(SIM.hot.n).padStart(2, '0') + ' · max ' + SIM.hot.max.toFixed(1) + ' °C</b> · <b style="color:#0C447C">Cold spot DL-' + String(SIM.cold.n).padStart(2, '0') + ' · min ' + SIM.cold.min.toFixed(1) + ' °C</b><br>' + all.length + ' loggers · ' + SIM.n.toLocaleString() + ' readings each · ' + (nOut ? nOut + ' logger(s) went outside ' + s.tlo + '–' + s.thi + ' °C (tests included)' : 'all within ' + s.tlo + '–' + s.thi + ' °C') + '<br><span style="color:#854F0B">Simulated readings – for checking the layout and the graphs only, never for a report.</span>'; }
-$('sim').onclick = function () { simulate(); };
-$('simClr').onclick = function () { SIM = null; graph(); build(); };
-stCheck();
 /* ---------- picture & video ---------- */
 $('snap').onclick = function () { R.render(Sc, C); var a = document.createElement('a'); a.download = 'Thermal mapping 3D.png'; a.href = R.domElement.toDataURL('image/png'); a.click(); };
 var PLAY = null;
@@ -292,13 +513,15 @@ $('rec').onclick = function () { if (!R.domElement.captureStream || !window.Medi
 function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); DIRTY = true; }
 new ResizeObserver(size).observe(view); size();
 (function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else { var ch = O.update(); if (ch || DIRTY || MOVING) { DIRTY = false; R.render(Sc, C); } } })();
-setCat(ST.cat || 'store');
 /* v1082: Thermal Mapping has its OWN zoom (Ctrl + wheel / Ctrl + − 0 on the drawing) – it never changes the program's zoom (v1080 shared it and the certificates grew to 278% – Bishoy, 21 Dec 2026) */
 var TMZ = 1; try { TMZ = parseFloat(localStorage.getItem('tmZoom')) || 1; } catch (e) {}
 function azApply() { TMZ = Math.max(0.5, Math.min(3, TMZ)); try { localStorage.setItem('tmZoom', String(TMZ)); } catch (e) {} C.zoom = TMZ; C.updateProjectionMatrix(); DIRTY = true; } azApply();
 window.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); TMZ *= e.deltaY < 0 ? 1.06 : 1 / 1.06; azApply(); }, { passive: false, capture: true });
 window.addEventListener('keydown', function (e) { if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[-+=_0]$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); TMZ = e.key === '0' ? 1 : TMZ * (/[-_]/.test(e.key) ? 1 / 1.15 : 1.15); azApply(); }, true);
-if (TZ) { O.enabled = false; O.autoRotate = true; O.autoRotateSpeed = 0.8; $('sim').classList.add('hide'); }
+
+if (TZ) { $('tzBox').appendChild(view); build(); O.enabled = false; O.autoRotate = true; O.autoRotateSpeed = 0.8; setTimeout(size, 30); }
+else renderList();
+window.addEventListener('resize', function () { if (ST && STEP === 3) fitPlan(true); });
 </script>
 </body>
 </html>
