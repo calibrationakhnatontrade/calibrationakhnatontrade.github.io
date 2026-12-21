@@ -32,9 +32,11 @@ label input[type=number],label select,label input[type=text]{display:block;width
 .small{font-size:12px;color:var(--mut)}#cnt{font-size:12.5px;background:#eef2f7;border-radius:8px;padding:8px 10px}
 #props{font-size:12.5px;border:1px dashed var(--line);border-radius:8px;padding:8px;margin-top:8px}
 .hide{display:none!important}
+html.emb header{display:none}html.emb #view{height:calc(100vh - 70px)}html.emb main{padding-top:8px}
 </style>
 </head>
 <body>
+<script>if (/embed=1/.test(location.search)) document.documentElement.classList.add('emb');</script>
 <header><img src="logo-en-light.png" alt="Akhnaton"><div><b>Thermal Mapping</b><small id="sub">Storage area · 3D layout</small></div><span id="who" style="margin-left:auto;font-size:13px;opacity:.9"></span><a href="#" id="rf" style="margin-left:8px" title="Refresh">⟳ Refresh</a><a href="./" style="margin-left:8px">‹ Back to the program</a></header>
 <nav id="cats">
 <button data-c="store" class="on">Storage areas &amp; cold rooms</button>
