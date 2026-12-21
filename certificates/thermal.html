@@ -292,7 +292,14 @@ $('rec').onclick = function () { if (!R.domElement.captureStream || !window.Medi
 function size() { if (PLAY && PLAY.rec) return; var w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); DIRTY = true; }
 new ResizeObserver(size).observe(view); size();
 (function loop() { requestAnimationFrame(loop); if (PLAY) { var t = (performance.now() - PLAY.t0) / 1000; if (t >= PLAY.T) endPlay(); else { camAt(t, PLAY.T); $('vst').textContent = (PLAY.rec ? '● Recording ' : '▶ Preview ') + Math.floor(t) + ' / ' + PLAY.T + ' s'; } R.render(Sc, C); } else { var ch = O.update(); if (ch || DIRTY || MOVING) { DIRTY = false; R.render(Sc, C); } } })();
-setCat(ST.cat || 'store'); if (TZ) { O.enabled = false; O.autoRotate = true; O.autoRotateSpeed = 0.8; $('sim').classList.add('hide'); }
+setCat(ST.cat || 'store');
+/* v1080: the program's zoom (− % + in the top bar, Ctrl + wheel, Ctrl + / − / 0) grows only the drawing in the middle – the top bar and the left panel keep their size (the program rule, Bishoy 8 Dec 2026) */
+function azGet() { try { return parseFloat(localStorage.getItem('akhPageZoom')) || 1; } catch (e) { return 1; } }
+function azApply() { C.zoom = Math.max(0.5, Math.min(3, azGet())); C.updateProjectionMatrix(); DIRTY = true; } azApply();
+window.addEventListener('storage', function (e) { if (e.key === 'akhPageZoom') azApply(); });
+var PW = null; try { PW = window.parent !== window && window.parent.document ? window.parent : null; } catch (e) { PW = null; }
+window.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); if (PW) PW.dispatchEvent(new WheelEvent('wheel', { deltaY: e.deltaY, ctrlKey: true, cancelable: true })); else { try { localStorage.setItem('akhPageZoom', String(Math.max(0.5, Math.min(3, azGet() * (e.deltaY < 0 ? 1.08 : 1 / 1.08))))); } catch (x) {} azApply(); } setTimeout(azApply, 30); }, { passive: false });
+window.addEventListener('keydown', function (e) { if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[-+=_0]$/.test(e.key)) return; e.preventDefault(); if (PW) PW.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, cancelable: true })); setTimeout(azApply, 30); }); if (TZ) { O.enabled = false; O.autoRotate = true; O.autoRotateSpeed = 0.8; $('sim').classList.add('hide'); }
 </script>
 </body>
 </html>
