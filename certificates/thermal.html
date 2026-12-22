@@ -147,7 +147,7 @@ html.tz #hint{display:none}
 <div class="step" data-s="3">
 <div class="tools" id="tools3"></div>
 <div class="lay" id="lay3">
-<div class="card lp" id="planBox" tabindex="-1"><svg id="plan" role="img" aria-label="Top view"></svg><div class="pz"><button id="pzm" title="Smaller">−</button><span id="pzv">100%</span><button id="pzp" title="Bigger">+</button><button id="pzf" title="Fit">⤢</button></div><div id="props" class="card hide"></div><div class="phint">Double-click an item to edit it · wheel to zoom · drag empty space to move · Ctrl + A selects all · click a size or drag a wall to resize</div></div>
+<div class="card lp" id="planBox" tabindex="-1"><svg id="plan" role="img" aria-label="Top view"></svg><div class="pz"><button id="pzm" title="Smaller">−</button><span id="pzv">100%</span><button id="pzp" title="Bigger">+</button><button id="pzf" title="Fit">⤢</button></div><div id="props" class="card hide"></div><div class="phint">Drag a box to select · Delete removes · double-click to edit · wheel to zoom · wheel-button / right-drag / Space + drag moves the drawing · click a size or drag a wall to resize</div></div>
 <div class="dv" id="dv3"><i></i></div>
 <div class="r3" id="slot3"></div>
 </div>
@@ -491,11 +491,17 @@ function dimEdit(k) { var old = document.getElementById('dimIn'); if (old) old.r
 $('plan').addEventListener('pointerdown', function (ev) { var dm = ev.target.closest('[data-dim]'); if (dm) { ev.preventDefault(); dimEdit(dm.dataset.dim); return; }
   var g = ev.target.closest('g[data-i]'), wa = ev.target.dataset && ev.target.dataset.wall, p = pt(ev); $('plan').setPointerCapture(ev.pointerId); $('planBox').focus({ preventScroll: true });
   if (wa) { drag = { wall: wa, p0: p, v0: ST[wa] }; return; }
-  if (!g) { if (!ev.shiftKey && !ev.ctrlKey) setSel([]); drag = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: VB.x, y0: VB.y }; drawPlan(); props(); return; }
+  if (!g || ev.button === 1 || ev.button === 2) { if (ev.button === 1 || ev.button === 2 || SPACE) { ev.preventDefault(); drag = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: VB.x, y0: VB.y }; return; } /* v1089: left-drag on empty space draws a selection box, like AutoCAD – left→right takes what is fully inside, right→left also what it touches; Ctrl / Shift adds; the wheel button, right button or Space + drag moves the drawing (Bishoy, 22 Dec 2026) */ if (!ev.shiftKey && !ev.ctrlKey) setSel([]); drag = { box: 1, p0: p, add: ev.shiftKey || ev.ctrlKey, base: SELS.slice() }; drawPlan(); props(); return; }
   var i = +g.dataset.i, now = Date.now(); if (LASTC && LASTC.i === i && now - LASTC.t < 450 && !ev.shiftKey && !ev.ctrlKey) { LASTC = null; drag = null; setSel([i]); edOpen(ST.E[i], i); return; } LASTC = { i: i, t: now }; /* a second click on the same item opens its editor */ if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { setSel(isSel(i) ? SELS.filter(function (x) { return x !== i; }) : SELS.concat([i])); drawPlan(); props(); return; }
   if (!isSel(i)) setSel([i]); var h = ev.target.dataset.h || null; drag = { i: i, h: SELS.length === 1 ? h : null, p0: p, e0: {} }; SELS.forEach(function (k) { drag.e0[k] = JSON.parse(JSON.stringify(ST.E[k])); }); drawPlan(); props(); });
 $('plan').addEventListener('dblclick', function (ev) { var g = ev.target.closest && ev.target.closest('g[data-i]'), i = g ? +g.dataset.i : sel; if (i >= 0 && ST.E[i]) edOpen(ST.E[i], i); });
-$('plan').addEventListener('pointermove', function (ev) { if (!drag) return; if (drag.pan) { var b = $('plan').getBoundingClientRect(); VB.x = drag.x0 - (ev.clientX - drag.cx) * VB.w / b.width; VB.y = drag.y0 - (ev.clientY - drag.cy) * VB.h / b.height; setVB(); return; }
+function elBox(e, L, W) { if (WALL.indexOf(e.t) >= 0) { var q = wxy(e, L, W); return q.hz ? [q.x - e.w / 2, q.y - 0.2, q.x + e.w / 2, q.y + 0.2] : [q.x - 0.2, q.y - e.w / 2, q.x + 0.2, q.y + e.w / 2]; } var w = e.r ? e.d : e.w, d = e.r ? e.w : e.d; return [e.x, e.y, e.x + w, e.y + d]; }
+var SPACE = false; document.addEventListener('keydown', function (e) { if (e.code === 'Space' && STEP === 3 && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { SPACE = true; e.preventDefault(); } }); document.addEventListener('keyup', function (e) { if (e.code === 'Space') SPACE = false; });
+$('plan').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+$('plan').addEventListener('pointermove', function (ev) { if (!drag) return; if (drag.box) { var p = pt(ev), x0 = Math.min(drag.p0.x, p.x), x1 = Math.max(drag.p0.x, p.x), y0 = Math.min(drag.p0.y, p.y), y1 = Math.max(drag.p0.y, p.y), cross = p.x < drag.p0.x, d0 = dims(), hit = [];
+    ST.E.forEach(function (e, i) { var b = elBox(e, d0.L, d0.W); if (cross ? !(b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) : (b[0] >= x0 && b[2] <= x1 && b[1] >= y0 && b[3] <= y1)) hit.push(i); });
+    var s = drag.add ? drag.base.concat(hit.filter(function (i) { return drag.base.indexOf(i) < 0; })) : hit; setSel(s); drawPlan(); var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', x0); r.setAttribute('y', y0); r.setAttribute('width', x1 - x0); r.setAttribute('height', y1 - y0); r.setAttribute('fill', cross ? 'rgba(59,109,17,.08)' : 'rgba(24,95,165,.08)'); r.setAttribute('stroke', cross ? '#3B6D11' : '#185FA5'); r.setAttribute('stroke-width', 1.5); r.setAttribute('vector-effect', 'non-scaling-stroke'); if (cross) r.setAttribute('stroke-dasharray', '6 4'); $('plan').appendChild(r); drag.moved = 1; return; }
+  if (drag.pan) { var b = $('plan').getBoundingClientRect(); VB.x = drag.x0 - (ev.clientX - drag.cx) * VB.w / b.width; VB.y = drag.y0 - (ev.clientY - drag.cy) * VB.h / b.height; setVB(); return; }
   var p = pt(ev);
   if (drag.wall) { var nv = drag.v0 + (drag.wall === 'L' ? p.x - drag.p0.x : p.y - drag.p0.y); dimSet(drag.wall, nv); drag.moved = 1; drawPlan(); clearTimeout(drag.t); drag.t = setTimeout(function () { SIM = null; build(); }, 150); return; }
   var d = dims(), L = d.L, W = d.W, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
@@ -504,7 +510,7 @@ $('plan').addEventListener('pointermove', function (ev) { if (!drag) return; if 
     else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
     else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; e.x = Math.min(L - w, Math.max(0, r1(o.x + dx))); e.y = Math.min(W - dd, Math.max(0, r1(o.y + dy))); } });
   drag.moved = 1; drawPlan(); });
-$('plan').addEventListener('pointerup', function () { var mv = drag && drag.moved && !drag.pan, wl = drag && drag.wall; drag = null; if (mv) { if (wl) { save(); fitPlan(true); } props(); upd(); } });
+$('plan').addEventListener('pointerup', function () { if (drag && drag.box) { drag = null; drawPlan(); props(); return; } var mv = drag && drag.moved && !drag.pan, wl = drag && drag.wall; drag = null; if (mv) { if (wl) { save(); fitPlan(true); } props(); upd(); } });
 document.addEventListener('keydown', function (e) { if (!ST || STEP !== 3 || ST.cat !== 'store' || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
   if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); setSel(ST.E.map(function (x, i) { return i; })); drawPlan(); props(); return; }
   if (e.key === 'Escape') { setSel([]); drawPlan(); props(); return; } if (!SELS.length) return;
