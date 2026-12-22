@@ -51,7 +51,7 @@ table.tl td{padding:11px 12px;border-bottom:1px solid #eceff3;font-size:13.5px}t
 .dimin{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}.dimin input{width:62px;padding:5px 6px}.dimin select{width:auto;padding:5px 6px}
 .lay{flex:1;min-height:0;display:grid;grid-template-columns:1fr 12px 1fr}
 .lay.m-plan{grid-template-columns:1fr 0 0}.lay.m-3d{grid-template-columns:0 0 1fr}.lay.m-plan>.r3,.lay.m-3d>.lp,.lay.m-plan>.dv,.lay.m-3d>.dv{display:none}
-.lp{position:relative;overflow:hidden;min-width:0}.r3{position:relative;overflow:hidden;min-width:0;border-radius:12px}
+.lp{position:relative;overflow:hidden;min-width:0;outline:none}.step[data-s="3"]{user-select:none}.step[data-s="3"] input{user-select:text}.r3{position:relative;overflow:hidden;min-width:0;border-radius:12px}
 .dv{cursor:col-resize;display:flex;align-items:center;justify-content:center}.dv i{width:5px;height:56px;border-radius:3px;background:#9aa1aa}
 #plan{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:default}
 .pz{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}.pz button{border:0;background:none;padding:5px 9px;cursor:pointer;font:inherit}
@@ -136,7 +136,7 @@ html.tz #hint{display:none}
 <div class="step" data-s="3">
 <div class="tools" id="tools3"></div>
 <div class="lay" id="lay3">
-<div class="card lp" id="planBox"><svg id="plan" role="img" aria-label="Top view"></svg><div class="pz"><button id="pzm" title="Smaller">−</button><span id="pzv">100%</span><button id="pzp" title="Bigger">+</button><button id="pzf" title="Fit">⤢</button></div><div id="props" class="card hide"></div><div class="phint">Wheel to zoom · drag empty space to move · drag an item · squares to stretch</div></div>
+<div class="card lp" id="planBox" tabindex="-1"><svg id="plan" role="img" aria-label="Top view"></svg><div class="pz"><button id="pzm" title="Smaller">−</button><span id="pzv">100%</span><button id="pzp" title="Bigger">+</button><button id="pzf" title="Fit">⤢</button></div><div id="props" class="card hide"></div><div class="phint">Wheel to zoom · drag empty space to move · Ctrl + A selects all · Delete removes · click a size or drag a wall to resize</div></div>
 <div class="dv" id="dv3"><i></i></div>
 <div class="r3" id="slot3"></div>
 </div>
@@ -313,7 +313,7 @@ $('toList').onclick = $('toList2').onclick = function () { save(); ST = null; re
 
 /* ---------- one study ---------- */
 var STEP = 1;
-function openStudy(id) { ST = STUDIES.filter(function (s) { return s.id === id; })[0]; if (!ST) return renderList(); SIM = null; camSet = ''; sel = -1; $('pgList').classList.add('hide'); $('pgStudy').classList.remove('hide'); fill1(); fillCond(); fillLog(); goStep(ST.step || 1); }
+function openStudy(id) { ST = STUDIES.filter(function (s) { return s.id === id; })[0]; if (!ST) return renderList(); SIM = null; camSet = ''; setSel([]); $('pgList').classList.add('hide'); $('pgStudy').classList.remove('hide'); fill1(); fillCond(); fillLog(); goStep(ST.step || 1); }
 function head() { $('sTtl').textContent = ST.no || 'New study'; $('sSub').textContent = [ST.co, ST.area].filter(Boolean).join(' · ');
   $('steps').innerHTML = STEPN.slice(1).map(function (n, i) { var k = i + 1; return '<button data-step="' + k + '" class="' + (k === STEP ? 'on' : ST.done[k] ? 'ok' : '') + '">' + k + ' ' + n + (ST.done[k] && k !== STEP ? ' ✓' : '') + '</button>'; }).join(''); }
 $('steps').addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) goStep(+b.dataset.step); });
@@ -393,8 +393,8 @@ var ADD = [['rack', '▭ Rack row'], ['shelf', '▤ Shelving'], ['col', '■ Col
 function tools() { $('tools3').innerHTML = '<span class="lb">Add:</span>' + ADD.map(function (a) { return '<button class="btn sm" data-add="' + a[0] + '">' + a[1] + '</button>'; }).join('') +
   '<span class="dimin" style="margin-left:12px">Space <input id="L" type="number" min="3" max="200" step="0.5" value="' + ST.L + '">×<input id="W" type="number" min="3" max="150" step="0.5" value="' + ST.W + '">×<input id="H" type="number" min="2.5" max="25" step="0.5" value="' + ST.H + '"> m <select id="kind"><option value="store">Storage area</option><option value="cold">Cold room</option></select></span>' +
   '<div class="mode" id="mode"><button data-m="plan">Plan</button><button data-m="split">Split</button><button data-m="3d">3D</button></div>';
-  $('kind').value = ST.kind; ['L', 'W', 'H'].forEach(function (k) { $(k).addEventListener('input', function () { var v = +$(k).value; if (v > 0) { ST[k] = v; fitPlan(); upd(); } }); }); $('kind').onchange = function () { ST.kind = $('kind').value; upd(); }; }
-$('tools3').addEventListener('click', function (e) { var b = e.target.closest('[data-add],[data-m]'); if (!b) return; if (b.dataset.m) return setMode(b.dataset.m); var t = b.dataset.add, D = DEF[t], d = dims(); ST.E.push(WALL.indexOf(t) >= 0 ? { t: t, wall: t === 'evap' || t === 'split' ? 'n' : 's', p: d.L / 2, w: D[0], h: D[2] } : { t: t, x: Math.max(0, d.L / 2 - D[0] / 2), y: Math.max(0, d.W / 2 - D[1] / 2), w: D[0], d: D[1], h: D[2], r: 0 }); sel = ST.E.length - 1; if (ST.mode === '3d') setMode('split'); upd(); });
+  $('kind').value = ST.kind; ['L', 'W', 'H'].forEach(function (k) { $(k).addEventListener('input', function () { var v = +$(k).value; if (v >= (k === 'H' ? 2.5 : 3)) { if (k === 'H') ST.H = v; else dimSet(k, v); SIM = null; fitPlan(true); upd(true); } }); }); $('kind').onchange = function () { ST.kind = $('kind').value; upd(); }; }
+$('tools3').addEventListener('click', function (e) { var b = e.target.closest('[data-add],[data-m]'); if (!b) return; if (b.dataset.m) return setMode(b.dataset.m); var t = b.dataset.add, D = DEF[t], d = dims(); ST.E.push(WALL.indexOf(t) >= 0 ? { t: t, wall: t === 'evap' || t === 'split' ? 'n' : 's', p: d.L / 2, w: D[0], h: D[2] } : { t: t, x: Math.max(0, d.L / 2 - D[0] / 2), y: Math.max(0, d.W / 2 - D[1] / 2), w: D[0], d: D[1], h: D[2], r: 0 }); setSel([ST.E.length - 1]); if (ST.mode === '3d') setMode('split'); upd(); props(); });
 function setMode(m) { ST.mode = m; var l = $('lay3'); l.classList.remove('m-plan', 'm-3d'); if (m !== 'split') l.classList.add('m-' + m); else if (ST.split) l.style.gridTemplateColumns = ST.split; if (m !== 'split') l.style.gridTemplateColumns = ''; document.querySelectorAll('#mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); }); setTimeout(function () { size(); fitPlan(true); }, 20); save(); }
 (function () { var dv = $('dv3'), on = false; dv.addEventListener('pointerdown', function (e) { on = true; dv.setPointerCapture(e.pointerId); }); dv.addEventListener('pointermove', function (e) { if (!on) return; var b = $('lay3').getBoundingClientRect(), f = Math.max(0.2, Math.min(0.8, (e.clientX - b.left) / b.width)); ST.split = (f * 100).toFixed(1) + '% 12px 1fr'; $('lay3').style.gridTemplateColumns = ST.split; size(); }); dv.addEventListener('pointerup', function () { on = false; save(); fitPlan(true); }); })();
 
@@ -411,36 +411,59 @@ function zoomAt(f, cx, cy) { if (!VB) return; var z = Math.max(0.5, Math.min(8, 
 $('pzm').onclick = function () { zoomAt(1 / 1.25); }; $('pzp').onclick = function () { zoomAt(1.25); }; $('pzf').onclick = function () { VB = null; fitPlan(); };
 $('plan').addEventListener('wheel', function (e) { e.preventDefault(); e.stopPropagation(); var p = pt(e); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
 function pt(ev) { var sv = $('plan'), p = sv.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var m = sv.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 }; }
-function drawPlan() { var pl = $('plan'); if (!VB) return fitPlan(); setVB(); var d = dims(), L = d.L, W = d.W, u = VB.w / 100; pl.innerHTML = ''; var NSW = { 'vector-effect': 'non-scaling-stroke' };
+/* v1087: many selected (Ctrl + A, Shift/Ctrl + click), Delete removes them all; the room's length and width edited on the drawing (click the number, or drag the right / bottom wall) – live with the fields above and the 3D (Bishoy, 22 Dec 2026) */
+var SELS = [];
+function isSel(i) { return SELS.indexOf(i) >= 0; }
+function setSel(a) { SELS = a.slice(); sel = SELS.length === 1 ? SELS[0] : -1; }
+function drawPlan() { var pl = $('plan'); if (!VB) return fitPlan(); setVB(); var d = dims(), L = d.L, W = d.W, u = VB.w / 100; pl.innerHTML = '';
   var g0 = el('g', {}); for (var i = 0; i <= L; i++) el('line', { x1: i, y1: 0, x2: i, y2: W, stroke: '#e6e9ee', 'stroke-width': i % 5 ? 0.6 : 1.2, 'vector-effect': 'non-scaling-stroke' }, g0); for (var j = 0; j <= W; j++) el('line', { x1: 0, y1: j, x2: L, y2: j, stroke: '#e6e9ee', 'stroke-width': j % 5 ? 0.6 : 1.2, 'vector-effect': 'non-scaling-stroke' }, g0);
   el('rect', { x: 0, y: 0, width: L, height: W, fill: 'none', stroke: '#5E5E5E', 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' });
-  var t1 = el('text', { x: L / 2, y: W + 2.4 * u, 'font-size': 1.7 * u, 'text-anchor': 'middle', fill: '#5b6573' }); t1.textContent = r1(L) + ' m'; var t2 = el('text', { x: L + 1.4 * u, y: W / 2, 'font-size': 1.7 * u, fill: '#5b6573', transform: 'rotate(90 ' + (L + 1.4 * u) + ' ' + W / 2 + ')', 'text-anchor': 'middle' }); t2.textContent = r1(W) + ' m';
-  ST.E.forEach(function (e, i) { var g = el('g', { 'data-i': i, style: 'cursor:move' }), bx, by, bw, bh, wl = WALL.indexOf(e.t) >= 0, th = 0.9 * u;
+  /* the two walls you can drag, and the two sizes you can click */
+  el('line', { x1: L, y1: 0, x2: L, y2: W, stroke: 'transparent', 'stroke-width': 14, 'vector-effect': 'non-scaling-stroke', 'data-wall': 'L', style: 'cursor:ew-resize' }); el('line', { x1: 0, y1: W, x2: L, y2: W, stroke: 'transparent', 'stroke-width': 14, 'vector-effect': 'non-scaling-stroke', 'data-wall': 'W', style: 'cursor:ns-resize' });
+  var hw = 1.1 * u; el('rect', { x: L - hw / 2, y: W / 2 - hw * 1.4, width: hw, height: hw * 2.8, rx: hw / 3, fill: '#fff', stroke: '#5E5E5E', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'data-wall': 'L', style: 'cursor:ew-resize' }); el('rect', { x: L / 2 - hw * 1.4, y: W - hw / 2, width: hw * 2.8, height: hw, rx: hw / 3, fill: '#fff', stroke: '#5E5E5E', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'data-wall': 'W', style: 'cursor:ns-resize' });
+  var lb = function (x, y, txt, k, rot) { var g = el('g', { 'data-dim': k, style: 'cursor:pointer' }), w = 7.6 * u, h = 2.6 * u; el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: h / 2, fill: '#fff', stroke: '#185FA5', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', transform: rot ? 'rotate(90 ' + x + ' ' + y + ')' : '' }, g); var tx = el('text', { x: x, y: y + 0.6 * u, 'font-size': 1.7 * u, 'text-anchor': 'middle', fill: '#185FA5', 'font-weight': 600, transform: rot ? 'rotate(90 ' + x + ' ' + y + ')' : '' }, g); tx.textContent = txt + ' ✎'; };
+  lb(L / 2, W + 3.8 * u, r1(L) + ' m', 'L'); lb(L + 3.8 * u, W / 2, r1(W) + ' m', 'W', 1);
+  ST.E.forEach(function (e, i) { var on = isSel(i), g = el('g', { 'data-i': i, style: 'cursor:move' }), bx, by, bw, bh, wl = WALL.indexOf(e.t) >= 0, th = 0.9 * u;
     if (wl) { var q = wxy(e, L, W); bw = q.hz ? e.w : th; bh = q.hz ? th : e.w; bx = q.x - bw / 2; by = q.y - bh / 2; } else { bw = e.r ? e.d : e.w; bh = e.r ? e.w : e.d; bx = e.x; by = e.y; }
-    el('rect', { x: bx, y: by, width: bw, height: bh, fill: e.t === 'office' ? '#f0effc' : PCOL[e.t], 'fill-opacity': /rack|shelf|pallet/.test(e.t) ? 0.6 : e.t === 'office' ? 0.6 : 1, stroke: i === sel ? '#185FA5' : PCOL[e.t], 'stroke-width': i === sel ? 3 : 1.5, 'vector-effect': 'non-scaling-stroke' }, g);
+    el('rect', { x: bx, y: by, width: bw, height: bh, fill: e.t === 'office' ? '#f0effc' : PCOL[e.t], 'fill-opacity': /rack|shelf|pallet/.test(e.t) ? 0.6 : e.t === 'office' ? 0.6 : 1, stroke: on ? '#185FA5' : PCOL[e.t], 'stroke-width': on ? 3 : 1.5, 'stroke-dasharray': on && SELS.length > 1 ? '6 3' : '', 'vector-effect': 'non-scaling-stroke' }, g);
     if (i === sel) { var hs = 1.3 * u, H = []; if (wl) { var q2 = wxy(e, L, W); H.push(q2.hz ? [bx + bw, by + bh / 2, 'w'] : [bx + bw / 2, by + bh, 'w']); } else { H.push([bx + bw, by + bh / 2, e.r ? 'd' : 'w']); H.push([bx + bw / 2, by + bh, e.r ? 'w' : 'd']); }
       H.forEach(function (h) { el('rect', { x: h[0] - hs / 2, y: h[1] - hs / 2, width: hs, height: hs, fill: '#fff', stroke: '#185FA5', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'data-h': h[2], style: 'cursor:nwse-resize' }, g); });
       var tx = el('text', { x: bx, y: by - 0.8 * u, 'font-size': 1.6 * u, fill: '#185FA5' }, g); tx.textContent = NAME[e.t] + ' · ' + (wl ? r1(e.w) + ' m wide' : r1(e.w) + ' × ' + r1(e.d) + (e.h ? ' × ' + r1(e.h) : '') + ' m · ' + r1(e.x) + ' m from left · ' + r1(e.y) + ' m from back'); } }); }
-$('plan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-i]'), p = pt(ev); $('plan').setPointerCapture(ev.pointerId);
-  if (!g) { sel = -1; drag = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: VB.x, y0: VB.y }; drawPlan(); props(); return; }
-  var i = +g.dataset.i; sel = i; drag = { i: i, h: ev.target.dataset.h || null, p0: p, e0: JSON.parse(JSON.stringify(ST.E[i])) }; drawPlan(); props(); });
+function dimSet(k, v) { v = Math.max(3, Math.min(k === 'L' ? 200 : 150, Math.round(v * 2) / 2)); ST[k] = v; var f = $(k); if (f && document.activeElement !== f) f.value = v; ST.E.forEach(function (e) { if (WALL.indexOf(e.t) >= 0) { var mx = (e.wall === 's' || e.wall === 'n') ? ST.L : ST.W; e.p = Math.min(Math.max(e.w / 2, e.p), mx - e.w / 2); } }); }
+function dimEdit(k) { var old = document.getElementById('dimIn'); if (old) old.remove(); var g = $('plan').querySelector('[data-dim="' + k + '"]'); if (!g) return; var b = g.getBoundingClientRect(), box = $('planBox').getBoundingClientRect(), inp = document.createElement('input');
+  inp.id = 'dimIn'; inp.type = 'number'; inp.step = '0.5'; inp.min = '3'; inp.value = ST[k]; inp.style.cssText = 'position:absolute;z-index:5;width:90px;padding:5px 8px;border:2px solid #185FA5;border-radius:8px;font-size:14px;font-weight:600;left:' + (b.left - box.left + b.width / 2 - 45) + 'px;top:' + (b.top - box.top + b.height / 2 - 16) + 'px';
+  $('planBox').appendChild(inp); inp.focus(); inp.select(); var dt = null;
+  inp.addEventListener('input', function () { var v = +inp.value; if (v >= 3) { dimSet(k, v); drawPlan(); clearTimeout(dt); dt = setTimeout(function () { SIM = null; build(); }, 120); } });
+  var fin = 0, done = function () { if (fin) return; fin = 1; if (inp.parentNode) inp.parentNode.removeChild(inp); save(); fitPlan(true); upd(); }; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); done(); } }); inp.addEventListener('blur', done); }
+$('plan').addEventListener('pointerdown', function (ev) { var dm = ev.target.closest('[data-dim]'); if (dm) { ev.preventDefault(); dimEdit(dm.dataset.dim); return; }
+  var g = ev.target.closest('g[data-i]'), wa = ev.target.dataset && ev.target.dataset.wall, p = pt(ev); $('plan').setPointerCapture(ev.pointerId); $('planBox').focus({ preventScroll: true });
+  if (wa) { drag = { wall: wa, p0: p, v0: ST[wa] }; return; }
+  if (!g) { if (!ev.shiftKey && !ev.ctrlKey) setSel([]); drag = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: VB.x, y0: VB.y }; drawPlan(); props(); return; }
+  var i = +g.dataset.i; if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { setSel(isSel(i) ? SELS.filter(function (x) { return x !== i; }) : SELS.concat([i])); drawPlan(); props(); return; }
+  if (!isSel(i)) setSel([i]); var h = ev.target.dataset.h || null; drag = { i: i, h: SELS.length === 1 ? h : null, p0: p, e0: {} }; SELS.forEach(function (k) { drag.e0[k] = JSON.parse(JSON.stringify(ST.E[k])); }); drawPlan(); props(); });
 $('plan').addEventListener('pointermove', function (ev) { if (!drag) return; if (drag.pan) { var b = $('plan').getBoundingClientRect(); VB.x = drag.x0 - (ev.clientX - drag.cx) * VB.w / b.width; VB.y = drag.y0 - (ev.clientY - drag.cy) * VB.h / b.height; setVB(); return; }
-  var d = dims(), L = d.L, W = d.W, p = pt(ev), e = ST.E[drag.i], o = drag.e0, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
-  if (WALL.indexOf(e.t) >= 0) { var hz = e.wall === 's' || e.wall === 'n', along = hz ? dx : dy, mx = hz ? L : W; if (drag.h) e.w = Math.max(0.5, r1(o.w + along * 2)); else e.p = Math.min(mx - e.w / 2, Math.max(e.w / 2, r1(o.p + along))); }
-  else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
-  else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; e.x = Math.min(L - w, Math.max(0, r1(o.x + dx))); e.y = Math.min(W - dd, Math.max(0, r1(o.y + dy))); }
+  var p = pt(ev);
+  if (drag.wall) { var nv = drag.v0 + (drag.wall === 'L' ? p.x - drag.p0.x : p.y - drag.p0.y); dimSet(drag.wall, nv); drag.moved = 1; drawPlan(); clearTimeout(drag.t); drag.t = setTimeout(function () { SIM = null; build(); }, 150); return; }
+  var d = dims(), L = d.L, W = d.W, dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  SELS.forEach(function (k) { var e = ST.E[k], o = drag.e0[k]; if (!e || !o) return;
+    if (WALL.indexOf(e.t) >= 0) { if (!drag.h && SELS.length === 1) { var dn = [['n', Math.abs(p.y)], ['s', Math.abs(W - p.y)], ['w', Math.abs(p.x)], ['e', Math.abs(L - p.x)]].sort(function (a, b) { return a[1] - b[1]; })[0][0]; e.wall = dn; var hz2 = dn === 's' || dn === 'n', mx2 = hz2 ? L : W; e.p = Math.min(mx2 - e.w / 2, Math.max(e.w / 2, r1(hz2 ? p.x : p.y))); return; } /* v1087: a door / window / AC follows the pointer to whichever wall is nearest */ var hz = e.wall === 's' || e.wall === 'n', along = hz ? dx : dy, mx = hz ? L : W; if (drag.h) e.w = Math.max(0.5, r1(o.w + along * 2)); else e.p = Math.min(mx - e.w / 2, Math.max(e.w / 2, r1(o.p + along))); }
+    else if (drag.h === 'w') e.w = Math.max(0.3, r1(o.w + (e.r ? dy : dx))); else if (drag.h === 'd') e.d = Math.max(0.3, r1(o.d + (e.r ? dx : dy)));
+    else { var w = e.r ? e.d : e.w, dd = e.r ? e.w : e.d; e.x = Math.min(L - w, Math.max(0, r1(o.x + dx))); e.y = Math.min(W - dd, Math.max(0, r1(o.y + dy))); } });
   drag.moved = 1; drawPlan(); });
-$('plan').addEventListener('pointerup', function () { var mv = drag && drag.moved && !drag.pan; drag = null; if (mv) { props(); upd(); } });
-document.addEventListener('keydown', function (e) { if (STEP !== 3 || sel < 0 || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; var x = ST.E[sel]; if (!x) return;
-  if (e.key === 'Delete' || e.key === 'Backspace') { ST.E.splice(sel, 1); sel = -1; props(); upd(); } else if ((e.key === 'r' || e.key === 'R') && WALL.indexOf(x.t) < 0) { x.r = x.r ? 0 : 1; upd(); } });
-function props() { var P = $('props'); if (sel < 0 || !ST.E[sel]) { P.classList.add('hide'); return; } P.classList.remove('hide'); var e = ST.E[sel], wl = WALL.indexOf(e.t) >= 0;
+$('plan').addEventListener('pointerup', function () { var mv = drag && drag.moved && !drag.pan, wl = drag && drag.wall; drag = null; if (mv) { if (wl) { save(); fitPlan(true); } props(); upd(); } });
+document.addEventListener('keydown', function (e) { if (!ST || STEP !== 3 || ST.cat !== 'store' || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); setSel(ST.E.map(function (x, i) { return i; })); drawPlan(); props(); return; }
+  if (e.key === 'Escape') { setSel([]); drawPlan(); props(); return; } if (!SELS.length) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); ST.E = ST.E.filter(function (x, i) { return !isSel(i); }); setSel([]); SIM = null; props(); upd(); }
+  else if ((e.key === 'r' || e.key === 'R') && sel >= 0 && WALL.indexOf(ST.E[sel].t) < 0) { ST.E[sel].r = ST.E[sel].r ? 0 : 1; upd(); } });
+function props() { var P = $('props'); if (SELS.length > 1) { P.classList.remove('hide'); P.innerHTML = '<b>' + SELS.length + ' items selected</b><div class="small" style="margin:4px 0 8px">Drag one to move them all · Delete removes them · Esc clears</div><div style="display:flex;gap:6px"><button class="btn sm d" id="delAll">Delete ' + SELS.length + '</button><button class="btn sm" id="selNone">Clear selection</button></div>'; $('delAll').onclick = function () { ST.E = ST.E.filter(function (x, i) { return !isSel(i); }); setSel([]); SIM = null; props(); upd(); }; $('selNone').onclick = function () { setSel([]); drawPlan(); props(); }; return; } if (sel < 0 || !ST.E[sel]) { P.classList.add('hide'); return; } P.classList.remove('hide'); var e = ST.E[sel], wl = WALL.indexOf(e.t) >= 0;
   var f = function (k, lab, v) { return '<label>' + lab + '<input data-k="' + k + '" type="number" step="0.1" value="' + v + '"></label>'; };
   P.innerHTML = '<b>' + NAME[e.t] + '</b><div style="margin-top:6px">' + (wl ? f('p', 'Along wall (m)', e.p) + f('w', 'Width (m)', e.w) + (/door|roll|cold|win/.test(e.t) ? f('h', 'Height (m)', e.h) : '') : f('x', 'From left (m)', e.x) + f('y', 'From back (m)', e.y) + f('w', 'Length (m)', e.w) + f('d', 'Depth (m)', e.d) + (e.t !== 'col' && e.t !== 'cass' ? f('h', 'Height (m)', e.h) : '')) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
     (wl ? '<select id="wsel" style="width:auto;padding:4px 6px"><option value="n">Back wall</option><option value="s">Front wall</option><option value="w">Left wall</option><option value="e">Right wall</option></select>' : '<button class="btn sm" id="rot">⟳ Rotate 90°</button>') + '<button class="btn sm" id="dup">Duplicate</button><button class="btn sm d" id="del">Delete</button></div>';
   P.querySelectorAll('input[data-k]').forEach(function (inp) { inp.oninput = function () { var v = +inp.value; if (!isNaN(v)) { e[inp.dataset.k] = v; drawPlan(); upd(true); } }; });
   if (wl) { $('wsel').value = e.wall; $('wsel').onchange = function () { e.wall = $('wsel').value; upd(); }; } else $('rot').onclick = function () { e.r = e.r ? 0 : 1; upd(); };
-  $('dup').onclick = function () { var c = JSON.parse(JSON.stringify(e)); if (wl) c.p += e.w + 0.5; else if (e.r) c.x += e.d + 1; else c.y += e.d + 1.2; ST.E.push(c); sel = ST.E.length - 1; upd(); props(); };
-  $('del').onclick = function () { ST.E.splice(sel, 1); sel = -1; SIM = null; props(); upd(); }; }
+  $('dup').onclick = function () { var c = JSON.parse(JSON.stringify(e)); if (wl) c.p += e.w + 0.5; else if (e.r) c.x += e.d + 1; else c.y += e.d + 1.2; ST.E.push(c); setSel([ST.E.length - 1]); upd(); props(); };
+  $('del').onclick = function () { ST.E.splice(sel, 1); setSel([]); SIM = null; props(); upd(); }; }
 
 /* step 4 – conditions */
 var CF = ['dur', 'ivl', 'tlo', 'thi', 'rhx', 'cond', 'season', 'start', 'dot', 'dod', 'pft', 'pfd', 'rec', 'spr', 'notes'];
@@ -473,6 +496,7 @@ function build() { if (!ST) return; DIRTY = true; clear(); var key; if (ST.cat =
   else { var Hh = buildEq(); key = 'e' + ST.eq.ty; if (camSet !== key) { C.position.set(2.6, Hh * 0.95, 3.4); O.target.set(0, Hh * 0.45, 0); camSet = key; } } save(); }
 var tm = null; function upd(fast) { if (ST.cat === 'store' && STEP === 3) drawPlan(); clearTimeout(tm); tm = setTimeout(build, fast ? 60 : 0); }
 
+window.tmBack = function () { if (PK) { pkClose(); return true; } var di = document.getElementById('dimIn'); if (di) { di.blur(); return true; } if (ST && !$('pgStudy').classList.contains('hide')) { save(); ST = null; renderList(); return true; } return false; };
 /* ---------- start ---------- */
 $('sim').onclick = function () { simulate(); }; $('simClr').onclick = function () { SIM = null; graph(); build(); };
 if (PERM.sim) { $('sim').classList.remove('hide'); $('simClr').classList.remove('hide'); }
