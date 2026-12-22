@@ -69,6 +69,22 @@ table.tl td{padding:11px 12px;border-bottom:1px solid #eceff3;font-size:13.5px}t
 .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .warn{color:#A32D2D;font-size:12.5px;margin-top:4px}.okm{color:#3B6D11;font-size:12.5px}
 .drop{border:2px dashed #b9c4d2;border-radius:12px;padding:26px;text-align:center;color:var(--mut)}
+.s1{padding:20px 22px;max-width:1000px}.s1g{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.fld .fl{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px;font-weight:600;letter-spacing:.2px}
+.pk{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px;border:1px solid #cfd6df;border-radius:10px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.pk:hover{border-color:#8fa7c5;background:#fafcff}.pk:disabled{cursor:not-allowed;background:#f6f7f9;color:#9aa1aa}.pk .tx{flex:1;min-width:0}.pk .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .tx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .ch{color:#8a94a3;font-size:18px}.pk .ph{color:#8a94a3}
+.av{width:38px;height:38px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;background:#5b7fae;overflow:hidden}.av img{width:100%;height:100%;object-fit:contain;background:#fff}.av.rd{border-radius:50%}
+.stno{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 12px;border:1px dashed #cfd6df;border-radius:10px;background:#f8fafc}.stno b{flex:1;font-size:15px;color:var(--blue);letter-spacing:.3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:1px solid #c9d1db;background:#fff;border-radius:20px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#pkOv{position:fixed;inset:0;background:rgba(20,30,45,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;z-index:50}
+.pkb{background:#fff;border-radius:14px;width:min(600px,94vw);max-height:calc(100vh - 100px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.pkh{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}.pkh b{font-size:15px;color:var(--blue)}.pkh button{margin-left:auto;border:0;background:none;font-size:20px;color:#8a94a3;cursor:pointer}
+.pks{padding:0 16px 10px}.pks input{padding:10px 12px;font-size:14px}
+.pkl{overflow:auto;padding:0 8px 10px}.pkg{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.5px;padding:10px 10px 4px}
+.pkr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;background:none;border-radius:10px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}.pkr:hover,.pkr.kb{background:#eef4fb}.pkr.on{background:#e3eefb}
+.pkr .tx{flex:1;min-width:0}.pkr .tx b{display:block;font-size:14px}.pkr .tx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdg{font-size:11.5px;font-weight:600;border-radius:9px;padding:2px 8px}.bdg.op{background:#e3f4ec;color:#0F6E56}.bdg.cl{background:#eef0f3;color:#5b6573}
+.pke{padding:18px;color:var(--mut);text-align:center}
 /* teaser */
 html.tz #pgList,html.tz #pgStudy{display:none!important}#tzBox{display:none}html.tz #tzBox{display:block;position:fixed;inset:8px}
 #soon{display:none}html.tz #soon{display:block;position:absolute;left:0;right:0;bottom:34px;text-align:center;pointer-events:none}#soon b{display:inline-block;background:rgba(18,58,107,.92);color:#fff;font-size:22px;padding:10px 28px;border-radius:14px}#soon small{display:block;margin-top:8px;color:#123a6b;font-size:14px;font-weight:600}
@@ -95,14 +111,16 @@ html.tz #hint{display:none}
 
 <!-- 1 customer -->
 <div class="step" data-s="1">
-<div class="card form">
-<label>Customer<input id="fCo" list="dlCo" placeholder="Choose or type the customer"></label><datalist id="dlCo"></datalist>
-<label>Purchase order / contract<input id="fPo" list="dlPo" placeholder="PO number, or Contract"></label><datalist id="dlPo"></datalist>
-<label>Study no.<input id="fNo"></label>
-<label>Site / building<input id="fSite" placeholder="e.g. Badr city · Store B"></label>
-<label>Area / equipment name<input id="fArea" placeholder="e.g. Finished goods store"></label>
-<label>Study type<select id="fType"><option>Initial qualification</option><option>Re-qualification</option><option>Seasonal – summer</option><option>Seasonal – winter</option><option>After a change</option></select></label>
-<label>Responsible engineer<input id="fEng"></label>
+<div class="card s1">
+<div class="s1g">
+<div class="fld"><span class="fl">Customer</span><button class="pk" id="pkCo" type="button"></button></div>
+<div class="fld"><span class="fl">Purchase order / contract</span><button class="pk" id="pkPo" type="button"></button></div>
+<div class="fld"><span class="fl">Site / building</span><input id="fSite" placeholder="e.g. Badr city · Store B"></div>
+<div class="fld"><span class="fl">Area / equipment name</span><input id="fArea" placeholder="e.g. Finished goods store"></div>
+<div class="fld"><span class="fl">Responsible engineer</span><button class="pk" id="pkEng" type="button"></button></div>
+<div class="fld"><span class="fl">Study no.</span><div class="stno"><b id="noV"></b><button class="btn sm" id="noEd" type="button">✎ Edit</button></div></div>
+<div class="fld" style="grid-column:1/-1"><span class="fl">Study type</span><div class="chips" id="fType"></div></div>
+</div>
 </div>
 <div class="foot"><button class="btn p" data-go="2">Next: what is mapped ›</button></div>
 </div>
@@ -228,7 +246,7 @@ html.tz #hint{display:none}
 </div>
 </div>
 
-<div id="tzBox"></div>
+<div id="tzBox"></div><div id="pkOv" class="hide"><div class="pkb"><div class="pkh"><b id="pkT"></b><button id="pkX" type="button" title="Close">×</button></div><div class="pks"><input id="pkQ" placeholder="Search…" autocomplete="off"></div><div class="pkl" id="pkL"></div></div></div>
 <div id="viewHome" style="display:none"><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div><div id="soon"><b>Thermal Mapping · Coming soon</b><small>3D mapping studies for storage areas, cold rooms, fridges, chambers and ovens</small></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -308,11 +326,51 @@ function goStep(k) { STEP = k; ST.step = Math.max(1, Math.min(7, k)); save(); do
   if (k === 4) { place('slot4'); stCheck(); sums(); } if (k === 5) { place('slot5'); fillLog(); } if (k === 6) { place('slot6'); graph(); } if (k === 7) { place('slot7'); stateSeg(); }
   build(); setTimeout(size, 30); }
 
-/* step 1 */
-function fill1() { var cos = CTX.cos || []; $('dlCo').innerHTML = cos.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); pos1();
-  [['fCo', 'co'], ['fPo', 'po'], ['fNo', 'no'], ['fSite', 'site'], ['fArea', 'area'], ['fType', 'stype'], ['fEng', 'eng']].forEach(function (x) { $(x[0]).value = ST[x[1]] || ''; }); if (!$('fEng').value) $('fEng').value = PERM.me || ''; }
-function pos1() { var c = ($('fCo').value || '').toLowerCase(); $('dlPo').innerHTML = (CTX.pos || []).filter(function (p) { return !c || (p.co || '').toLowerCase() === c; }).map(function (p) { return '<option value="' + esc(p.no) + '">' + esc(p.co) + '</option>'; }).join('') + '<option value="Contract">'; }
-[['fCo', 'co'], ['fPo', 'po'], ['fNo', 'no'], ['fSite', 'site'], ['fArea', 'area'], ['fType', 'stype'], ['fEng', 'eng']].forEach(function (x) { $(x[0]).addEventListener('input', function () { ST[x[1]] = $(x[0]).value; if (x[0] === 'fCo') { pos1(); var c = (CTX.cos || []).filter(function (q) { return q.name.toLowerCase() === ST.co.toLowerCase(); })[0], code = c && c.code ? String(c.code) : ''; if (code && code !== ST.coCode && (!ST.no || /^TM-\d*-/.test(ST.no) && ST.no.indexOf('TM-' + code + '-') !== 0)) { ST.coCode = code; ST.no = nextNo(code); $('fNo').value = ST.no; } } head(); save(); }); });
+/* step 1 – pickers like the certificates (v1086: customer → its purchase orders; people of the team – Bishoy, 22 Dec 2026) */
+var AVC = ['#185FA5', '#0F6E56', '#854F0B', '#993556', '#534AB7', '#3B6D11', '#993C1D', '#0C447C'];
+function ini(n) { var w = String(n || '?').replace(/[^A-Za-z0-9\u0600-\u06FF ]/g, ' ').trim().split(/\s+/); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).toUpperCase(); }
+function avc(n) { var h = 0; String(n || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return AVC[h % AVC.length]; }
+function av(n, logo, round) { return '<span class="av' + (round ? ' rd' : '') + '" style="background:' + (logo ? '#fff;border:1px solid #e3e7ec' : avc(n)) + '">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : esc(ini(n))) + '</span>'; }
+function coOf(name) { return (CTX.cos || []).filter(function (c) { return c.name === name || (ST.coId && c.id === ST.coId); })[0] || null; }
+function posOf() { var c = coOf(ST.co); return (CTX.pos || []).filter(function (p) { return (c && c.id && p.coId === c.id) || (p.co || '').toLowerCase() === String(ST.co || '').toLowerCase(); }); }
+function money(n, cur) { return n ? Number(n).toLocaleString('en') + ' ' + (cur || 'EGP') : ''; }
+function fmtDay(d) { if (!d) return ''; var t = new Date(d); return isNaN(t) ? String(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+var TYPES = ['Initial qualification', 'Re-qualification', 'Seasonal – summer', 'Seasonal – winter', 'After a change'];
+function fill1() { var c = coOf(ST.co), P = posOf();
+  $('pkCo').innerHTML = ST.co ? av(ST.co, c && c.logo) + '<span class="tx"><b>' + esc(ST.co) + '</b><small>' + [c && c.code ? 'Customer ID ' + c.code : '', c && c.group ? c.group : '', P.length ? P.length + ' purchase order' + (P.length > 1 ? 's' : '') : ''].filter(Boolean).map(esc).join(' · ') + '</small></span><span class="ch">⌄</span>' : '<span class="tx ph">Choose the customer…</span><span class="ch">⌄</span>';
+  $('pkPo').disabled = !ST.co; var po = P.filter(function (x) { return x.no === ST.po; })[0];
+  $('pkPo').innerHTML = !ST.co ? '<span class="tx ph">Choose the customer first</span>' : ST.po ? '<span class="tx"><b>' + (ST.po === 'Contract' ? 'Contract – no purchase order' : 'PO ' + esc(ST.po)) + '</b><small>' + (po ? [fmtDay(po.d), po.lines + ' line' + (po.lines > 1 ? 's' : ''), money(po.amt, po.cur), po.open ? 'open' : 'closed'].filter(Boolean).map(esc).join(' · ') : ST.po === 'Contract' ? 'Annual contract' : '') + '</small></span><span class="ch">⌄</span>' : '<span class="tx ph">Choose the purchase order… (' + P.length + ')</span><span class="ch">⌄</span>';
+  var eng = ST.eng || PERM.me || CTX.me || '', pe = (CTX.ppl || []).filter(function (x) { return x.name === eng; })[0];
+  $('pkEng').innerHTML = eng ? av(eng, '', 1) + '<span class="tx"><b>' + esc(eng) + '</b><small>' + esc((pe && pe.pos) || '') + '</small></span><span class="ch">⌄</span>' : '<span class="tx ph">Choose the engineer…</span><span class="ch">⌄</span>';
+  $('noV').textContent = ST.no || '—'; $('fSite').value = ST.site || ''; $('fArea').value = ST.area || '';
+  $('fType').innerHTML = TYPES.map(function (x) { return '<button type="button" class="' + (ST.stype === x ? 'on' : '') + '" data-ty="' + esc(x) + '">' + esc(x) + '</button>'; }).join(''); head(); }
+['fSite', 'fArea'].forEach(function (k) { $(k).addEventListener('input', function () { ST[k === 'fSite' ? 'site' : 'area'] = $(k).value; head(); save(); }); });
+$('fType').addEventListener('click', function (e) { var b = e.target.closest('[data-ty]'); if (!b) return; ST.stype = b.dataset.ty; save(); fill1(); });
+$('noEd').onclick = function () { var v = window.prompt('Study no.', ST.no || ''); if (v && v.trim()) { ST.no = v.trim(); ST.noHand = 1; save(); fill1(); } };
+/* the picker sheet */
+var PK = null;
+function pkOpen(title, rows, onPick, ph) { PK = { rows: rows, onPick: onPick, kb: -1 }; $('pkT').textContent = title; $('pkQ').value = ''; $('pkQ').placeholder = ph || 'Search…'; $('pkOv').classList.remove('hide'); pkDraw(); setTimeout(function () { $('pkQ').focus(); }, 30); }
+function pkClose() { $('pkOv').classList.add('hide'); PK = null; }
+function pkDraw() { var q = $('pkQ').value.trim().toLowerCase(), g = '', h = '', n = 0; PK.vis = [];
+  PK.rows.forEach(function (r) { if (q && !r.fixed && (r.find || '').toLowerCase().indexOf(q) < 0) return; if (r.g && r.g !== g) { g = r.g; h += '<div class="pkg">' + esc(g.toUpperCase()) + '</div>'; } PK.vis.push(r); h += '<button type="button" class="pkr' + (r.on ? ' on' : '') + (n === PK.kb ? ' kb' : '') + '" data-pk="' + n + '">' + (r.av || '') + '<span class="tx"><b>' + r.t + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + '</span>' + (r.r || '') + '</button>'; n++; });
+  $('pkL').innerHTML = h || '<div class="pke">Nothing matches “' + esc(q) + '”</div>'; }
+$('pkQ').addEventListener('input', function () { PK.kb = 0; pkDraw(); });
+$('pkQ').addEventListener('keydown', function (e) { if (!PK) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); PK.kb = Math.max(0, Math.min(PK.vis.length - 1, PK.kb + (e.key === 'ArrowDown' ? 1 : -1))); pkDraw(); var k = $('pkL').querySelector('.kb'); if (k) k.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { var r = PK.vis[Math.max(0, PK.kb)]; if (r) { var f = PK.onPick; pkClose(); f(r.v); } } else if (e.key === 'Escape') pkClose(); });
+$('pkL').addEventListener('click', function (e) { var b = e.target.closest('[data-pk]'); if (!b) return; var r = PK.vis[+b.dataset.pk], f = PK.onPick; pkClose(); f(r.v); });
+$('pkX').onclick = pkClose; $('pkOv').addEventListener('mousedown', function (e) { if (e.target.id === 'pkOv') pkClose(); });
+$('pkCo').onclick = function () { var cos = (CTX.cos || []).slice(), cnt = {}; (CTX.pos || []).forEach(function (p) { var k = p.coId || p.co; cnt[k] = (cnt[k] || 0) + 1; });
+  cos.sort(function (a, b) { return (a.group || '~').localeCompare(b.group || '~') || a.name.localeCompare(b.name); });
+  var rows = cos.map(function (c) { var n = cnt[c.id] || cnt[c.name] || 0; return { v: c, g: c.group || 'Customers', av: av(c.name, c.logo), t: esc(c.name), s: [c.code ? 'ID ' + c.code : '', n ? n + ' PO' + (n > 1 ? 's' : '') : ''].filter(Boolean).join(' · '), on: c.name === ST.co, find: [c.name, c.code, c.group].join(' ') }; });
+  if (!rows.length) rows = [{ v: null, t: 'Open Thermal Mapping from the program once – the customers list comes from it', fixed: 1 }];
+  pkOpen('Customer', rows, function (c) { if (!c) return; var ch = c.name !== ST.co; ST.co = c.name; ST.coId = c.id || ''; ST.coCode = String(c.code || ''); if (ch) ST.po = ''; if (!ST.noHand && (ch || !ST.no || /^TM-000-/.test(ST.no))) ST.no = nextNo(ST.coCode); save(); fill1(); if (ch && posOf().length) setTimeout(function () { $('pkPo').click(); }, 120); }, 'Search customer, ID or group…'); };
+$('pkPo').onclick = function () { if (!ST.co) return; var P = posOf().slice().sort(function (a, b) { return (b.open - a.open) || String(b.d).localeCompare(String(a.d)); });
+  var rows = P.map(function (p) { return { v: p.no, g: p.open ? 'Open purchase orders' : 'Closed purchase orders', av: '<span class="av" style="background:' + (p.open ? '#0F6E56' : '#8a94a3') + ';font-size:11px">PO</span>', t: 'PO ' + esc(p.no), s: [fmtDay(p.d), p.lines + ' line' + (p.lines > 1 ? 's' : ''), money(p.amt, p.cur), p.first].filter(Boolean).map(esc).join(' · '), r: '<span class="bdg ' + (p.open ? 'op' : 'cl') + '">' + (p.open ? 'Open' : 'Closed') + '</span>', on: p.no === ST.po, find: [p.no, p.first, p.d].join(' ') }; });
+  rows.push({ v: 'Contract', g: 'Other', fixed: 1, av: '<span class="av" style="background:#534AB7;font-size:11px">CT</span>', t: 'Contract – no purchase order', s: 'Annual calibration / validation contract', on: ST.po === 'Contract' });
+  rows.push({ v: '__type', g: 'Other', fixed: 1, av: '<span class="av" style="background:#5b6573">✎</span>', t: 'Type a purchase order number…', s: 'Not in the list yet' });
+  pkOpen('Purchase order – ' + ST.co, rows, function (v) { if (v === '__type') { var x = window.prompt('Purchase order number', ''); if (!x || !x.trim()) return; v = x.trim(); } ST.po = v; save(); fill1(); }, 'Search PO number or item…'); };
+$('pkEng').onclick = function () { var me = PERM.me || CTX.me || '', P = (CTX.ppl || []).slice().sort(function (a, b) { return (b.name === me) - (a.name === me) || a.name.localeCompare(b.name); });
+  if (me && !P.some(function (x) { return x.name === me; })) P.unshift({ name: me, pos: '' });
+  pkOpen('Responsible engineer', P.map(function (x) { return { v: x.name, av: av(x.name, '', 1), t: esc(x.name) + (x.name === me ? ' <span class="bdg op">You</span>' : ''), s: esc(x.pos || ''), on: x.name === (ST.eng || me), find: x.name + ' ' + (x.pos || '') }; }), function (v) { ST.eng = v; save(); fill1(); }, 'Search name…'); };
 
 /* step 2 */
 function fill2() { $('cats').innerHTML = Object.keys(CATS).map(function (k) { return '<button class="cat' + (ST.cat === k ? ' on' : '') + '" data-cat="' + k + '"><i>' + CATS[k][0] + '</i><b>' + CATS[k][1] + '</b><span>' + CATS[k][2] + '</span></button>'; }).join('');
