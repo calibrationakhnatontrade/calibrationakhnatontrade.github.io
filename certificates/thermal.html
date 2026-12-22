@@ -66,7 +66,7 @@ table.tl td{padding:11px 12px;border-bottom:1px solid #eceff3;font-size:13.5px}t
 #view{width:100%;height:100%;position:relative;background:#dfe3e8;touch-action:none;border-radius:12px;overflow:hidden}
 #hint{position:absolute;left:12px;bottom:8px;font-size:12px;color:#3d4653;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px}
 #vst{position:absolute;right:12px;top:10px;font-size:12.5px;background:rgba(18,58,107,.85);color:#fff;padding:4px 10px;border-radius:6px;display:none}
-.two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) 12px minmax(0,1fr)}
 .two>.card{overflow:auto}.slot{position:relative;min-height:300px}
 .acc{border-bottom:1px solid #eceff3}.acc:last-child{border-bottom:0}
 .acch{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}.acch:hover{background:#f7f9fc}.acch b{font-size:14px}.acch .s{margin-left:auto;color:var(--mut);font-size:12.5px;text-align:right}
@@ -91,6 +91,7 @@ table.tl td{padding:11px 12px;border-bottom:1px solid #eceff3;font-size:13.5px}t
 .pkr .tx{flex:1;min-width:0}.pkr .tx b{display:block;font-size:14px}.pkr .tx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bdg{font-size:11.5px;font-weight:600;border-radius:9px;padding:2px 8px}.bdg.op{background:#e3f4ec;color:#0F6E56}.bdg.cl{background:#eef0f3;color:#5b6573}
 .pke{padding:18px;color:var(--mut);text-align:center}
+#pvOv{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;z-index:45}.pvbox{width:min(1180px,96vw);height:94vh;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}.pvbox .pkh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}.pvbox .pkh b{color:var(--blue)}.pvbox .pkh .btn{font-size:13px;padding:7px 12px;color:var(--blue)}.pvbox .pkh .btn.p{color:#fff}#pvX{border:0;background:none;font-size:24px;cursor:pointer;padding:0 6px;color:#666}#pvF{flex:1;border:0;background:#e9ecef;width:100%}
 #edOv{position:fixed;inset:0;background:rgba(20,30,45,.4);display:flex;align-items:center;justify-content:center;z-index:40}
 .edbox{background:#fff;border-radius:14px;width:min(1100px,96vw);height:min(640px,92vh);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 .edbody{flex:1;min-height:0;overflow:auto;padding:4px 18px 10px}.edfoot{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid #eceff3}
@@ -208,7 +209,7 @@ html.tz #hint{display:none}
 <div class="foot"><button class="btn p" data-save="notes">Save</button></div>
 </div></div>
 </div>
-<div class="slot" id="slot4"></div>
+<div class="dv dvt"><i></i></div><div class="slot" id="slot4"></div>
 </div>
 <div class="foot"><button class="btn" data-go="3">‹ Layout</button><button class="btn p" data-go="5">Next: loggers ›</button></div>
 </div>
@@ -221,13 +222,13 @@ html.tz #hint{display:none}
 <label>Levels<select id="pl"><option value="4">4 heights</option><option value="3">3 · low / mid / high</option><option value="2">2 · low / high</option><option value="1">1</option></select></label></div>
 <div class="lgbar"><button class="btn p" id="lgOut">🖨 Logger location plan (PDF)</button><button class="btn" id="lgPng">⬇ Plan picture</button><button class="btn" id="lgAuto">↻ Place automatically</button><button class="btn" id="lgAdd">+ Add a point</button><span class="small" id="lgHint">Points along × across and the levels above are used by “Place automatically”.</span></div>
 <div id="lgBox"><svg id="lgPlan" role="img" aria-label="Logger points"></svg><div class="pz"><button id="lgm">−</button><button id="lgp">+</button><button id="lgf" title="Fit">⤢</button></div></div>
-<div class="small" style="margin-top:6px">Drag a point – it sticks to the wall, a pillar, a rack upright or the door and says where it is · all its heights move with it · click it to change the heights or delete it</div>
+<div class="small" style="margin-top:6px">Drag a point – it sticks to the wall, a pillar, a rack upright or the door and says where it is · all its heights move with it · click it to change the heights · drag a box to select several, Delete removes them · Ctrl + drag moves the drawing · with “+ Add a point” on you can also click the floor in the 3D</div>
 <div id="lgSel" class="hide"></div></div>
 <div id="lgEq"><label style="max-width:260px">Loggers / sensors per compartment<input id="en" type="number" min="1" max="40" step="1"></label></div>
 <br><label class="chk"><input id="lg" type="checkbox"> Show the loggers with their numbers</label>
 <div id="cnt" style="margin-top:12px;background:#eef2f7;border-radius:8px;padding:9px 12px;font-size:13px"></div>
 </div>
-<div class="slot" id="slot5"></div>
+<div class="dv dvt"><i></i></div><div class="slot" id="slot5"></div>
 </div>
 <div class="foot"><button class="btn" data-go="4">‹ Conditions</button><button class="btn p" data-go="6">Next: raw data ›</button></div>
 </div>
@@ -240,7 +241,7 @@ html.tz #hint{display:none}
 <div style="margin-top:12px;display:flex;gap:8px"><button class="btn hide" id="sim">🎓 Simulate readings</button><button class="btn hide" id="simClr">Clear</button></div>
 <div class="hide" id="resC" style="margin-top:12px"><canvas id="gr" width="600" height="300" style="width:100%;border:1px solid var(--line);border-radius:8px"></canvas><div id="resT" class="small" style="margin-top:6px"></div></div>
 </div>
-<div class="slot" id="slot6"></div>
+<div class="dv dvt"><i></i></div><div class="slot" id="slot6"></div>
 </div>
 <div class="foot"><button class="btn" data-go="5">‹ Loggers</button><button class="btn p" data-go="7">Next: report ›</button></div>
 </div>
@@ -259,7 +260,7 @@ html.tz #hint{display:none}
 <b style="color:var(--blue)">Study state</b>
 <div class="seg" id="stState" style="margin-top:8px"></div>
 </div>
-<div class="slot" id="slot7"></div>
+<div class="dv dvt"><i></i></div><div class="slot" id="slot7"></div>
 </div>
 <div class="foot"><button class="btn" data-go="6">‹ Raw data</button><button class="btn p" id="toList2">Done – back to the studies</button></div>
 </div>
@@ -267,7 +268,7 @@ html.tz #hint{display:none}
 </div>
 </div>
 
-<div id="tzBox"></div><div id="edOv" class="hide"><div class="edbox"><div class="pkh"><b id="edT"></b><button id="edX" type="button" title="Close">×</button></div><div id="edB" class="edbody"></div><div class="edfoot" id="edF"></div></div></div><div id="pkOv" class="hide"><div class="pkb"><div class="pkh"><b id="pkT"></b><button id="pkX" type="button" title="Close">×</button></div><div class="pks"><input id="pkQ" placeholder="Search…" autocomplete="off"></div><div class="pkl" id="pkL"></div></div></div>
+<div id="tzBox"></div><div id="pvOv" class="hide"><div class="pvbox"><div class="pkh"><b>Logger location plan – preview</b><span style="flex:1"></span><button class="btn p" id="pvPr">🖨 Print / Save as PDF</button><button class="btn" id="pvPng">⬇ Plan picture</button><button id="pvX" type="button" title="Close">×</button></div><iframe id="pvF" title="Preview"></iframe></div></div><div id="edOv" class="hide"><div class="edbox"><div class="pkh"><b id="edT"></b><button id="edX" type="button" title="Close">×</button></div><div id="edB" class="edbody"></div><div class="edfoot" id="edF"></div></div></div><div id="pkOv" class="hide"><div class="pkb"><div class="pkh"><b id="pkT"></b><button id="pkX" type="button" title="Close">×</button></div><div class="pks"><input id="pkQ" placeholder="Search…" autocomplete="off"></div><div class="pkl" id="pkL"></div></div></div>
 <div id="viewHome" style="display:none"><div id="view"><div id="hint">Drag to rotate · wheel to zoom · right-drag to move</div><div id="vst"></div><div id="soon"><b>Thermal Mapping · Coming soon</b><small>3D mapping studies for storage areas, cold rooms, fridges, chambers and ovens</small></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -607,29 +608,42 @@ function lgDraw(tip) { var sv = $('lgPlan'); if (!sv || !ST || ST.cat !== 'store
     h0 += E('rect', { x: bx[0], y: bx[1], width: bx[2] - bx[0], height: bx[3] - bx[1], fill: e.t === 'office' ? '#f0effc' : PCOL[e.t], 'fill-opacity': wl ? 1 : 0.45, stroke: PCOL[e.t] || '#999', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' });
     if (/rack|shelf/.test(e.t)) { var bays = Math.max(1, e.bays || Math.round(e.w / 2.7)); for (var k = 0; k <= bays; k++) { var f = k / bays; if (e.r) { var yy = bx[1] + f * (bx[3] - bx[1]); h0 += E('line', { x1: bx[0], y1: yy, x2: bx[2], y2: yy, stroke: '#1f4e8c', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }); } else { var xx = bx[0] + f * (bx[2] - bx[0]); h0 += E('line', { x1: xx, y1: bx[1], x2: xx, y2: bx[3], stroke: '#1f4e8c', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }); } } } });
   var n = 1, COL = { wall: '#185FA5', rack: '#3B6D11', pillar: '#6a3fb5', door: '#D85A30', ac: '#0e8a8a', window: '#0e8a8a', pallet: '#8a5a1e', desk: '#8a5a1e', free: '#5E5E5E' };
-  (ST.pts || []).forEach(function (q, i) { var w = lgWhere(q.x, q.y), hs = q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top), r = 1.15 * u, on = i === LSEL, c = COL[w.on] || '#555';
+  (ST.pts || []).forEach(function (q, i) { var w = lgWhere(q.x, q.y), hs = q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top), r = 1.15 * u, on = LSELS.indexOf(i) >= 0, c = COL[w.on] || '#555';
     h0 += '<g data-pt="' + i + '" style="cursor:grab">' + E('circle', { cx: q.x, cy: q.y, r: r * (on ? 1.35 : 1), fill: c, stroke: on ? '#111' : '#fff', 'stroke-width': on ? 2.5 : 1.5, 'vector-effect': 'non-scaling-stroke' }) + E('text', { x: q.x, y: q.y + 0.45 * u, 'font-size': 1.25 * u, 'text-anchor': 'middle', fill: '#fff', 'font-weight': 700, 'pointer-events': 'none' }, hs.length) + E('text', { x: q.x, y: q.y - r * 1.5, 'font-size': 1.3 * u, 'text-anchor': 'middle', fill: c, 'font-weight': 600, 'pointer-events': 'none', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 0.3 * u }, 'DL ' + n + (hs.length > 1 ? '–' + (n + hs.length - 1) : '')) + '</g>'; n += hs.length; });
+  if (LDR && LDR.rect) { var q0 = LDR.rect; h0 += E('rect', { x: q0[0], y: q0[1], width: q0[2] - q0[0], height: q0[3] - q0[1], fill: q0[4] ? 'rgba(59,109,17,.08)' : 'rgba(24,95,165,.08)', stroke: q0[4] ? '#3B6D11' : '#185FA5', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': q0[4] ? '6 4' : '' }); }
   if (tip) h0 += E('text', { x: tip.x, y: tip.y + 3 * u, 'font-size': 1.8 * u, 'text-anchor': 'middle', fill: '#111', 'font-weight': 700, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 0.4 * u }, tip.t);
   sv.innerHTML = h0; $('cnt').textContent = 'Area ' + (L * W).toFixed(0) + ' m² · ' + (ST.pts || []).length + ' points · ' + (n - 1) + ' loggers'; lgSelCard(); }
-function lgSelCard() { var c = $('lgSel'), q = ST.pts && ST.pts[LSEL]; if (!q) { c.classList.add('hide'); return; } var w = lgWhere(q.x, q.y), hs = q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top);
+function lgSelCard() { var c = $('lgSel'), q = ST.pts && ST.pts[LSEL]; if (LSELS.length > 1) { var k2 = 'm' + LSELS.join(','); if (c.dataset.k === k2 && !c.classList.contains('hide')) return; c.dataset.k = k2; c.classList.remove('hide'); c.innerHTML = '<b>' + LSELS.length + ' points selected</b> <span class="small">drag one of them to move them together</span><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px"><label>Heights for all<select id="lgNvAll"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="btn" id="lgDelAll" style="color:#A32D2D;border-color:#e2b4b4">Delete ' + LSELS.length + ' points</button></div>'; return; } if (!q) { c.classList.add('hide'); return; } var w = lgWhere(q.x, q.y), hs = q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top);
   if (c.dataset.k === LSEL + '|' + hs.join(',') + '|' + w.txt && !c.classList.contains('hide')) return; c.dataset.k = LSEL + '|' + hs.join(',') + '|' + w.txt; c.classList.remove('hide');
   c.innerHTML = '<b>Point ' + (LSEL + 1) + '</b> <span class="lgtag">' + w.txt + '</span><span class="small">' + r1(q.x) + ' m from left · ' + r1(q.y) + ' m from back</span><div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px"><label>Heights<select id="lgNv">' + [1, 2, 3, 4].map(function (k) { return '<option' + (k === hs.length ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label><div class="hs">' + hs.map(function (h, k) { return '<label>H' + (k + 1) + ' (m)<input type="number" step="0.1" min="0.1" data-hk="' + k + '" value="' + h + '"></label>'; }).join('') + '</div><button class="btn" id="lgRe">Default heights</button><button class="btn" id="lgDel" style="color:#A32D2D;border-color:#e2b4b4">Delete point</button></div>'; }
-$('lgSel').addEventListener('change', function (ev) { var q = ST.pts[LSEL]; if (!q) return; var w = lgWhere(q.x, q.y); if (ev.target.id === 'lgNv') { q.nv = +ev.target.value; q.hs = lgHts(q.nv, w.top); } else if (ev.target.dataset.hk != null) { var hs = (q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top)).slice(); hs[+ev.target.dataset.hk] = Math.max(0.1, Math.min(dims().H, +ev.target.value)); q.hs = hs; } SIM = null; save(); lgDraw(); build(); });
-$('lgSel').addEventListener('click', function (ev) { var q = ST.pts[LSEL]; if (!q) return; if (ev.target.id === 'lgDel') { ST.pts.splice(LSEL, 1); LSEL = -1; } else if (ev.target.id === 'lgRe') { delete q.hs; } else return; SIM = null; save(); lgDraw(); build(); });
-$('lgAuto').onclick = function () { if (ST.pts && ST.pts.length && !confirmTwice(this)) return; ST.pts = lgAutoPts(); LSEL = -1; SIM = null; save(); lgDraw(); build(); };
+$('lgSel').addEventListener('change', function (ev) { if (ev.target.id === 'lgNvAll' && ev.target.value) { LSELS.forEach(function (k) { ST.pts[k].nv = +ev.target.value; delete ST.pts[k].hs; }); SIM = null; save(); $('lgSel').dataset.k = ''; lgDraw(); build(); return; } var q = ST.pts[LSEL]; if (!q) return; var w = lgWhere(q.x, q.y); if (ev.target.id === 'lgNv') { q.nv = +ev.target.value; q.hs = lgHts(q.nv, w.top); } else if (ev.target.dataset.hk != null) { var hs = (q.hs && q.hs.length ? q.hs : lgHts(q.nv || +ST.pl || 3, w.top)).slice(); hs[+ev.target.dataset.hk] = Math.max(0.1, Math.min(dims().H, +ev.target.value)); q.hs = hs; } SIM = null; save(); lgDraw(); build(); });
+$('lgSel').addEventListener('click', function (ev) { if (ev.target.id === 'lgDelAll') { lgDelSel(); return; } var q = ST.pts[LSEL]; if (!q) return; if (ev.target.id === 'lgDel') { ST.pts.splice(LSEL, 1); lgSet([]); } else if (ev.target.id === 'lgRe') { delete q.hs; } else return; SIM = null; save(); lgDraw(); build(); });
+$('lgAuto').onclick = function () { if (ST.pts && ST.pts.length && !confirmTwice(this)) return; ST.pts = lgAutoPts(); lgSet([]); SIM = null; save(); lgDraw(); build(); };
 function confirmTwice(b) { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = '↻ Place automatically'; return true; } b.dataset.arm = 1; b.textContent = 'Click again – replaces all points'; setTimeout(function () { delete b.dataset.arm; b.textContent = '↻ Place automatically'; }, 3000); return false; }
 $('lgAdd').onclick = function () { LADD = !LADD; this.classList.toggle('on', LADD); $('lgPlan').style.cursor = LADD ? 'crosshair' : ''; };
 $('lgm').onclick = function () { lgZoom(1 / 1.25); }; $('lgp').onclick = function () { lgZoom(1.25); }; $('lgf').onclick = function () { LVB = null; lgDraw(); };
 $('lgPlan').addEventListener('wheel', function (e) { e.preventDefault(); e.stopPropagation(); lgZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e); }, { passive: false });
 $('lgPlan').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+/* v1095: points – drag a box to select several (left→right inside, right→left touching), Ctrl / Shift + click adds, Delete removes them all; Ctrl + drag or right-drag moves the drawing; drag a selected group to move it together (Bishoy, 22 Dec 2026) */
+var LSELS = []; function lgSet(a) { LSELS = a.slice(); LSEL = LSELS.length === 1 ? LSELS[0] : -1; }
 $('lgPlan').addEventListener('pointerdown', function (ev) { var g = ev.target.closest('g[data-pt]'), p = lgPt(ev); $('lgPlan').setPointerCapture(ev.pointerId);
-  if (ev.button === 1 || ev.button === 2 || (!g && !LADD)) { LDR = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: LVB.x, y0: LVB.y }; if (!g && ev.button === 0) { LSEL = -1; lgDraw(); } return; }
-  if (!g && LADD) { var s2 = lgSnap(p); ST.pts.push({ x: s2.x, y: s2.y, nv: +ST.pl || 3 }); LSEL = ST.pts.length - 1; SIM = null; save(); lgDraw(); build(); return; }
-  LSEL = +g.dataset.pt; LDR = { i: LSEL, p0: p }; lgDraw(); });
+  if (ev.button === 1 || ev.button === 2 || ((ev.ctrlKey || ev.metaKey) && !g)) { ev.preventDefault(); LDR = { pan: 1, cx: ev.clientX, cy: ev.clientY, x0: LVB.x, y0: LVB.y }; return; }
+  if (!g && LADD) { var s2 = lgSnap(p); ST.pts.push({ x: s2.x, y: s2.y, nv: +ST.pl || 3 }); lgSet([ST.pts.length - 1]); SIM = null; save(); lgDraw(); build(); return; }
+  if (!g) { var add = ev.shiftKey; LDR = { box: 1, p0: p, add: add, base: add ? LSELS.slice() : [] }; if (!add) lgSet([]); lgDraw(); return; }
+  var i = +g.dataset.pt; if (ev.shiftKey || ev.ctrlKey || ev.metaKey) { lgSet(LSELS.indexOf(i) >= 0 ? LSELS.filter(function (x) { return x !== i; }) : LSELS.concat([i])); lgDraw(); return; }
+  if (LSELS.indexOf(i) < 0) lgSet([i]); LDR = { i: i, p0: p, o: {} }; LSELS.forEach(function (k) { LDR.o[k] = { x: ST.pts[k].x, y: ST.pts[k].y }; }); lgDraw(); });
 $('lgPlan').addEventListener('pointermove', function (ev) { if (!LDR) return; if (LDR.pan) { var b = $('lgPlan').getBoundingClientRect(); LVB.x = LDR.x0 - (ev.clientX - LDR.cx) * LVB.w / b.width; LVB.y = LDR.y0 - (ev.clientY - LDR.cy) * LVB.h / b.height; lgDraw(); return; }
-  var p = lgPt(ev), q = ST.pts[LDR.i], s2 = ev.altKey ? { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 } : lgSnap(p); q.x = s2.x; q.y = s2.y; if (q.hs) { var w = lgWhere(q.x, q.y); if (Math.max.apply(null, q.hs) > w.top) delete q.hs; } LDR.moved = 1; lgDraw({ x: q.x, y: q.y, t: lgWhere(q.x, q.y).txt }); clearTimeout(LDR.t); LDR.t = setTimeout(function () { build(); }, 120); });
-$('lgPlan').addEventListener('pointerup', function () { if (LDR && LDR.moved) { SIM = null; save(); build(); lgDraw(); } LDR = null; });
-document.addEventListener('keydown', function (e) { if (STEP !== 5 || LSEL < 0 || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); ST.pts.splice(LSEL, 1); LSEL = -1; SIM = null; save(); lgDraw(); build(); } if (e.key === 'Escape') { LSEL = -1; LADD = false; $('lgAdd').classList.remove('on'); lgDraw(); } });
+  var p = lgPt(ev);
+  if (LDR.box) { var x0 = Math.min(LDR.p0.x, p.x), x1 = Math.max(LDR.p0.x, p.x), y0 = Math.min(LDR.p0.y, p.y), y1 = Math.max(LDR.p0.y, p.y), u = LVB.w / 100, rr = LDR.p0.x > p.x ? 1.2 * u : 0, hit = []; (ST.pts || []).forEach(function (q, k) { if (q.x >= x0 - rr && q.x <= x1 + rr && q.y >= y0 - rr && q.y <= y1 + rr) hit.push(k); }); lgSet(LDR.base.concat(hit.filter(function (k) { return LDR.base.indexOf(k) < 0; }))); LDR.rect = [x0, y0, x1, y1, LDR.p0.x > p.x]; LDR.moved = 1; lgDraw(); return; }
+  var d = dims(), dx = p.x - LDR.p0.x, dy = p.y - LDR.p0.y, tipQ = null;
+  if (LSELS.length > 1) LSELS.forEach(function (k) { var o = LDR.o[k], q = ST.pts[k]; q.x = Math.round(Math.min(d.L - 0.1, Math.max(0.1, o.x + dx)) * 100) / 100; q.y = Math.round(Math.min(d.W - 0.1, Math.max(0.1, o.y + dy)) * 100) / 100; });
+  else { var q = ST.pts[LDR.i], s2 = ev.altKey ? { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 } : lgSnap(p); q.x = s2.x; q.y = s2.y; if (q.hs) { var w = lgWhere(q.x, q.y); if (Math.max.apply(null, q.hs) > w.top) delete q.hs; } tipQ = { x: q.x, y: q.y, t: lgWhere(q.x, q.y).txt }; }
+  LDR.moved = 1; lgDraw(tipQ); clearTimeout(LDR.t); LDR.t = setTimeout(function () { build(); }, 120); });
+$('lgPlan').addEventListener('pointerup', function () { var mv = LDR && LDR.moved && !LDR.box && !LDR.pan; LDR = null; if (mv) { SIM = null; save(); build(); } lgDraw(); });
+function lgDelSel() { if (!LSELS.length) return; ST.pts = ST.pts.filter(function (q, k) { return LSELS.indexOf(k) < 0; }); lgSet([]); SIM = null; save(); lgDraw(); build(); }
+/* v1095: add a point by clicking the floor in the 3D too (with "+ Add a point" on) */
+(function () { var dn = null; R.domElement.addEventListener('pointerdown', function (e) { dn = [e.clientX, e.clientY]; }); R.domElement.addEventListener('pointerup', function (e) { if (!dn || STEP !== 5 || !LADD || ST.cat !== 'store' || Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) > 5) return; try { var b = R.domElement.getBoundingClientRect(), rc = new THREE.Raycaster(), hit = new THREE.Vector3(); rc.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), C); if (!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return; var d = dims(), x = hit.x + d.L / 2, y = hit.z + d.W / 2; if (x < 0 || y < 0 || x > d.L || y > d.W) return; var s2 = lgSnap({ x: x, y: y }); ST.pts.push({ x: s2.x, y: s2.y, nv: +ST.pl || 3 }); lgSet([ST.pts.length - 1]); SIM = null; save(); lgDraw(); build(); } catch (er) {} }); })();
+document.addEventListener('keydown', function (e) { if (STEP === 5 && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A') && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); lgSet((ST.pts || []).map(function (q, k) { return k; })); lgDraw(); return; } if (STEP !== 5 || !LSELS.length || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); lgDelSel(); } if (e.key === 'Escape') { lgSet([]); LADD = false; $('lgAdd').classList.remove('on'); lgDraw(); } });
 window.addEventListener('resize', function () { if (STEP === 5) { LVB = null; lgDraw(); } });
 
 /* v1092: Logger location plan – the top view with every point, its loggers and heights, as a drawing for the report (A4 landscape, title block, legend, logger table) and as a picture (Bishoy, 22 Dec 2026) */
@@ -666,9 +680,18 @@ function lgOut() { if (!ST.pts) ST.pts = lgAutoPts(); if (!ST.pts.length) return
   var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc((ST.no || 'Study') + ' – Logger location plan') + '</title><style>' + css + '</style></head><body><div class="bar"><button onclick="print()">🖨 Print / Save as PDF</button></div>'
     + '<div class="pg"><div class="leg">' + legend + '</div><div class="dw">' + lgSvg(1100, 560) + '</div>' + head + '</div>'
     + '<div class="pg t">' + head + '<div><b style="font-size:13px;color:#0f3a6b">Logger positions and heights</b><table class="lt"><thead><tr><th>Point</th><th>Loggers</th><th>Placed</th><th>From left wall (m)</th><th>From back wall (m)</th><th>Heights</th><th>Logger – height above the floor</th></tr></thead>' + rows + '</table><div class="note">Distances are measured to the logger stand on the top view. Heights are measured from the finished floor. ' + Object.keys(lv).sort().map(function (k) { return lv[k] + ' point' + (lv[k] > 1 ? 's' : '') + ' with ' + k + ' height' + (k > 1 ? 's' : ''); }).join(' · ') + '.</div></div></div></body></html>';
-  var w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to open the plan.'); return; } w.document.open(); w.document.write(html); w.document.close(); var im = w.document.images[0]; var go = function () { setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 300); }; if (im && !im.complete) { im.onload = go; im.onerror = go; } else go(); }
+  /* v1095: a preview first, inside the program – print / save as PDF from there (Bishoy, 22 Dec 2026) */
+  html = html.replace('</style>', '@media screen{body{background:#e9ecef;padding:14px 0}.pg{background:#fff;width:279mm;margin:0 auto 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}.bar{display:none}}</style>');
+  $('pvF').srcdoc = html; $('pvOv').classList.remove('hide'); }
+$('pvX').onclick = function () { $('pvOv').classList.add('hide'); $('pvF').srcdoc = ''; };
+$('pvPr').onclick = function () { try { var w = $('pvF').contentWindow; w.focus(); w.print(); } catch (e) {} };
+$('pvPng').onclick = function () { lgPng(); };
 function lgPng() { if (!ST.pts) ST.pts = lgAutoPts(); if (!ST.pts.length) return; var sv = lgSvg(1600, 900), img = new Image(); img.onload = function () { var c = document.createElement('canvas'); c.width = 1600; c.height = 900; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (ST.no || 'study') + ' – logger plan.png'; document.body.appendChild(a); a.click(); a.remove(); }); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv); }
-['lgOut', 'lgOut2'].forEach(function (k) { $(k).onclick = lgOut; }); ['lgPng', 'lgPng2'].forEach(function (k) { $(k).onclick = lgPng; });
+['lgOut', 'lgOut2'].forEach(function (k) { $(k).onclick = lgOut; $(k).textContent = '👁 Logger location plan'; }); ['lgPng', 'lgPng2'].forEach(function (k) { $(k).onclick = lgPng; });
+
+/* v1095: the line between the left card and the 3D can be dragged in every step, like in the layout (Bishoy, 22 Dec 2026) */
+document.querySelectorAll('.dvt').forEach(function (dv) { var on = false; dv.addEventListener('pointerdown', function (e) { on = true; dv.setPointerCapture(e.pointerId); }); dv.addEventListener('pointermove', function (e) { if (!on) return; var tw = dv.parentNode, b = tw.getBoundingClientRect(), f = Math.max(0.2, Math.min(0.8, (e.clientX - b.left) / b.width)); var v = 'minmax(0,' + (f * 100).toFixed(1) + '%) 12px minmax(0,1fr)'; document.querySelectorAll('.two').forEach(function (t) { t.style.gridTemplateColumns = v; }); try { localStorage.setItem('tmSplit2', v); } catch (er) {} size(); if (STEP === 5) { LVB = null; lgDraw(); } }); dv.addEventListener('pointerup', function () { on = false; }); });
+(function () { var v = null; try { v = localStorage.getItem('tmSplit2'); } catch (e) {} if (v) document.querySelectorAll('.two').forEach(function (t) { t.style.gridTemplateColumns = v; }); })();
 
 /* step 7 – state */
 function stateSeg() { $('stState').innerHTML = Object.keys(STATE).map(function (k) { return '<button data-sst="' + k + '" class="' + (ST.state === k ? 'on' : '') + '">' + STATE[k][0] + '</button>'; }).join(''); }
