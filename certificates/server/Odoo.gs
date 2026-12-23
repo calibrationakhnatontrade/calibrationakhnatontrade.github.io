@@ -7,7 +7,9 @@ var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1
 var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
 
 /* the Calibration department's Odoo ids (read from Odoo, order S06612, 2 Dec 2026) */
-var CAL_ODOO = { so: { user_id: 30 /* Bishoy Ghobrial */, team_id: 8 /* Calibration */, warehouse_id: 3 /* Calibration */, analytic_account_id: 35 /* Calibration */, pricelist_id: 4 /* Calibration Price List (EGP) */, payment_term_id: 14 /* 120 DAYS */ } };
+var CAL_ODOO = { so: { user_id: 30 /* Bishoy Ghobrial */, team_id: 8 /* Calibration */, warehouse_id: 3 /* Calibration */, analytic_account_id: 35 /* Calibration */, pricelist_id: 4 /* Calibration Price List (EGP) */, payment_term_id: 14 /* 120 DAYS – replaced by calTerm(): 60 DAYS */ } };
+/* v1113: our payment terms are always 60 DAYS (Bishoy, 23 Dec 2026) – found in Odoo by name once and kept */
+function calTerm() { var P = PropertiesService.getScriptProperties(), v = +P.getProperty('TERM60'); if (v) return v; var R = odooKw('account.payment.term', 'search_read', [[['name', 'ilike', '60']]], { fields: ['id', 'name'], limit: 20 }) || [], t = R.filter(function (r) { return /^\s*60\s*days?\b/i.test(r.name); })[0] || R[0]; if (!t) return CAL_ODOO.so.payment_term_id; P.setProperty('TERM60', String(t.id)); return t.id; }
 function odooCfg() { var c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('ODOO_CFG') || '{}'); } catch (x) {} return c; }
 function odooRpc(url, service, method, args) {
   var r = UrlFetchApp.fetch(String(url).replace(/\/+$/, '') + '/jsonrpc', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
@@ -38,16 +40,16 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, note: 1, validity_date: 1, date_order: 1, order_line: 1, user_id: 1, team_id: 1, warehouse_id: 1, analytic_account_id: 1 }, vals = {};
     Object.keys(v).forEach(function (k) { if (ok[k]) vals[k] = v[k]; });
     /* our department's choices on every order (Bishoy, 2 Dec 2026): Salesperson Bishoy Ghobrial · Sales Team Calibration · Warehouse Calibration · Analytic Account Calibration · Calibration Price List (EGP) · 120 DAYS unless the customer has its own terms */
-    Object.keys(CAL_ODOO.so).forEach(function (k) { if (vals[k] == null || k === 'pricelist_id') vals[k] = CAL_ODOO.so[k]; });
+    Object.keys(CAL_ODOO.so).forEach(function (k) { vals[k] = CAL_ODOO.so[k]; }); /* every calibration order carries the department's own choices – never the customer's 120 days */ vals.payment_term_id = calTerm();
     vals.order_line = v.order_line.map(function (l) { var x = l[2] || {}; return [0, 0, { product_id: +x.product_id, name: String(x.name || ''), product_uom_qty: +x.product_uom_qty || 1, price_unit: +x.price_unit || 0, tax_id: [[6, 0, (x.tax_ids || []).map(Number)]] }]; });
-    var id = odooKw('sale.order', 'create', [vals]), rec = odooKw('sale.order', 'read', [[id], ['name', 'amount_untaxed', 'amount_total', 'state']]);
+    var id = odooKw('sale.order', 'create', [vals]), rec = odooKw('sale.order', 'read', [[id], ['name', 'amount_untaxed', 'amount_total', 'state', 'payment_term_id', 'user_id', 'team_id', 'pricelist_id', 'warehouse_id']]);
     return { ok: true, id: id, rec: rec && rec[0] }; }
   /* a draft customer invoice (account.move) – made from the app's invoice draft; never posted here, Bishoy posts it inside Odoo (2 Dec 2026) */
   if (b.op === 'odooInvoice') { var I = b.inv || {}; if (!I.partner_id || !(I.lines || []).length) return { error: 'customer and lines are needed' };
     var jr = odooKw('account.journal', 'search_read', [[['code', '=', String(I.journal || 'CLINV')], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 });
     var mv = { move_type: 'out_invoice', partner_id: +I.partner_id, ref: String(I.ref || ''), invoice_line_ids: I.lines.map(function (l) { return [0, 0, { product_id: +l.product_id, name: String(l.name || ''), quantity: +l.quantity || 1, price_unit: +l.price_unit || 0, tax_ids: [[6, 0, (l.tax_ids || []).map(Number)]] }]; }) };
     if (I.invoice_date) mv.invoice_date = String(I.invoice_date).slice(0, 10); if (jr && jr[0]) mv.journal_id = jr[0].id;
-    mv.invoice_user_id = CAL_ODOO.so.user_id; mv.team_id = CAL_ODOO.so.team_id; mv.invoice_payment_term_id = +I.payment_term_id || CAL_ODOO.so.payment_term_id;
+    mv.invoice_user_id = CAL_ODOO.so.user_id; mv.team_id = CAL_ODOO.so.team_id; mv.invoice_payment_term_id = calTerm();
     var id2; try { mv.invoice_line_ids.forEach(function (l) { l[2].analytic_distribution = {}; l[2].analytic_distribution[String(CAL_ODOO.so.analytic_account_id)] = 100; }); id2 = odooKw('account.move', 'create', [mv]); }
     catch (e1) { mv.invoice_line_ids.forEach(function (l) { delete l[2].analytic_distribution; l[2].analytic_account_id = CAL_ODOO.so.analytic_account_id; }); id2 = odooKw('account.move', 'create', [mv]); } /* Odoo 16+ analytic_distribution, older analytic_account_id */
     var r2 = odooKw('account.move', 'read', [[id2], ['name', 'amount_untaxed', 'amount_total', 'state']]);
@@ -63,8 +65,8 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     odooKw('sale.advance.payment.inv', 'create_invoices', [[wz]], ctx);
     var so2 = odooKw('sale.order', 'read', [[sid], ['invoice_ids']]), ids = ((so2 && so2[0] && so2[0].invoice_ids) || []).filter(function (x) { return before.indexOf(x) < 0; });
     if (!ids.length) return { error: 'Odoo made no invoice from ' + so.name + ' – open it in Odoo and press Create invoice' };
-    var mid = ids[ids.length - 1], up = {}; if (b.invoice_date) up.invoice_date = String(b.invoice_date).slice(0, 10); if (b.ref) up.ref = String(b.ref);
-    try { if (Object.keys(up).length) odooKw('account.move', 'write', [[mid], up]); } catch (e3) {}
+    var mid = ids[ids.length - 1], up = { invoice_payment_term_id: calTerm(), invoice_user_id: CAL_ODOO.so.user_id, team_id: CAL_ODOO.so.team_id }; if (b.invoice_date) up.invoice_date = String(b.invoice_date).slice(0, 10); if (b.ref) up.ref = String(b.ref);
+    try { odooKw('account.move', 'write', [[mid], up]); } catch (e3) { try { delete up.team_id; odooKw('account.move', 'write', [[mid], up]); } catch (e5) {} }
     try { var jr2 = odooKw('account.journal', 'search_read', [[['code', '=', 'CLINV'], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 }); if (jr2 && jr2[0]) odooKw('account.move', 'write', [[mid], { journal_id: jr2[0].id }]); } catch (e4) {}
     var r3 = odooKw('account.move', 'read', [[mid], ['name', 'state', 'amount_untaxed', 'amount_total', 'journal_id']]);
     return { ok: true, id: mid, rec: r3 && r3[0] }; }
