@@ -1011,7 +1011,9 @@ var INAPP = (function () { try { return window.top !== window && /[?&]inapp=1/.t
       keys.forEach(function (k) {
         var m = meta[k], ppl = Object.keys(m.people);
         h += '<div class="sec place"><h2>' + esc(m.title) + ' <span class="cnt">' + groups[k].length + '</span></h2>' +
-          (k !== 'office' && (ppl.length || m.since) ? '<small>' + esc(ppl.join(', ')) + (ppl.length && m.since ? ' · ' : '') + (m.since ? 'since ' + esc(when(m.since)) : '') + '</small>' : '') + '</div>' +
+          (k !== 'office' && (ppl.length || m.since) ? '<small>' + esc(ppl.join(', ')) + (ppl.length && m.since ? ' · ' : '') + (m.since ? 'since ' + esc(when(m.since)) : '') + '</small>' : '') +
+          /* v1102: bring everything back from a client in one go – opens the usual check-in with all ticked; untick what stays (Bishoy, 23 Dec 2026) */
+          (k.indexOf('co:') === 0 && can('keep') ? (function () { var cid = k.slice(3), co = {}; groups[k].forEach(function (d) { if (d.checkoutId) co[d.checkoutId] = 1; }); var ck = Object.keys(co); return '<div class="grpact"><button class="btn sm" data-checkin="' + esc(cid) + '">↩ Check in all ' + groups[k].length + '</button>' + (ck.length === 1 ? '<button class="btn sm ghost" data-pdf="' + esc(ck[0]) + '" aria-label="Receipt PDF">' + ICON.pdf + 'Exit permit</button>' : '') + '</div>'; })() : '') + '</div>' +
           '<div class="list">' + setGroups(groups[k], function (d, inSet) { return devRow(d, true, inSet); }, { scope: 'p:' + k, forceOpen: !!q }) + '</div>';
       });
     } else {

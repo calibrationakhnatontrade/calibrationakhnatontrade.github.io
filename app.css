@@ -519,3 +519,4 @@ body:has(#tbar #czBar) #sheet-root .sheet-h{padding-right:0}
 
 /* v895: the zoom grows only the lists of devices – the toolbar, the filters and the search stay as they are */
 body.azOn #app .list,body.azOn #app .dgrid{zoom:var(--az,1)}
+.grpact{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.grpact .btn svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
