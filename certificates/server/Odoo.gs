@@ -60,6 +60,8 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     var before = so.invoice_ids || [];
     if (before.length) { var ex = odooKw('account.move', 'read', [before, ['name', 'state', 'move_type']]).filter(function (m) { return m.move_type === 'out_invoice' && m.state !== 'cancel'; }); if (ex.length) return { ok: true, id: ex[0].id, rec: ex[0], already: 1 }; }
     if (so.state === 'draft' || so.state === 'sent') odooKw('sale.order', 'action_confirm', [[sid]]);
+    /* v1113: our calibration products are services invoiced on delivered quantities – the work is done, so the delivered quantity is set to the ordered one first (as in Odoo by hand), otherwise Odoo says 'There is nothing to invoice' */
+    try { var OL = odooKw('sale.order.line', 'search_read', [[['order_id', '=', sid]]], { fields: ['id', 'product_uom_qty', 'qty_delivered', 'display_type'] }) || []; OL.forEach(function (l) { if (!l.display_type && (+l.qty_delivered || 0) < (+l.product_uom_qty || 0)) odooKw('sale.order.line', 'write', [[l.id], { qty_delivered: l.product_uom_qty }]); }); } catch (e6) {}
     var ctx = { context: { active_model: 'sale.order', active_ids: [sid], active_id: sid } };
     var wz = odooKw('sale.advance.payment.inv', 'create', [{ advance_payment_method: 'delivered' }], ctx);
     odooKw('sale.advance.payment.inv', 'create_invoices', [[wz]], ctx);
