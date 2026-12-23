@@ -52,6 +52,22 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     catch (e1) { mv.invoice_line_ids.forEach(function (l) { delete l[2].analytic_distribution; l[2].analytic_account_id = CAL_ODOO.so.analytic_account_id; }); id2 = odooKw('account.move', 'create', [mv]); } /* Odoo 16+ analytic_distribution, older analytic_account_id */
     var r2 = odooKw('account.move', 'read', [[id2], ['name', 'amount_untaxed', 'amount_total', 'state']]);
     return { ok: true, id: id2, rec: r2 && r2[0] }; }
+  /* v1112: the draft invoice made FROM the sales order (Bishoy, 23 Dec 2026): confirm the order if it is still a quotation, run Odoo's own "Create invoice" (regular invoice), then put our invoice date, reference and the CLINV journal on the draft. Never posted here – the accounts post it. */
+  if (b.op === 'odooSoInvoice') { var sid = +b.so_id; if (!sid) return { error: 'sales order is needed' };
+    var so = odooKw('sale.order', 'read', [[sid], ['name', 'state', 'invoice_ids']]); so = so && so[0]; if (!so) return { error: 'sales order not found' };
+    var before = so.invoice_ids || [];
+    if (before.length) { var ex = odooKw('account.move', 'read', [before, ['name', 'state', 'move_type']]).filter(function (m) { return m.move_type === 'out_invoice' && m.state !== 'cancel'; }); if (ex.length) return { ok: true, id: ex[0].id, rec: ex[0], already: 1 }; }
+    if (so.state === 'draft' || so.state === 'sent') odooKw('sale.order', 'action_confirm', [[sid]]);
+    var ctx = { context: { active_model: 'sale.order', active_ids: [sid], active_id: sid } };
+    var wz = odooKw('sale.advance.payment.inv', 'create', [{ advance_payment_method: 'delivered' }], ctx);
+    odooKw('sale.advance.payment.inv', 'create_invoices', [[wz]], ctx);
+    var so2 = odooKw('sale.order', 'read', [[sid], ['invoice_ids']]), ids = ((so2 && so2[0] && so2[0].invoice_ids) || []).filter(function (x) { return before.indexOf(x) < 0; });
+    if (!ids.length) return { error: 'Odoo made no invoice from ' + so.name + ' – open it in Odoo and press Create invoice' };
+    var mid = ids[ids.length - 1], up = {}; if (b.invoice_date) up.invoice_date = String(b.invoice_date).slice(0, 10); if (b.ref) up.ref = String(b.ref);
+    try { if (Object.keys(up).length) odooKw('account.move', 'write', [[mid], up]); } catch (e3) {}
+    try { var jr2 = odooKw('account.journal', 'search_read', [[['code', '=', 'CLINV'], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 }); if (jr2 && jr2[0]) odooKw('account.move', 'write', [[mid], { journal_id: jr2[0].id }]); } catch (e4) {}
+    var r3 = odooKw('account.move', 'read', [[mid], ['name', 'state', 'amount_untaxed', 'amount_total', 'journal_id']]);
+    return { ok: true, id: mid, rec: r3 && r3[0] }; }
   return { error: 'unknown odoo op' }; }
 function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), o = { ok: true, cfg: c, hasKey: has };
   try { o.version = odooRpc(c.url, 'common', 'version', []).server_version; } catch (x) { o.err = String(x.message || x); return o; }
