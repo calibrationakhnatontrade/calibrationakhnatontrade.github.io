@@ -9,7 +9,8 @@ var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
 /* the Calibration department's Odoo ids (read from Odoo, order S06612, 2 Dec 2026) */
 var CAL_ODOO = { so: { user_id: 30 /* Bishoy Ghobrial */, team_id: 8 /* Calibration */, warehouse_id: 3 /* Calibration */, analytic_account_id: 35 /* Calibration */, pricelist_id: 4 /* Calibration Price List (EGP) */, payment_term_id: 14 /* 120 DAYS – replaced by calTerm(): 60 DAYS */ } };
 /* v1113: our payment terms are always 60 DAYS (Bishoy, 23 Dec 2026) – found in Odoo by name once and kept */
-function calTerm() { var P = PropertiesService.getScriptProperties(), v = +P.getProperty('TERM60'); if (v) return v; var R = odooKw('account.payment.term', 'search_read', [[['name', 'ilike', '60']]], { fields: ['id', 'name'], limit: 20 }) || [], t = R.filter(function (r) { return /^\s*60\s*days?\b/i.test(r.name); })[0] || R[0]; if (!t) return CAL_ODOO.so.payment_term_id; P.setProperty('TERM60', String(t.id)); return t.id; }
+/* v1115: like every older calibration order and invoice – Immediate Payment (Bishoy, 23 Dec 2026) */
+function calTerm() { var P = PropertiesService.getScriptProperties(), v = +P.getProperty('TERM_IMM'); if (v) return v; var R = odooKw('account.payment.term', 'search_read', [[['name', '=', 'Immediate Payment']]], { fields: ['id'], limit: 1 }) || []; var t = R[0] ? R[0].id : 1; P.setProperty('TERM_IMM', String(t)); return t; }
 function odooCfg() { var c = {}; try { c = JSON.parse(PropertiesService.getScriptProperties().getProperty('ODOO_CFG') || '{}'); } catch (x) {} return c; }
 function odooRpc(url, service, method, args) {
   var r = UrlFetchApp.fetch(String(url).replace(/\/+$/, '') + '/jsonrpc', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
@@ -37,7 +38,7 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
   if (b.op === 'odooTest') return odooTest();
   if (b.op === 'odooRead') { if (!ODOO_READ[b.model] || !ODOO_RM[b.method]) return { error: 'not allowed' }; return { ok: true, r: odooKw(b.model, b.method, b.args, b.kw) }; }
   if (b.op === 'odooQuote') { var v = b.vals || {}; if (!v.partner_id || !(v.order_line || []).length) return { error: 'customer and lines are needed' };
-    var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, note: 1, validity_date: 1, date_order: 1, order_line: 1, user_id: 1, team_id: 1, warehouse_id: 1, analytic_account_id: 1 }, vals = {};
+    var ok = { partner_id: 1, pricelist_id: 1, payment_term_id: 1, client_order_ref: 1, /* no note: Odoo puts the company's terms text, as on every older order */ validity_date: 1, date_order: 1, order_line: 1, user_id: 1, team_id: 1, warehouse_id: 1, analytic_account_id: 1 }, vals = {};
     Object.keys(v).forEach(function (k) { if (ok[k]) vals[k] = v[k]; });
     /* our department's choices on every order (Bishoy, 2 Dec 2026): Salesperson Bishoy Ghobrial · Sales Team Calibration · Warehouse Calibration · Analytic Account Calibration · Calibration Price List (EGP) · 120 DAYS unless the customer has its own terms */
     Object.keys(CAL_ODOO.so).forEach(function (k) { vals[k] = CAL_ODOO.so[k]; }); /* every calibration order carries the department's own choices – never the customer's 120 days */ vals.payment_term_id = calTerm();
@@ -72,6 +73,10 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     try { var jr2 = odooKw('account.journal', 'search_read', [[['code', '=', 'CLINV'], ['type', '=', 'sale']]], { fields: ['id'], limit: 1 }); if (jr2 && jr2[0]) odooKw('account.move', 'write', [[mid], { journal_id: jr2[0].id }]); } catch (e4) {}
     var r3 = odooKw('account.move', 'read', [[mid], ['name', 'state', 'amount_untaxed', 'amount_total', 'journal_id']]);
     return { ok: true, id: mid, rec: r3 && r3[0] }; }
+  /* v1115: put right an order the app made (reference / payment terms / the company's terms text) – only our own orders, only these three fields */
+  if (b.op === 'odooSoSet') { var o = odooKw('sale.order', 'read', [[+b.id], ['user_id', 'name']]); o = o && o[0]; if (!o || !o.user_id || o.user_id[0] !== CAL_ODOO.so.user_id) return { error: 'not one of our orders' };
+    var w = {}; if (b.ref != null) w.client_order_ref = String(b.ref); if (b.term) w.payment_term_id = calTerm(); if (b.noteFrom) { var src = odooKw('sale.order', 'read', [[+b.noteFrom], ['note', 'user_id']]); if (src && src[0] && src[0].user_id && src[0].user_id[0] === CAL_ODOO.so.user_id) w.note = src[0].note; }
+    odooKw('sale.order', 'write', [[+b.id], w]); var r4 = odooKw('sale.order', 'read', [[+b.id], ['name', 'client_order_ref', 'payment_term_id']]); return { ok: true, rec: r4 && r4[0] }; }
   return { error: 'unknown odoo op' }; }
 function odooTest() { var c = odooCfg(), has = !!PropertiesService.getScriptProperties().getProperty('ODOO_KEY'), o = { ok: true, cfg: c, hasKey: has };
   try { o.version = odooRpc(c.url, 'common', 'version', []).server_version; } catch (x) { o.err = String(x.message || x); return o; }
