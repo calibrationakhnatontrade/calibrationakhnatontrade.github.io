@@ -3422,3 +3422,35 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .idBr{display:flex;gap:8px}.idBr .btn{width:auto;flex:1 1 0;min-width:0}
 .idBa{color:#C5CFDC}
 .idFold{font-size:12.5px !important}
+
+/* v1185: invoice / proforma page – wide page and large, clear boxes for what is typed (Bishoy, 28 Dec 2026) */
+.sheet-b:has(.idt){max-width:1500px;width:100%;padding-left:28px;padding-right:28px}
+.sheet-b:has(.idt) .dgrid{gap:16px 20px}
+.sheet-b:has(.idt) .fld>span{font-size:14px;color:#3D4C63}
+.sheet-b:has(.idt) .fld .fin{font-size:17px;background:#fff;border-color:#B4C1D2;min-height:50px;color:#13294B}
+.idt{table-layout:fixed;font-size:16px;margin-top:14px}
+.idt th{font-size:14px;padding:11px 8px}
+.idt th:nth-child(1){width:25%}.idt th:nth-child(3){width:100px}.idt th:nth-child(4){width:150px}.idt th:nth-child(5){width:140px}.idt th:nth-child(6){width:46px}
+.idt td{padding:10px 8px}
+.idt tr.isub td{padding-top:7px;padding-bottom:7px}
+.idt td.isubl{font-size:14px;padding-left:26px;vertical-align:middle}
+.idt .fin,.idt input.osq{font-size:17px;line-height:1.4;min-height:50px;padding:12px 14px;background:#fff;border:1.5px solid #B4C1D2;border-radius:10px;color:#13294B;width:100%;box-sizing:border-box}
+.idt .fin:focus,.idt input.osq:focus{border-color:var(--blue)}
+.idt .fin::placeholder{color:#8592A6;font-size:15px}
+.idt textarea.idta{display:block;resize:none;overflow:hidden;height:50px}
+.idt tr:not(.odsum)>td:nth-child(n+3):not([colspan]){vertical-align:middle;white-space:nowrap}
+.idt td small{font-size:13px;white-space:normal}
+.idt .lk{font-size:15.5px;min-height:36px}
+.idt tr.odsum td{font-size:16px;padding:7px 8px}.idt tr.odsum.gt td{font-size:19px;padding-top:11px}
+.idt #idDs{width:84px!important;min-height:42px;padding:7px 10px;display:inline-block}
+@media (max-width:760px){
+  .sheet-b:has(.idt){padding-left:12px;padding-right:12px}
+  .idt,.idt tbody{display:block}
+  .idt tr{display:grid;grid-template-columns:1fr 1.4fr 1.2fr 40px;align-items:center;border-bottom:1px solid #E3E8EF;padding:6px 0}
+  .idt tr:first-child{display:none}
+  .idt td{background:none!important;border:0;padding:5px 4px!important}
+  .idt td:nth-child(1),.idt td:nth-child(2),.idt td[colspan]{grid-column:1/-1}
+  .idt tr.isub td:nth-child(1):empty{display:none}
+  .idt tr.odsum td[colspan]{grid-column:1/3}
+  .idt tr.odsum td:nth-child(2){grid-column:3/5}.idt tr.odsum td:nth-child(3){display:none}
+}
