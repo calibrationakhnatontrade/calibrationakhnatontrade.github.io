@@ -3,7 +3,7 @@
    The API key is kept here in the Script Properties only – it is never sent back to the program.
    Only these are allowed: reading products, customers, price lists, payment terms and taxes,
    and creating a sale.order (always a draft quotation) or a draft customer invoice (account.move, never posted). Nothing in Odoo is edited or deleted. */
-var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1, 'account.payment.term': 1, 'account.tax': 1, 'sale.order': 1, 'account.move': 1 };
+var ODOO_READ = { 'product.product': 1, 'res.partner': 1, 'product.pricelist': 1, 'account.payment.term': 1, 'account.tax': 1, 'sale.order': 1, 'account.move': 1, 'sale.order.line': 1, 'stock.picking': 1 }; /* server v7: order lines and deliveries can be read – the app shows Delivered / Quantity of goods (Bishoy, 28 Dec 2026) */
 var ODOO_RM = { search_read: 1, read: 1, name_search: 1, search_count: 1 };
 
 /* the Calibration department's Odoo ids (read from Odoo, order S06612, 2 Dec 2026) */
@@ -62,7 +62,11 @@ function odooOp(b) { var P = PropertiesService.getScriptProperties();
     if (before.length) { var ex = odooKw('account.move', 'read', [before, ['name', 'state', 'move_type']]).filter(function (m) { return m.move_type === 'out_invoice' && m.state !== 'cancel'; }); if (ex.length) return { ok: true, id: ex[0].id, rec: ex[0], already: 1 }; }
     if (so.state === 'draft' || so.state === 'sent') odooKw('sale.order', 'action_confirm', [[sid]]);
     /* v1113: our calibration products are services invoiced on delivered quantities – the work is done, so the delivered quantity is set to the ordered one first (as in Odoo by hand), otherwise Odoo says 'There is nothing to invoice' */
-    try { var OL = odooKw('sale.order.line', 'search_read', [[['order_id', '=', sid]]], { fields: ['id', 'product_uom_qty', 'qty_delivered', 'display_type'] }) || []; OL.forEach(function (l) { if (!l.display_type && (+l.qty_delivered || 0) < (+l.product_uom_qty || 0)) odooKw('sale.order.line', 'write', [[l.id], { qty_delivered: l.product_uom_qty }]); }); } catch (e6) {}
+    /* server v7: only services (delivered by hand, qty_delivered_method 'manual') get their delivered quantity set; goods (delivered by the store – 'stock_move') are never touched, and no invoice is made while the store has not delivered them (Bishoy, 28 Dec 2026) */
+    var OL = []; try { OL = odooKw('sale.order.line', 'search_read', [[['order_id', '=', sid]]], { fields: ['id', 'product_uom_qty', 'qty_delivered', 'display_type', 'qty_delivered_method'] }) || []; } catch (e7) { OL = []; }
+    var notDel = OL.filter(function (l) { return !l.display_type && l.qty_delivered_method === 'stock_move' && (+l.qty_delivered || 0) < (+l.product_uom_qty || 0); });
+    if (notDel.length) return { error: 'not delivered: the store has not delivered ' + so.name + ' in Odoo yet (' + notDel.map(function (l) { return (+l.qty_delivered || 0) + ' / ' + (+l.product_uom_qty || 0); }).join(', ') + ') – the order is confirmed, so the store can deliver it now; make the draft invoice after the delivery', confirmed: 1, so: so.name };
+    try { OL.forEach(function (l) { if (!l.display_type && l.qty_delivered_method !== 'stock_move' && (+l.qty_delivered || 0) < (+l.product_uom_qty || 0)) odooKw('sale.order.line', 'write', [[l.id], { qty_delivered: l.product_uom_qty }]); }); } catch (e6) {}
     var ctx = { context: { active_model: 'sale.order', active_ids: [sid], active_id: sid } };
     var wz = odooKw('sale.advance.payment.inv', 'create', [{ advance_payment_method: 'delivered' }], ctx);
     odooKw('sale.advance.payment.inv', 'create_invoices', [[wz]], ctx);
