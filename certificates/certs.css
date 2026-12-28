@@ -3394,3 +3394,4 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 @media (max-width:900px){.idBxG{grid-template-columns:1fr 1fr}.idBa{display:none}}
 .idNx.stop{border-radius:8px;display:inline-block;background:#FDECEA;color:#B3261E;border:1px solid #F5C2BE;white-space:normal}.idNx.go{background:#E7F5EC;color:#1E7A45;border:1px solid #BFE3CC}
 .idBs.here{border:2px solid #1F6FD1;box-shadow:0 0 0 3px rgba(31,111,209,.12)}.idBs.done{opacity:.6}.idHere{align-self:flex-start;font-size:11.5px;font-weight:700;color:#fff;background:#1F6FD1;border-radius:999px;padding:2px 10px;margin:-2px 0 -2px}.idHere.idok{background:#E7F5EC;color:#1E7A45}
+.idBs[data-bs="4"] > .btn{width:100%}
