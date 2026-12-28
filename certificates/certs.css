@@ -3400,5 +3400,25 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .usRw{display:flex;align-items:center;gap:6px}.usRw .row{flex:1;min-width:0}.usRm{background:none;border:1px solid #F1C6C2;color:#C2362B;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.usRm:hover{background:#FDECEA}
 .tpH{cursor:pointer;user-select:none;white-space:nowrap}.tpH:hover{background:#E3EAF3}.tpS{color:#1F6FD1;font-size:11px}.tpF{background:none;border:0;color:#8592A6;cursor:pointer;font-size:11px;padding:0 2px;margin-left:2px}.tpF.on{color:#fff;background:#1F6FD1;border-radius:4px}.tpPop{background:#fff;border:1px solid #D5DDE8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px;width:260px;max-height:320px;display:flex;flex-direction:column}.tpPop .tpL{overflow:auto;flex:1;display:flex;flex-direction:column;gap:2px;margin:4px 0}.tpPop label{font-size:12.5px;display:flex;gap:6px;align-items:center;cursor:pointer}.tpPop label small{color:#8592A6;margin-left:auto}.tpPop .tpB{display:flex;justify-content:flex-end;gap:6px;border-top:1px solid #EEF1F5;padding-top:6px}
 .ihTot{display:flex;justify-content:space-between;border-top:1px solid #D5DDE8;margin:2px 0 6px;padding-top:4px;font-size:13px;color:#13294B}.ihTot b{font-weight:800}.odt tr.idTot td{border-top:2px solid #C5D0DE;background:#F4F7FB;padding-top:8px;padding-bottom:8px}.odt tr.idTot small{color:#6B7A90;margin-left:6px}
-.idNo{font-size:13.5px;text-decoration:underline;text-underline-offset:3px}.idDel{background:#FDECEA;border:1px solid #F1C6C2;border-radius:6px;cursor:pointer;margin-left:8px;font-size:12px;padding:1px 6px;color:#C2362B}.idDel:hover{opacity:1}.idBr{display:inline-block;background:#EEF2F7;color:#13294B;border-radius:999px;padding:0 8px;font-size:11.5px;margin-left:4px}
+.idNo{font-size:13.5px;text-decoration:underline;text-underline-offset:3px}.idDel{background:#FDECEA;border:1px solid #F1C6C2;border-radius:6px;cursor:pointer;margin-left:8px;font-size:12px;padding:1px 6px;color:#C2362B}.idDel:hover{opacity:1}.idBrP{display:inline-block;background:#EEF2F7;color:#13294B;border-radius:999px;padding:0 8px;font-size:11.5px;margin-left:4px}
 .ibrSeg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ibrSeg button{border:1px solid #C5D0DE;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:#26344A}.ibrSeg button.on{background:#13294B;color:#fff;border-color:#13294B}
+/* v1184: the steps – calm and elegant: white cards, one strong button only where you are, the rest outlined; done steps quiet with a green tick */
+.idBx{background:#F7F9FC;border:1px solid #E6EBF2;border-radius:14px;padding:14px 16px}
+.idBs{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:14px;gap:10px;box-shadow:none;transition:border-color .2s}
+.idBs .btn{width:100%;justify-content:center;border-radius:9px;font-weight:600;min-height:40px;background:#fff;color:#13294B;border:1px solid #C9D3E0;box-shadow:none}
+.idBs .btn:hover{border-color:#13294B;background:#F4F7FB}
+.idBs.here{border:1.5px solid #13294B;box-shadow:0 4px 16px rgba(19,41,75,.08)}
+.idBs.here > .btn:not(.sub){background:#13294B;color:#fff;border-color:#13294B}
+.idBs.here > .btn:not(.sub):hover{background:#1c3a66}
+.idBs .btn.sub{min-height:34px;font-weight:500;font-size:13px;color:#33435A;border-color:#DDE3EA}
+.idBs.done{opacity:1;background:#FBFCFD}
+.idBs.done .btn{color:#8592A6;border-color:#E3E8EF;background:#fff}
+.idBs.done .idBh i{background:#E7F5EC;color:#1E7A45}
+.idBs.done .idBh{color:#6B7A90}
+.idBh i{background:#EEF2F7;color:#13294B}
+.idBs.here .idBh i{background:#13294B;color:#fff}
+.idHere{background:#13294B;color:#fff;font-weight:600;letter-spacing:.2px}
+.idHere.idok{background:none;color:#1E7A45;padding:0}
+.idBr{display:flex;gap:8px}.idBr .btn{width:auto;flex:1 1 0;min-width:0}
+.idBa{color:#C5CFDC}
+.idFold{font-size:12.5px !important}
