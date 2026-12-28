@@ -3379,3 +3379,7 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 
 /* v1081: state chips filter the jobs list */
 .hjsg[data-stf]{cursor:pointer;border:1.5px solid transparent}.hjsg[data-stf]:hover{border-color:currentColor}.hjsg.on{border-color:currentColor;box-shadow:0 0 0 2px rgba(18,63,120,.12)}.hjsg.hjsgx{background:#fff;color:#123F78;border-color:#C9D4E2}
+/* v1135: proforma Excel → lines, printed lines under an Odoo line */
+.ipfbox{border:1px dashed #C5D0DE;border-radius:8px;padding:8px 10px;margin:10px 0 4px;background:#FAFBFD}.ipfab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ipfa{font-size:13px;color:#26344A}.ipfa b,.ipfab .btn b{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;background:#13294B;color:#fff;text-align:center;font-size:11px;margin-right:4px}.ipfor{color:#8592A6;font-size:12px}.ipfsrc{color:#2F7D4F}.ipftab{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:13px}.ipftab select{width:auto;min-width:180px}
+.iprt{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;color:#26344A}
+.odt tr.isub td{background:#FBFCFE;padding-top:2px;padding-bottom:2px}.odt td.isubl{color:#5B6B82;font-size:12px;padding-left:22px}
