@@ -1,1 +1,1 @@
-{"version":"1.9.1","notes":["Refresh button at the top"]}
+{"version":"1.10.0","notes":["All 32 channels read, no reserved channel","Channels 1 to 32 always visible, a sensor can be added during the recording","Compact table with Min, Avg and Max","Refresh button at the top"]}
