@@ -3469,3 +3469,10 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .rkYq{display:inline-flex;gap:6px;margin-right:10px}
 .rkYq .osQc{border:1px solid #C9D3E0;background:#fff;color:#13294B;border-radius:999px;padding:6px 14px;font-weight:600;font-size:12.5px;cursor:pointer}
 .rkYq .osQc.on{background:#13294B;color:#fff;border-color:#13294B}.rkYq .osQc:hover:not(.on){border-color:#13294B}
+/* v1197: the customer profile is a big, readable window – almost the whole screen, larger text */
+.sheet.cpBig{width:min(1180px,96vw);max-width:96vw;height:92vh;max-height:92vh}
+.sheet.cpBig .sheet-b{padding:22px 28px}
+.cpBig .cpTop{padding:18px 22px;gap:48px}.cpBig .cpTop b{font-size:32px}.cpBig .cpTop b.up,.cpBig .cpTop b.dn{font-size:26px}.cpBig .cpTop small{font-size:13px}
+.cpBig .cpT{font-size:16px}.cpBig .cpT th{font-size:13px;padding:8px 10px}.cpBig .cpT td{padding:12px 10px 4px}
+.cpBig .cpB i{height:14px}.cpBig .cpS td{font-size:13.5px;padding:4px 10px 14px}.cpBig .cpC{margin-right:16px}
+.cpBig .cpN{font-size:12.5px}
