@@ -3477,3 +3477,10 @@ div.osGrpH{background:#F2F6FC;padding:8px 12px;border-bottom:1px solid #DCE4F0}
 .cpBig .cpB i{height:14px}.cpBig .cpS td{font-size:13.5px;padding:4px 10px 14px}.cpBig .cpC{margin-right:16px}
 .cpBig .cpN{font-size:12.5px}
 .ihSO{font-size:11px;color:#8A5A00;background:#FFF4E0;border-radius:5px;padding:1px 6px;margin-left:6px;font-weight:500}
+/* v1205: Company numbers */
+.cnHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.cnQ{width:260px;margin-left:auto}
+.cnT{width:100%;border-collapse:collapse;font-size:14px;background:#fff}.cnT th{font-size:11.5px;color:#6B7A90;font-weight:600;padding:9px 10px;border-bottom:1px solid #E3E8EF;background:#F7F9FC;text-align:left;white-space:nowrap}.cnT th.r,.cnT td.r{text-align:right}
+.cnT td{padding:10px;border-top:1px solid #EEF2F7;white-space:nowrap}.cnT .cnN{font-weight:600;white-space:normal;min-width:220px}.cnT .dim{color:#9AA6B6}.cnT .up{color:#1E7A45;font-weight:600}.cnT .dn{color:#B3261E;font-weight:600}
+.cnR{cursor:pointer}.cnR:hover td{background:#F4F7FB}.cnGo{color:#3A6EA5;font-size:12px}
+.cnSp{display:inline-flex;align-items:flex-end;gap:2px;height:20px}.cnSp i{display:inline-block;width:6px;background:#3A6EA5;border-radius:2px}
+.cnT td.cnN{text-align:left !important}
