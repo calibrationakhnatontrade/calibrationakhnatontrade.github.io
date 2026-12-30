@@ -1,1 +1,1 @@
-{"version":"2.0.0","notes":["New home page with open studies, and New by equipment","Each study in four steps: job, validator settings, record, documentation","Every paper is exported on its own"]}
+{"version":"2.1.0","notes":["Sensor settings in versions: every saved offset is kept","Monitor: quick readings without a job","Offsets, pre- and post-calibration are saved with each job"]}
