@@ -169,6 +169,8 @@ label.big input{font-size:18px;padding:9px 13px;font-weight:600}.g3>.f{font-size
 .mpz{color:#a06a00}
 .dchips button.on,.dchips button.on:hover{background:var(--nav);color:#fff}.ulist{grid-template-columns:repeat(auto-fit,minmax(210px,230px));justify-content:center}
 .shr input{flex:1;min-width:260px;max-width:560px}
+.chip.cfr{background:#fff3d6;color:#7a4e00}.p11b .hm{text-align:left}
+.jsum .ck{padding-top:8px;padding-bottom:8px}
 #pv{position:fixed;inset:0;z-index:50;background:#59666c;display:flex;flex-direction:column}#pv .pvb{display:flex;align-items:center;gap:12px;background:var(--nav);color:#dbe9ed;padding:10px 18px}#pv .sp{flex:1}#pv .h{font-size:13px}#pv select{width:300px;color:var(--ink)}#pv iframe{flex:1;border:0;width:100%}#pv button:not(.p){color:var(--ink)}
 @media(max-width:900px){body{overflow:auto}#app{flex-direction:column;height:auto;min-height:100%}nav{width:auto;flex-direction:row;flex-wrap:wrap;padding:10px}nav .brand{width:100%;padding-bottom:8px}nav button{width:auto}nav .sp,nav .who{display:none}.tabs{overflow-x:auto}#ctl{flex-wrap:wrap}.g2,.g3,.g4,.quick{grid-template-columns:1fr 1fr}.w2{grid-column:1/-1}.kpis,.kpis.k7{grid-template-columns:1fr 1fr}section{overflow-x:auto}#page{padding:12px}#pv .h{display:none}}
 
